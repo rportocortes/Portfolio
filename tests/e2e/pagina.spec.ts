@@ -58,7 +58,7 @@ test('a primeira tela é só o nome, que não sai do lugar; a segunda sobe por c
   const antes = await titulo.boundingBox()
   await expect(page.locator('.dica')).toHaveCSS('opacity', '1')
   await expect(page.locator('.apresentacao')).not.toBeInViewport()
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await page.locator('.campo').evaluate((e) => e.scrollIntoView())
   await expect(page.locator('.apresentacao header')).toBeInViewport({ ratio: 0.99 })
   await expect(page.locator('.acoes')).toBeInViewport({ ratio: 0.99 })
   await expect(page.locator('.dica')).toHaveCSS('opacity', '0')
@@ -76,13 +76,22 @@ test('a primeira tela é só o nome, que não sai do lugar; a segunda sobe por c
 test('a segunda tela não tem violação de acessibilidade WCAG AA', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('progressbar')).toHaveCount(0)
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await page.locator('.campo').evaluate((e) => e.scrollIntoView())
   await expect(page.locator('.frase')).toHaveCSS('opacity', '1')
   const { violations } = await new AxeBuilder({ page })
     .include('.apresentacao')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze()
   expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
+})
+
+test('depois do azul vem a parte branca, e "Ver projetos" leva até ela', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Ver projetos' }).click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Projetos' })).toBeInViewport()
+  await expect(page.locator('.projetos')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await expect(page.locator('.projetos')).toBeInViewport({ ratio: 0.99 })
 })
 
 test('pelo teclado, o primeiro Tab leva ao menu', async ({ page, isMobile }) => {

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { Abertura } from './abertura/Abertura'
 import { Apresentacao } from './apresentacao/Apresentacao'
 import { Carregamento } from './carregamento/Carregamento'
+import { Projetos } from './projetos/Projetos'
 import { semMovimento } from './movimento'
 
 export function App() {
@@ -18,6 +19,7 @@ export function App() {
       <main>
         <Abertura revelada={revelada} aoFicarPronta={aoFicarPronta} />
         <Apresentacao />
+        <Projetos />
       </main>
     </>
   )

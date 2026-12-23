@@ -343,6 +343,11 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
   }
 
   const mover = (e: PointerEvent) => {
+    // O mouse só acende o nome com a página toda no topo, e não no meio da rolagem.
+    if (window.scrollY > 1) {
+      mouse = null
+      return
+    }
     const r = secao.getBoundingClientRect()
     const ponto: [number, number] = [e.clientX - r.left, e.clientY - r.top]
     if (mouse && visivel) fila.push([mouse, ponto])

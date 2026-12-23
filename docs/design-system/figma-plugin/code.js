@@ -335,6 +335,36 @@ function rolando(pg, nome, luz, tela) {
   return f
 }
 
+// Página inteira, na ordem da rolagem. Depois do azul, reaproveita as seções da Landing que já existe.
+function landing(pg, parada, tela, antiga) {
+  const secoes = antiga.children
+  const inicio = secoes.findIndex((n) => n.name === 'Projetos')
+  if (inicio < 0) throw new Error('Não achei a seção Projetos na Landing.')
+  const L = quadro(pg, 'Landing completa: desktop 1440', 'branco')
+  L.layoutMode = 'VERTICAL'
+  L.counterAxisSizingMode = 'FIXED'
+  L.primaryAxisSizingMode = 'AUTO'
+  const nome = parada.clone()
+  nome.name = '1. Nome'
+  L.appendChild(nome)
+  const sobe = figma.createFrame()
+  sobe.name = 'Passagem: preto para azul'
+  sobe.resize(W, 16 * PIXEL)
+  sobe.fills = tinta('noite')
+  L.appendChild(sobe)
+  pixels(sobe, 'Pixels que sobem', 16, 'azul', 0, (b, y) => (y + 0.5) / 16 > b)
+  const azul = tela.clone()
+  azul.name = '2. Apresentação'
+  L.appendChild(azul)
+  let n = 3
+  for (const s of secoes.slice(inicio)) {
+    const c = s.clone()
+    c.name = s.name.startsWith('Passagem') ? 'Passagem: branco para azul' : n++ + '. ' + s.name
+    L.appendChild(c)
+  }
+  return L
+}
+
 const ir = (trigger, destino, transition) => ({
   trigger,
   actions: [{ type: 'NODE', destinationId: destino.id, navigation: 'NAVIGATE', transition }],
@@ -350,6 +380,8 @@ async function main() {
   for (const n of [...pg.children]) if (n.getPluginData(MARCA) === '1') n.remove()
   const outros = [...pg.children]
   const antiga = outros.find((n) => n.name.startsWith('Abertura: aperte play'))
+  const base = outros.find((n) => n.name === 'Landing: desktop 1440')
+  if (!base) throw new Error('Não achei a Landing: desktop 1440.')
   const x = Math.max(...outros.map((n) => n.x + n.width)) + 160
   const y = antiga ? antiga.y : 0
 
@@ -371,6 +403,10 @@ async function main() {
       n.x = x + (i % 2) * (W + 120)
       n.y = y + Math.floor(i / 2) * (H + 120)
     })
+    const completa = landing(pg, parada, tela, base)
+    feitos.push(completa)
+    completa.x = x + 2 * (W + 120)
+    completa.y = y
     luz.set.x = x
     luz.set.y = y + 3 * (H + 120)
     const suave = (type, duration, extra) => ({
@@ -391,7 +427,7 @@ async function main() {
       ...pg.flowStartingPoints.filter((p) => p.name !== 'Abertura nova'),
       { nodeId: carrega.id, name: 'Abertura nova' },
     ]
-    figma.viewport.scrollAndZoomIntoView([meio, tela])
+    figma.viewport.scrollAndZoomIntoView([completa])
     pg.selection = []
   } finally {
     for (const n of feitos) if (!n.removed) n.setPluginData(MARCA, '1')
