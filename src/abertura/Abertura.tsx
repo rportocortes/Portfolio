@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import './abertura.css'
+import { Dica } from './Dica'
 import { ligarFluido } from './fluido'
 import { Frase } from './Frase'
 
 const FRASE = ['Desenvolvedor Back-End.', 'APIs, integrações e automações.']
-const DICA = ['Scroll', 'Down']
 const MENU = [
   ['Projetos', '#projetos'],
   ['Serviços', '#servicos'],
@@ -67,7 +67,7 @@ export function Abertura() {
           </nav>
         </header>
         <div className="nome">
-          <Frase linhas={DICA} ativa={!aberta} atraso={1100} classe="dica" idioma="en" />{' '}
+          <Dica ativa={!aberta} />{' '}
           <h1 ref={titulo}>
             <span>Rafael</span> <span>Porto</span>
           </h1>

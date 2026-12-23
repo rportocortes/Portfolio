@@ -24,6 +24,8 @@ test('não tem rolagem lateral', async ({ page }) => {
 test('não tem violação de acessibilidade WCAG AA', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  // Mede o contraste da dica com ela inteira na tela, e não no meio do aparecimento.
+  await expect(page.locator('.dica .linha').last().locator('span').last()).toHaveCSS('opacity', '1')
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze()
@@ -37,6 +39,14 @@ test('com movimento reduzido, o nome fica aceso e parado', async ({ page }) => {
   await expect(page.locator('.palco')).not.toHaveClass(/com-luz/)
   await expect(page.locator('.abertura canvas')).toBeHidden()
   await expect(page.locator('.apresentacao')).toHaveCSS('opacity', '1')
+})
+
+test('o "Scroll Down" aparece, some e volta', async ({ page }) => {
+  await page.goto('/')
+  const ultima = page.locator('.dica .linha').last().locator('span').last()
+  await expect(ultima).toHaveCSS('opacity', '1')
+  await expect(ultima).toHaveCSS('opacity', '0')
+  await expect(ultima).toHaveCSS('opacity', '1')
 })
 
 test('começa só com o nome, que nunca sai do lugar; menu, frase e botões chegam com a rolagem', async ({

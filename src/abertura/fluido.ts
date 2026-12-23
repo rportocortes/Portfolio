@@ -49,19 +49,19 @@ const vec3 noite = vec3(10., 10., 12.) / 255., azul = vec3(31., 95., 200.) / 255
 const vec3 medio = vec3(59., 128., 232.) / 255., fio = vec3(150., 165., 195.) / 255.;
 void main() { float l = max(texture(tinta, uv).x, 0.);
   vec2 t = vec2(uv.x, 1. - uv.y);
-  float aceso = 1. - exp(-l * l * 1.1);
-  vec3 luz = mix(noite, azul * .75, smoothstep(0., .5, aceso));
-  luz = mix(luz, medio, smoothstep(.35, 1., aceso));
-  // Fora das letras: fumaça cinza, clara no miolo e com a borda mais escura que o fundo.
-  float borda = smoothstep(.02, .14, l) * (1. - smoothstep(.14, .5, l));
-  vec3 fumaca = noite + vec3(.075 * aceso - .016 * borda);
+  float aceso = min(l, 1.);
+  vec3 luz = mix(noite, azul, smoothstep(0., .6, aceso * aceso));
+  luz = mix(luz, medio, smoothstep(.4, 1., aceso * aceso));
+  // Fora das letras: um véu cinza uniforme, só um pouco mais claro que o fundo.
+  float borda = smoothstep(.0, .08, l) * (1. - smoothstep(.08, .3, l));
+  vec3 fumaca = noite + vec3(.042 * smoothstep(.05, 1., l) - .0035 * borda);
   vec3 c = mix(fumaca, luz, texture(letras, t).a);
   float linha = max(texture(tracos, t).a, texture(tracos, t - fundo).a * .8);
   cor = vec4(mix(c, fio, linha * .12), 1.); }`,
 }
 
 /** Tamanho do pincel, em fração da altura ao quadrado. */
-const RAIO = 0.0032
+const RAIO = 0.003
 
 /** Distância entre as duas camadas do contorno, em fração do tamanho da fonte. */
 const ESPESSURA = 0.028
@@ -273,7 +273,7 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
     }
     // Força pela distância, e não por quadro: o efeito é igual em telas de 60 e de 144 Hz.
     const empurrao = Math.min(2.4, 320 / dist)
-    const forca = Math.min(0.9, (0.9 * dist) / (altura * Math.sqrt(RAIO) * 2))
+    const forca = Math.min(1.4, (1.4 * dist) / (altura * Math.sqrt(RAIO) * 2))
     passarPar('jato', vel, { ...comum, alvo: vel.ler, valor: [dx * empurrao, -dy * empurrao, 0] })
     passarPar('jato', tinta, { ...comum, alvo: tinta.ler, valor: [forca, 0, 0] })
   }
@@ -315,12 +315,12 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
 
     const px = [1 / vel.ler.w, 1 / vel.ler.h]
     passar('giro', giro, { px, vel: vel.ler })
-    passarPar('vortice', vel, { px, vel: vel.ler, giro, forca: 24, dt })
+    passarPar('vortice', vel, { px, vel: vel.ler, giro, forca: 14, dt })
     passar('divergencia', div, { px, vel: vel.ler })
     for (let i = 0; i < 9; i++) passarPar('pressao', pre, { px, pre: pre.ler, div })
     passarPar('gradiente', vel, { px, pre: pre.ler, vel: vel.ler })
-    passarPar('mover', vel, { px, vel: vel.ler, alvo: vel.ler, dt, perda: Math.exp(-2.2 * dt) })
-    passarPar('mover', tinta, { px, vel: vel.ler, alvo: tinta.ler, dt, perda: Math.exp(-1.5 * dt) })
+    passarPar('mover', vel, { px, vel: vel.ler, alvo: vel.ler, dt, perda: Math.exp(-4.5 * dt) })
+    passarPar('mover', tinta, { px, vel: vel.ler, alvo: tinta.ler, dt, perda: Math.exp(-3.6 * dt) })
     const espessura = desenho ? desenho.corpo * ESPESSURA : 0
     passar('tela', null, {
       tinta: tinta.ler,

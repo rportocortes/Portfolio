@@ -124,13 +124,13 @@
 .dica {
   position: absolute;
   right: 0;
-  bottom: 100%;
-  margin: 0 0 12px;
+  /* Encosta no alto do último "o": o topo das minúsculas fica 28% da fonte abaixo do topo da linha. */
+  bottom: calc(100% - 20.2vw * 0.28 + 4px);
+  margin: 0;
   color: var(--azul-medio);
   font-size: clamp(18px, 1.5vw, 24px);
   font-weight: 500;
-  line-height: 1.3;
-  animation: surgir 0.4s 1.1s ease-out backwards;
+  line-height: 1.2;
   transition: opacity 0.3s ease-out;
 }
 .dica .linha {
@@ -141,11 +141,6 @@
 }
 .aberta .dica {
   opacity: 0;
-}
-@keyframes surgir {
-  from {
-    opacity: 0;
-  }
 }
 .abertura h1 {
   margin: 0 0 0 -0.06em;
@@ -171,6 +166,11 @@
   .abertura h1 {
     font-size: 34vw;
     line-height: 0.88;
+  }
+  /* No celular, fica à direita do último "o", onde há espaço. */
+  .dica {
+    bottom: 11vw;
+    font-size: 17px;
   }
   .abertura h1 span {
     display: block;
