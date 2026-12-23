@@ -9,7 +9,7 @@ type Props = {
   aoAbrir: () => void
 }
 
-/** Tela "Carregando %", que sobe como uma cortina e revela a abertura. */
+/** Tela só com a porcentagem, que sobe como uma cortina e revela a abertura. */
 export function Carregamento({ pronta, aoAbrir }: Props) {
   const [valor, setValor] = useState(0)
   const [fim, setFim] = useState(false)
@@ -52,7 +52,7 @@ export function Carregamento({ pronta, aoAbrir }: Props) {
         aria-valuemax={100}
         aria-valuenow={valor}
       >
-        Carregando <span>{valor}%</span>
+        {valor}%
       </p>
     </div>
   )

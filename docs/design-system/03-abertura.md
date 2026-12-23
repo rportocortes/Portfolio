@@ -39,6 +39,6 @@ Estas regras valem no lugar das anteriores quando houver diferença.
 
 ## Tela de carregamento
 
-- "Carregando %" em branco sobre o azul `#1F5FC8`, antes da abertura. Dura cerca de 1,1 segundo e sobe como cortina de borda curva (ritmo do Dennis Snellenberg).
+- Só a porcentagem, grande e no centro, em branco sobre o azul `#1F5FC8`, antes da abertura. Dura cerca de 1,1 segundo e sobe como cortina de borda curva (ritmo do Dennis Snellenberg).
 - Passa de 90% só quando a fonte e a luz estão prontas. Se algo travar, abre em 4 segundos.
 - O nome começa a se desenhar com a cortina subindo. Com movimento reduzido, não há essa tela.
