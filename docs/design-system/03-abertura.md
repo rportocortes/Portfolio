@@ -1,0 +1,28 @@
+# Abertura do site
+
+Estado em 2026-12-23: protótipo no Figma (arquivo "Trabalhos", página "Portfolio"), aguardando validação. Substitui, na abertura, o efeito em pixels do [MVP](02-direcao-mvp.md), se for aprovada.
+
+## Pedido
+
+A pessoa quer, ao abrir o site, o estilo da abertura do Stas Bondar: tela escura e o nome que aparece onde o mouse passa, sem a demora do original.
+
+## Como a referência funciona
+
+- Texto que se embaralha até formar a frase (GSAP ScrambleText).
+- Letras em SVG, só com contorno.
+- Simulação de fluido em WebGL que segue o mouse, visível dentro das letras e quase invisível fora delas. O rastro perde 5% da força por quadro.
+
+## Nossa versão
+
+| Parte           | Regra                                                                |
+| --------------- | -------------------------------------------------------------------- |
+| Fundo e luz     | `#04081A`, luz de `#3B80E8` para `#1F5FC8`                           |
+| Frase           | Embaralha por 0,4 s                                                  |
+| Nome            | Contorno sempre visível; a luz varre o nome uma vez, logo na entrada |
+| Mouse           | Acende em 0,12 s e some em 1,4 s                                     |
+| Fora das letras | 7% da luz, como fumaça                                               |
+| Menu e botões   | Na tela desde o início                                               |
+
+O Figma aproxima o fluido com 360 áreas sensíveis ao mouse. No site, a luz deve ser uma simulação própria em WebGL. Em toque, só a varredura; com `prefers-reduced-motion`, nome aceso e parado.
+
+O plugin em `figma-plugin/` refaz só os quadros "Abertura" da página "Portfolio". O gerador do MVP está no commit 66d3ba7.

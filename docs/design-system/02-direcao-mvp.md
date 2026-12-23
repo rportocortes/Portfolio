@@ -1,6 +1,6 @@
 # Direção do MVP da landing page
 
-Estado em 2026-12-23: proposta montada no Figma (arquivo "Trabalhos", página "MVP - Landing Page"), aguardando validação.
+Estado em 2026-12-23: proposta montada no Figma (arquivo "Trabalhos", página "Portfolio"), aguardando validação.
 
 ## Pedido
 
@@ -30,4 +30,4 @@ Estado em 2026-12-23: proposta montada no Figma (arquivo "Trabalhos", página "M
 
 ## Refazer a página
 
-O plugin em `figma-plugin/` apaga e recria só a página "MVP - Landing Page". Edições feitas à mão nela se perdem.
+Os quadros foram movidos para a página "Portfolio" e agora são editados à mão. O plugin que os criou está no commit 66d3ba7.
