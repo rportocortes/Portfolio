@@ -29,3 +29,11 @@ test('não tem violação de acessibilidade WCAG AA', async ({ page }) => {
     .analyze()
   expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
 })
+
+test('com movimento reduzido, o nome fica aceso e parado', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(59, 128, 232)')
+  await expect(page.locator('.abertura')).not.toHaveClass(/com-luz/)
+  await expect(page.locator('.abertura canvas')).toBeHidden()
+})

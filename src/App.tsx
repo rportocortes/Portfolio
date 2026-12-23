@@ -1,7 +1,9 @@
+import { Abertura } from './abertura/Abertura'
+
 export function App() {
   return (
     <main>
-      <h1>Rafael Porto</h1>
+      <Abertura />
     </main>
   )
 }
