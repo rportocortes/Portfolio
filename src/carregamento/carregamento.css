@@ -2,8 +2,6 @@
   position: fixed;
   inset: 0;
   z-index: 10;
-  display: grid;
-  place-items: center;
   background: var(--azul);
   color: var(--branco);
 }
@@ -20,14 +18,27 @@
   transform: scaleY(0);
   transform-origin: top;
 }
+/* Contador no canto de cima, à direita. */
 .carregamento p {
+  position: absolute;
+  top: var(--margem);
+  right: var(--margem);
+  display: flex;
   margin: 0;
   font-size: clamp(96px, 16vw, 260px);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: 0.84;
   letter-spacing: -0.05em;
   animation: surgir 0.3s ease-out;
+}
+/* Cada dígito é uma fita de 0 a 9 vista por uma janela da altura de um número. */
+.roda {
+  height: 0.84em;
+  overflow-y: clip;
+}
+.roda span {
+  display: block;
 }
 .subindo {
   pointer-events: none;

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import './carregamento.css'
-import { porcentagem } from './porcentagem'
+import { porcentagem, rodas } from './porcentagem'
+
+const DIGITOS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
 
 type Props = {
   /** A página já pode ser mostrada. */
@@ -9,7 +11,7 @@ type Props = {
   aoAbrir: () => void
 }
 
-/** Tela só com a porcentagem, que sobe como uma cortina e revela a abertura. */
+/** Tela só com a porcentagem, no canto, que sobe como uma cortina e revela a abertura. */
 export function Carregamento({ pronta, aoAbrir }: Props) {
   const [valor, setValor] = useState(0)
   const [fim, setFim] = useState(false)
@@ -50,9 +52,18 @@ export function Carregamento({ pronta, aoAbrir }: Props) {
         aria-label="Carregando"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={valor}
+        aria-valuenow={Math.floor(valor)}
       >
-        {valor}%
+        {rodas(valor).map((posicao, i) => (
+          <span className="roda" key={i}>
+            <span style={{ transform: `translateY(${(-posicao / DIGITOS.length) * 100}%)` }}>
+              {DIGITOS.map((digito, n) => (
+                <span key={n}>{digito}</span>
+              ))}
+            </span>
+          </span>
+        ))}
+        %
       </p>
     </div>
   )
