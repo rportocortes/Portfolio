@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { semMovimento } from '../movimento'
-import { LINHAS, pintar } from './onda'
+import { LINHAS, pintar } from './chuva'
 
 const INTERVALO = 50
 
-/** Do preto ao branco em pixels que ondulam. Parada, com movimento reduzido, fica a imagem de fundo. */
+/** Do preto ao branco em pixels que escorrem como chuva. Parada, com movimento reduzido, fica a imagem de fundo. */
 export function Passagem() {
   const caixa = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
