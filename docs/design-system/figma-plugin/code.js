@@ -363,16 +363,16 @@ function segundaBranca(pg, nome) {
   return f
 }
 
-// Meio da rolagem: o azul sobe em pixels por cima do nome, que não se mexe.
+// Meio da rolagem: a passagem sobe em pixels por cima do nome, que não se mexe.
 function rolando(pg, nome, luz, tela) {
   const f = abertura(pg, nome, luz, 'coberta')
-  const y0 = 390
-  pixels(f, 'Pixels que sobem', 16, 'azul', y0, (b, y) => (y + 0.5) / 16 > b)
+  const y0 = 300
+  passagem(f, y0)
   const copia = tela.clone()
   copia.name = 'Segunda tela subindo'
   f.appendChild(copia)
   copia.x = 0
-  copia.y = y0 + 16 * PIXEL
+  copia.y = y0 + PASSAGEM * PIXEL
   return f
 }
 
@@ -437,7 +437,7 @@ async function main() {
     feitos.push(viva)
     const parada = abertura(pg, '3. Abertura: imagem parada do efeito', luz, 'parada')
     feitos.push(parada)
-    const tela = segunda(pg, '5. Segunda tela')
+    const tela = segundaBranca(pg, '5. Segunda tela')
     feitos.push(tela)
     const meio = rolando(pg, '4. Rolando: os pixels sobem por cima do nome', luz, tela)
     feitos.push(meio)
@@ -445,22 +445,23 @@ async function main() {
       n.x = x + (i % 2) * (W + 120)
       n.y = y + Math.floor(i / 2) * (H + 120)
     })
-    const completa = landing(pg, 'Landing completa: opção azul (1440)', parada, tela, base, false)
-    feitos.push(completa)
-    completa.x = x + 2 * (W + 120)
-    completa.y = y
-    const telaBranca = segundaBranca(pg, 'Segunda tela branca')
-    feitos.push(telaBranca)
-    const outra = landing(
+    // A branca foi a escolhida. A azul fica à direita, só para comparar.
+    const completa = landing(
       pg,
-      'Landing completa: opção branca (1440)',
+      'Landing completa: branca, escolhida (1440)',
       parada,
-      telaBranca,
+      tela,
       base,
       true,
     )
+    feitos.push(completa)
+    completa.x = x + 2 * (W + 120)
+    completa.y = y
+    const telaAzul = segunda(pg, 'Segunda tela azul')
+    feitos.push(telaAzul)
+    const outra = landing(pg, 'Landing completa: opção azul (1440)', parada, telaAzul, base, false)
     feitos.push(outra)
-    telaBranca.remove()
+    telaAzul.remove()
     outra.x = completa.x + W + 120
     outra.y = y
     luz.set.x = x
