@@ -125,7 +125,7 @@
   position: absolute;
   right: 0;
   /* Encosta no alto do último "o": o topo das minúsculas fica 28% da fonte abaixo do topo da linha. */
-  bottom: calc(100% - 20.2vw * 0.28 + 4px);
+  bottom: calc(100% - 20vw * 0.28 + 4px);
   margin: 0;
   color: var(--azul-medio);
   font-size: clamp(18px, 1.5vw, 24px);
@@ -145,11 +145,15 @@
 .abertura h1 {
   margin: 0 0 0 -0.06em;
   color: var(--azul-medio);
-  font-size: 20.2vw;
+  font-size: 20vw;
   font-weight: 500;
   line-height: 0.95;
   letter-spacing: -0.06em;
   white-space: nowrap;
+}
+/* O "r" e o "t" se encostavam com o espaçamento apertado do nome. */
+.folga {
+  letter-spacing: 0.024em;
 }
 /* Com a luz ligada, quem desenha as letras é o canvas; o texto continua aqui para leitura e seleção. */
 .com-luz h1 {
@@ -172,7 +176,7 @@
     bottom: 11vw;
     font-size: 17px;
   }
-  .abertura h1 span {
+  .abertura h1 > span {
     display: block;
   }
 }

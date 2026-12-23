@@ -1,21 +1,22 @@
-// Monta a abertura na página "Portfolio", que já existe.
-// Só apaga e refaz os quadros que este plugin marcou; o resto da página não muda.
+// Põe o carregamento e a abertura nova na página "Portfolio", ao lado da abertura antiga.
+// Só apaga e refaz os quadros desta versão; a antiga e o resto da página não mudam.
 const PAGINA = 'Portfolio'
-const MARCA = 'abertura'
+const MARCA = 'abertura-v2'
 const FAM = 'Inter Tight'
 const W = 1440
 const H = 900
 const L = 60
-const LUZ = 300
+const LUZ = 230
 const C = {
-  noite: '#04081A',
+  noite: '#0A0A0C',
   azul: '#1F5FC8',
   azulMedio: '#3B80E8',
   azulClaro: '#8FBDFB',
   branco: '#FFFFFF',
+  fio: '#96A5C3',
+  cinza: '#808080',
 }
 const FRASE = 'Desenvolvedor Back-End.\nAPIs, integrações e automações.'
-const RUIDO = 'aeronsdlimtucvpgbx'
 const rgb = (h) => ({
   r: parseInt(h.slice(1, 3), 16) / 255,
   g: parseInt(h.slice(3, 5), 16) / 255,
@@ -61,7 +62,7 @@ function variantes(pg, nome, lista) {
   return set
 }
 
-// Luz: acende rápido onde o mouse entra e leva 1,4 s para sumir. É isso que forma o rastro.
+// Luz: acende rápido onde o mouse entra e leva 0,8 s para sumir. É isso que forma o rastro.
 async function criarLuz(pg) {
   const nomes = [
     'Apagada',
@@ -101,10 +102,10 @@ async function criarLuz(pg) {
     pg.appendChild(c)
     v[n] = c
   }
-  const set = variantes(pg, 'Abertura / Luz', Object.values(v))
+  const set = variantes(pg, 'Abertura nova / Luz', Object.values(v))
   const entra = mudar({ type: 'MOUSE_ENTER', delay: 0 }, v.Acesa, 0.12)
   await v.Apagada.setReactionsAsync([entra])
-  await v.Acesa.setReactionsAsync([mudar({ type: 'MOUSE_LEAVE', delay: 0 }, v.Apagada, 1.4)])
+  await v.Acesa.setReactionsAsync([mudar({ type: 'MOUSE_LEAVE', delay: 0 }, v.Apagada, 0.8)])
   await v.Passando.setReactionsAsync([mudar(depois(0.05), v.Apagada, 1), entra])
   for (let i = 1; i <= 8; i++)
     await v[`Espera ${i}`].setReactionsAsync([
@@ -112,35 +113,6 @@ async function criarLuz(pg) {
       entra,
     ])
   return { set, v }
-}
-
-// Texto que se embaralha até formar a frase, em 0,4 s.
-async function criarFrase(pg) {
-  const passos = 6
-  const lista = []
-  for (let p = 0; p <= passos; p++) {
-    const certo = p / passos
-    const str = [...FRASE]
-      .map((ch, i) =>
-        /[\s.,-]/.test(ch) || (i * 7) % FRASE.length < certo * FRASE.length
-          ? ch
-          : RUIDO[(i * 5 + p * 11) % RUIDO.length],
-      )
-      .join('')
-    const c = figma.createComponent()
-    c.name = 'Passo=' + (p === passos ? 'Final' : p + 1)
-    c.fills = []
-    const t = texto(p === passos ? FRASE : str, 30, 'Medium', { linha: 128, espaco: -2 })
-    t.name = 'Frase'
-    c.appendChild(t)
-    c.resize(560, t.height)
-    pg.appendChild(c)
-    lista.push(c)
-  }
-  const set = variantes(pg, 'Abertura / Frase', lista)
-  for (let p = 0; p < passos; p++)
-    await lista[p].setReactionsAsync([mudar(depois(0.065), lista[p + 1])])
-  return { set, lista }
 }
 
 function botao(pai, str, cheio) {
@@ -157,21 +129,67 @@ function botao(pai, str, cheio) {
   return b
 }
 
-function montar(pg, nome, luz, frase, parada) {
+const NOME = 288
+const PROFUNDIDADE = 8
+
+// "Rafael Porto" no centro, com o "r" um pouco afastado do "t".
+function criarNome(f) {
+  const t = texto('Rafael Porto', NOME, 'Medium', { linha: 95, espaco: -6 })
+  t.setRangeLetterSpacing(9, 10, { unit: 'PERCENT', value: 2.4 })
+  f.appendChild(t)
+  t.x = 40 - NOME * 0.06
+  t.y = (H - t.height) / 2
+  return t
+}
+
+function quadro(pg, nome, fundo) {
   const f = figma.createFrame()
   f.name = nome
   f.resize(W, H)
-  f.fills = tinta('noite')
+  f.fills = tinta(fundo)
   f.clipsContent = true
   pg.appendChild(f)
+  return f
+}
 
-  // As letras vêm primeiro, para a luz inicial seguir a altura real do nome.
-  const nomeTxt = texto('Rafael Porto', 292, 'Medium', { linha: 90, espaco: -6 })
-  f.appendChild(nomeTxt)
-  nomeTxt.x = 24
-  nomeTxt.y = H - nomeTxt.height - 24
-  const y0 = nomeTxt.y + nomeTxt.height * 0.55
+// Contador no canto: cada dígito é uma fita vista por uma janela da altura de um número.
+function carregamento(pg) {
+  const f = quadro(pg, '1. Carregando (canto, dígitos girando)', 'azul')
+  const tam = 230
+  const alt = tam * 0.84
+  const larg = tam * 0.6
+  const pct = texto('%', tam, 'Medium', { linha: 84, espaco: -5 })
+  f.appendChild(pct)
+  pct.x = W - 40 - pct.width
+  pct.y = 40
+  ;[
+    ['0', '1', 0],
+    ['8', '9', 0],
+    ['6', '7', 0.62],
+  ].forEach(([de, para, giro], i) => {
+    const janela = figma.createFrame()
+    janela.name = 'Dígito ' + (i + 1)
+    janela.resize(larg, alt)
+    janela.fills = []
+    janela.clipsContent = true
+    f.appendChild(janela)
+    janela.x = pct.x - larg * (3 - i)
+    janela.y = 40
+    ;[de, para].forEach((d, n) => {
+      const t = texto(d, tam, 'Medium', { linha: 84 })
+      janela.appendChild(t)
+      t.x = (larg - t.width) / 2
+      t.y = (n - giro) * alt
+    })
+  })
+  return f
+}
 
+// tipo: 'viva' (aperte play), 'parada' (imagem do efeito) ou 'rolada' (com menu, frase e botões).
+function abertura(pg, nome, luz, tipo) {
+  const f = quadro(pg, nome, 'noite')
+  const letras = criarNome(f)
+  const y0 = H / 2 + 20
   const luzes = []
   for (let y = 0; y < H; y += L)
     for (let x = 0; x < W; x += L) {
@@ -179,30 +197,62 @@ function montar(pg, nome, luz, frase, parada) {
       const cy = y + L / 2
       const noCaminho = Math.abs(cy - (y0 + 55 * Math.sin(cx / 170))) < L * 0.5
       let e = 'Apagada'
-      if (noCaminho && parada) e = cx > 260 && cx < 900 ? 'Acesa' : 'Apagada'
-      else if (noCaminho) e = 'Espera ' + Math.min(8, 1 + Math.floor((cx / W) * 8))
+      if (noCaminho && tipo === 'viva') e = 'Espera ' + Math.min(8, 1 + Math.floor((cx / W) * 8))
+      const acesa = tipo === 'parada' && cx > 560 && cx < 1130
+      const alvo = y0 - 40 + 110 * Math.sin((cx - 560) / 130)
+      if (acesa && Math.abs(cy - alvo) < L * 0.55) e = 'Acesa'
       const i = luz.v[e].createInstance()
       i.name = 'Luz'
       f.appendChild(i)
       i.x = x
       i.y = y
-      if (parada && e === 'Acesa') i.opacity = 0.25 + (0.75 * (cx - 260)) / 640
+      if (e === 'Acesa') i.opacity = 0.2 + (0.8 * (cx - 560)) / 570
       luzes.push(i)
     }
-  const g = figma.group(luzes, f)
-  g.name = 'Luz que segue o mouse'
+  figma.group(luzes, f).name = 'Luz que segue o mouse'
 
-  // Placa escura com as letras vazadas: a luz aparece inteira nas letras e quase nada fora delas.
-  const placa = figma.createRectangle()
-  placa.resize(W + 40, H + 40)
-  f.appendChild(placa)
-  placa.x = placa.y = -20
-  f.appendChild(nomeTxt)
-  const vazado = figma.subtract([placa, nomeTxt], f)
-  vazado.name = 'Placa com o nome vazado'
-  vazado.fills = tinta('noite', 0.93)
-  vazado.strokes = tinta('azulClaro', 0.3)
-  vazado.strokeWeight = 1
+  // Fora das letras a luz perde a cor e quase some: vira a fumaça cinza.
+  const recorte = (rotulo) => {
+    const placa = figma.createRectangle()
+    placa.resize(W + 40, H + 40)
+    f.appendChild(placa)
+    placa.x = placa.y = -20
+    const copia = letras.clone()
+    f.appendChild(copia)
+    copia.x = letras.x
+    copia.y = letras.y
+    const v = figma.subtract([placa, copia], f)
+    v.name = rotulo
+    return v
+  }
+  const semCor = recorte('Tira a cor fora das letras')
+  semCor.fills = tinta('cinza')
+  semCor.blendMode = 'COLOR'
+  const escuro = recorte('Escurece fora das letras')
+  escuro.fills = tinta('noite', 0.92)
+  escuro.strokes = tinta('fio', 0.14)
+  escuro.strokeWeight = 1
+
+  f.appendChild(letras)
+  letras.x += PROFUNDIDADE
+  letras.y += PROFUNDIDADE
+  const fundo = figma.union([letras], f)
+  fundo.name = 'Segunda camada do contorno'
+  fundo.fills = []
+  fundo.strokes = tinta('fio', 0.11)
+  fundo.strokeWeight = 1
+
+  if (tipo !== 'rolada') {
+    const baixo = texto('Down', 22, 'Medium', { linha: 120, cor: 'azulMedio' })
+    const cima = texto('Scroll', 22, 'Medium', { linha: 120, cor: 'azulMedio' })
+    f.appendChild(cima)
+    f.appendChild(baixo)
+    baixo.x = W - 40 - baixo.width
+    baixo.y = 390 - baixo.height
+    cima.x = baixo.x - 24
+    cima.y = baixo.y - cima.height
+    return f
+  }
 
   const marca = texto('Rafael Porto', 16, 'Medium')
   f.appendChild(marca)
@@ -216,50 +266,79 @@ function montar(pg, nome, luz, frase, parada) {
     t.y = 32
     dir = t.x - 36
   }
-  const fr = frase.lista[parada ? frase.lista.length - 1 : 0].createInstance()
-  f.appendChild(fr)
-  fr.x = 40
-  fr.y = 440
+  const frase = texto(FRASE, 30, 'Medium', { linha: 128, espaco: -2 })
+  f.appendChild(frase)
+  frase.x = 40
+  frase.y = H - 45 - frase.height
+  const meio = frase.y + frase.height / 2
   const b2 = botao(f, 'Falar comigo', false)
   b2.x = W - 40 - b2.width
-  b2.y = 456
+  b2.y = meio - b2.height / 2
   const b1 = botao(f, 'Ver projetos', true)
   b1.x = b2.x - 12 - b1.width
-  b1.y = 456
+  b1.y = b2.y
   return f
 }
+
+const ir = (trigger, destino, transition) => ({
+  trigger,
+  actions: [{ type: 'NODE', destinationId: destino.id, navigation: 'NAVIGATE', transition }],
+})
 
 async function main() {
   await figma.loadAllPagesAsync()
   const pg = figma.root.children.find((p) => p.name === PAGINA)
   if (!pg) throw new Error('Não achei a página "' + PAGINA + '".')
   await figma.setCurrentPageAsync(pg)
-  await Promise.all(
-    ['Regular', 'Medium'].map((style) => figma.loadFontAsync({ family: FAM, style })),
-  )
+  await figma.loadFontAsync({ family: FAM, style: 'Medium' })
+  await figma.loadFontAsync({ family: FAM, style: 'Regular' })
   for (const n of [...pg.children]) if (n.getPluginData(MARCA) === '1') n.remove()
   const outros = [...pg.children]
-  const x = Math.max(...outros.map((n) => n.x + n.width)) + 300
-  const ref = outros.find((n) => n.name.startsWith('Landing: desktop'))
-  const y = ref ? ref.y : 0
+  const antiga = outros.find((n) => n.name.startsWith('Abertura: aperte play'))
+  const x = Math.max(...outros.map((n) => n.x + n.width)) + 160
+  const y = antiga ? antiga.y : 0
 
-  const luz = await criarLuz(pg)
-  const frase = await criarFrase(pg)
-  const viva = montar(pg, 'Abertura: aperte play e passe o mouse', luz, frase, false)
-  const parada = montar(pg, 'Abertura: imagem parada do efeito', luz, frase, true)
-  ;[viva, parada, luz.set, frase.set].forEach((n, i) => {
-    n.setPluginData(MARCA, '1')
-    n.x = x
-    n.y = i < 2 ? y + i * (H + 120) : y + 2 * (H + 120) + (i === 3 ? luz.set.height + 80 : 0)
-  })
-  pg.flowStartingPoints = [
-    { nodeId: viva.id, name: 'Abertura' },
-    ...pg.flowStartingPoints.filter((p) => p.name !== 'Abertura'),
-  ]
-  figma.viewport.scrollAndZoomIntoView([viva, parada])
-  pg.selection = [viva]
+  const feitos = []
+  try {
+    const luz = await criarLuz(pg)
+    feitos.push(luz.set)
+    const carrega = carregamento(pg)
+    feitos.push(carrega)
+    const viva = abertura(pg, '2. Abertura: aperte play e passe o mouse', luz, 'viva')
+    feitos.push(viva)
+    const parada = abertura(pg, '3. Abertura: imagem parada do efeito', luz, 'parada')
+    feitos.push(parada)
+    const rolada = abertura(pg, '4. Depois de rolar', luz, 'rolada')
+    feitos.push(rolada)
+    ;[carrega, viva, parada, rolada].forEach((n, i) => {
+      n.x = x + (i % 2) * (W + 120)
+      n.y = y + Math.floor(i / 2) * (H + 120)
+    })
+    luz.set.x = x
+    luz.set.y = y + 2 * (H + 120)
+    const suave = (type, duration, extra) => ({
+      type,
+      easing: { type: 'EASE_IN_AND_OUT' },
+      duration,
+      ...extra,
+    })
+    // O Figma não tem gatilho de rolagem: no protótipo, o clique faz esse papel.
+    await carrega.setReactionsAsync([
+      ir(depois(1.1), viva, suave('PUSH', 0.9, { direction: 'TOP', matchLayers: false })),
+    ])
+    await viva.setReactionsAsync([ir({ type: 'ON_CLICK' }, rolada, suave('DISSOLVE', 0.45))])
+    await rolada.setReactionsAsync([ir({ type: 'ON_CLICK' }, viva, suave('DISSOLVE', 0.45))])
+    pg.flowStartingPoints = [
+      ...pg.flowStartingPoints.filter((p) => p.name !== 'Abertura nova'),
+      { nodeId: carrega.id, name: 'Abertura nova' },
+    ]
+    figma.viewport.scrollAndZoomIntoView([carrega, viva, parada, rolada])
+    pg.selection = [carrega]
+  } finally {
+    for (const n of feitos) if (!n.removed) n.setPluginData(MARCA, '1')
+  }
 }
 main().then(
-  () => figma.closePlugin('Abertura montada'),
+  () => figma.closePlugin('Abertura nova montada'),
   (e) => figma.closePlugin('Erro: ' + e.message),
 )

@@ -80,7 +80,10 @@ export function Abertura({ revelada, aoFicarPronta }: Props) {
         <div className="nome">
           <Dica ativa={revelada && !aberta} />{' '}
           <h1 ref={titulo}>
-            <span>Rafael</span> <span>Porto</span>
+            <span>Rafael</span>{' '}
+            <span>
+              Po<span className="folga">r</span>to
+            </span>
           </h1>
         </div>
         <div className="apresentacao">
