@@ -31,7 +31,7 @@ O plugin em `figma-plugin/` refaz só os quadros "Abertura" da página "Portfoli
 
 Estas regras valem no lugar das anteriores quando houver diferença.
 
-- A primeira tela é só o nome, no centro, e um "Scroll Down" colado no último "o", que aparece, some aos poucos e volta até a pessoa rolar. O nome nunca se move: nem com o mouse, nem com a rolagem. Ela fica sozinha: menu, frase e botões ficam em uma segunda tela, branca. O preto se desfaz em pixels pelos três azuis até o branco, por cima do nome, e o branco segue direto até Projetos. O mouse só acende o nome com a página toda no topo.
+- A primeira tela é só o nome, no centro, e um "Scroll Down" colado no último "o", que aparece, some aos poucos e volta até a pessoa rolar. O nome nunca se move: nem com o mouse, nem com a rolagem. Ela fica sozinha: menu, frase e botões ficam em uma segunda tela, azul, que sobe em pixels por cima do nome com a rolagem e termina se desfazendo em branco, como na Landing. No branco começa o conteúdo, por Projetos. O mouse só acende o nome com a página toda no topo.
 - O fundo é preto neutro (`#0A0A0C`). Apagado, o nome é só um contorno duplo, cerca de 15 tons acima do fundo. As letras são lisas: o volume vem do degradê da luz e da segunda camada do contorno.
 - Na entrada, o contorno se desenha letra por letra em 1 segundo, junto com a varredura de luz.
 - Pelo teclado, o primeiro Tab leva ao menu da segunda tela. Com movimento reduzido, a frase já aparece pronta.

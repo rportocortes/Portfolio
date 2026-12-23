@@ -85,12 +85,11 @@ test('a segunda tela não tem violação de acessibilidade WCAG AA', async ({ pa
   expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
 })
 
-test('a apresentação e Projetos são brancas, e "Ver projetos" leva até lá', async ({ page }) => {
+test('depois do azul vem a parte branca, e "Ver projetos" leva até ela', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('progressbar')).toHaveCount(0)
   await page.getByRole('link', { name: 'Ver projetos' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Projetos' })).toBeInViewport()
-  await expect(page.locator('.campo')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   await expect(page.locator('.projetos')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   await expect(page.locator('.projetos')).toBeInViewport({ ratio: 0.99 })
 })

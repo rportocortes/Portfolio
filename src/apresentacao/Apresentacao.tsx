@@ -11,7 +11,7 @@ const MENU = [
   ['Contato', '#contato'],
 ]
 
-/** Segunda tela: o preto do nome se desfaz em pixels azuis até o branco, onde começam o menu, a frase e os botões. */
+/** Segunda tela: sobe em pixels por cima do nome, com o menu, a frase e os botões, e se desfaz em branco. */
 export function Apresentacao() {
   const secao = useRef<HTMLElement>(null)
   const [ativa, setAtiva] = useState(semMovimento)
@@ -32,7 +32,7 @@ export function Apresentacao() {
 
   return (
     <section className={ativa ? 'apresentacao ativa' : 'apresentacao'} ref={secao}>
-      <div className="passagem" aria-hidden="true" />
+      <div className="subida" aria-hidden="true" />
       <div className="campo">
         <header>
           <span>Rafael Porto</span>
@@ -53,6 +53,7 @@ export function Apresentacao() {
             Falar comigo
           </a>
         </div>
+        <div className="descida" aria-hidden="true" />
       </div>
     </section>
   )
