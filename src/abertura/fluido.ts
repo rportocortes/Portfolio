@@ -43,43 +43,28 @@ void main() { float s = texture(pre, uv - vec2(px.x, 0.)).x + texture(pre, uv + 
 void main() { float e = texture(pre, uv - vec2(px.x, 0.)).x, d = texture(pre, uv + vec2(px.x, 0.)).x;
   float b = texture(pre, uv - vec2(0., px.y)).x, c = texture(pre, uv + vec2(0., px.y)).x;
   cor = vec4(texture(vel, uv).xy - .5 * vec2(d - e, c - b), 0., 1.); }`,
-  // letras: vermelho = preenchimento, azul = altura do relevo. fundo é a espessura, sempre na mesma diagonal.
+  // Apagado, o nome é só um fio duplo quase da cor do fundo. Quem revela as letras é a luz.
   tela: `uniform sampler2D tinta, letras, tracos; uniform vec2 fundo;
-const vec3 noite = vec3(4., 8., 26.) / 255., azul = vec3(31., 95., 200.) / 255.;
-const vec3 medio = vec3(59., 128., 232.) / 255., claro = vec3(143., 189., 251.) / 255.;
+const vec3 noite = vec3(10., 10., 12.) / 255., azul = vec3(31., 95., 200.) / 255.;
+const vec3 medio = vec3(59., 128., 232.) / 255., fio = vec3(150., 165., 195.) / 255.;
 void main() { float l = max(texture(tinta, uv).x, 0.);
-  vec2 t = vec2(uv.x, 1. - uv.y), e = px * 2.;
-  float face = texture(letras, t).r;
-  vec2 g = vec2(texture(letras, t + vec2(e.x, 0.)).b - texture(letras, t - vec2(e.x, 0.)).b,
-    texture(letras, t + vec2(0., e.y)).b - texture(letras, t - vec2(0., e.y)).b);
-  vec3 n = normalize(vec3(-g * 8., 1.));
-  // Luz fixa, vinda do alto à esquerda: só o fluido se move, as letras ficam paradas.
-  const vec3 paraLuz = normalize(vec3(-.55, -.7, .75));
-  float difusa = max(dot(n, paraLuz), 0.);
-  float brilho = pow(max(dot(n, normalize(paraLuz + vec3(0., 0., 1.))), 0.), 28.);
-  float aceso = smoothstep(0., 1.1, l);
-  vec3 luz = mix(noite, azul, smoothstep(0., .75, aceso));
-  luz = mix(luz, medio, smoothstep(.55, 1., aceso));
-  luz = mix(noite, luz, .12 + .95 * difusa) + claro * brilho * aceso * .1;
-  // Lateral: quanto mais fundo o ponto, mais escura a parede.
-  float lado = 0., perto = 0.;
-  for (int i = 1; i <= 12; i++) {
-    float k = float(i) / 12., f = texture(letras, t - fundo * k).r;
-    perto = max(perto, f * (1.15 - k)); lado = max(lado, f); }
-  vec3 parede = mix(noite, azul, .07 + aceso * (.16 + .6 * perto));
-  vec3 c = mix(noite, medio, aceso * .06);
-  c = mix(c, parede, lado);
-  c = mix(c, mix(noite, luz, aceso), face);
-  // As duas camadas de contorno aparecem uma através da outra, como vidro, até a luz passar.
-  c = mix(c, claro, texture(tracos, t - fundo).a * mix(.26, .1, aceso) * (1. - face * aceso));
-  cor = vec4(mix(c, claro, texture(tracos, t).a * .42), 1.); }`,
+  vec2 t = vec2(uv.x, 1. - uv.y);
+  float aceso = 1. - exp(-l * l * 1.1);
+  vec3 luz = mix(noite, azul * .75, smoothstep(0., .5, aceso));
+  luz = mix(luz, medio, smoothstep(.35, 1., aceso));
+  // Fora das letras: fumaça cinza, clara no miolo e com a borda mais escura que o fundo.
+  float borda = smoothstep(.02, .14, l) * (1. - smoothstep(.14, .5, l));
+  vec3 fumaca = noite + vec3(.075 * aceso - .016 * borda);
+  vec3 c = mix(fumaca, luz, texture(letras, t).a);
+  float linha = max(texture(tracos, t).a, texture(tracos, t - fundo).a * .8);
+  cor = vec4(mix(c, fio, linha * .12), 1.); }`,
 }
 
 /** Tamanho do pincel, em fração da altura ao quadrado. */
-const RAIO = 0.0048
+const RAIO = 0.0032
 
-/** Profundidade das letras, em fração do tamanho da fonte. */
-const ESPESSURA = 0.055
+/** Distância entre as duas camadas do contorno, em fração do tamanho da fonte. */
+const ESPESSURA = 0.028
 
 type Nome = keyof typeof FRAGMENTOS
 type Alvo = { tex: WebGLTexture; fbo: WebGLFramebuffer; w: number; h: number }
@@ -123,25 +108,14 @@ function prepararLetras(titulo: HTMLElement, w: number, h: number, escala: numbe
       letras.push({ texto: no.data[i], x: r.left - base.left, y })
     }
   }
-  cheia.ctx.fillStyle = '#f00'
   for (const { texto, x, y } of letras) cheia.ctx.fillText(texto, x, y)
-
-  // A sombra desfocada das letras, sem as letras, vira a altura do relevo.
-  const massa = novaTela(w, h)
-  massa.ctx.fillRect(0, 0, w, h)
-  massa.ctx.drawImage(cheia.tela, 0, 0)
-  massa.ctx.globalCompositeOperation = 'lighter'
-  massa.ctx.shadowColor = '#00f'
-  massa.ctx.shadowBlur = corpo * escala * 0.085
-  massa.ctx.shadowOffsetX = w * 2
-  massa.ctx.drawImage(cheia.tela, -w * 2, 0)
 
   /** Desenha o contorno até `tempo` (0 a 1), uma letra depois da outra. */
   const tracar = (tempo: number) => {
     const { ctx, tela } = linhas
     ctx.clearRect(0, 0, w, h)
     ctx.strokeStyle = '#fff'
-    ctx.lineWidth = 2.4
+    ctx.lineWidth = 2
     const volta = corpo * 3.4
     letras.forEach(({ texto, x, y }, i) => {
       const t = Math.min(1, Math.max(0, tempo * 1.6 - (0.6 * i) / letras.length))
@@ -155,7 +129,7 @@ function prepararLetras(titulo: HTMLElement, w: number, h: number, escala: numbe
     ctx.globalCompositeOperation = 'source-over'
     return tela
   }
-  return { massa: massa.tela, tracar, corpo }
+  return { cheia: cheia.tela, tracar, corpo }
 }
 
 /** Liga a luz. Devolve a função que desliga, ou null se o navegador não der conta. */
@@ -282,7 +256,7 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
     div = criarAlvo(...lado(112))
     tinta = criarPar(...lado(320))
     desenho = prepararLetras(titulo, canvas.width, canvas.height, escala)
-    enviar(letras, desenho.massa)
+    enviar(letras, desenho.cheia)
     enviar(tracos, desenho.tracar(tracado ? 1 : 0))
     acordar()
   }
@@ -298,7 +272,7 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
       raio: RAIO,
     }
     // Força pela distância, e não por quadro: o efeito é igual em telas de 60 e de 144 Hz.
-    const empurrao = Math.min(3, 400 / dist)
+    const empurrao = Math.min(2.4, 320 / dist)
     const forca = Math.min(0.9, (0.9 * dist) / (altura * Math.sqrt(RAIO) * 2))
     passarPar('jato', vel, { ...comum, alvo: vel.ler, valor: [dx * empurrao, -dy * empurrao, 0] })
     passarPar('jato', tinta, { ...comum, alvo: tinta.ler, valor: [forca, 0, 0] })

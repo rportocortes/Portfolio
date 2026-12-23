@@ -31,7 +31,8 @@ O plugin em `figma-plugin/` refaz só os quadros "Abertura" da página "Portfoli
 
 Estas regras valem no lugar das anteriores quando houver diferença.
 
-- A primeira tela é só o nome, embaixo. Ele nunca se move: nem com o mouse, nem com a rolagem. Menu, frase e botões chegam com a rolagem.
-- As letras têm volume: relevo na frente e espessura fixa na diagonal. As duas camadas de contorno aparecem uma através da outra, como vidro.
+- A primeira tela é só o nome, no centro, e um "Scroll Down" que surge depois de 1 segundo e some com a rolagem. O nome nunca se move: nem com o mouse, nem com a rolagem. Menu, frase e botões chegam com a rolagem.
+- O fundo é preto neutro (`#0A0A0C`). Apagado, o nome é só um contorno duplo, cerca de 15 tons acima do fundo. As letras são lisas: o volume vem do degradê da luz e da segunda camada do contorno.
 - Na entrada, o contorno se desenha letra por letra em 1 segundo, junto com a varredura de luz.
 - Pelo teclado, o menu aparece no primeiro Tab. Com movimento reduzido, tudo aparece de uma vez, sem rolagem extra.
+- Fora das letras, o mouse deixa uma fumaça cinza neutra, com a borda mais escura que o fundo.

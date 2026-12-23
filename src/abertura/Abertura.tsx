@@ -4,6 +4,7 @@ import { ligarFluido } from './fluido'
 import { Frase } from './Frase'
 
 const FRASE = ['Desenvolvedor Back-End.', 'APIs, integrações e automações.']
+const DICA = ['Scroll', 'Down']
 const MENU = [
   ['Projetos', '#projetos'],
   ['Serviços', '#servicos'],
@@ -65,6 +66,12 @@ export function Abertura() {
             ))}
           </nav>
         </header>
+        <div className="nome">
+          <Frase linhas={DICA} ativa={!aberta} atraso={1100} classe="dica" idioma="en" />{' '}
+          <h1 ref={titulo}>
+            <span>Rafael</span> <span>Porto</span>
+          </h1>
+        </div>
         <div className="apresentacao">
           <Frase linhas={FRASE} ativa={aberta} />
           <div className="acoes">
@@ -76,9 +83,6 @@ export function Abertura() {
             </a>
           </div>
         </div>
-        <h1 ref={titulo}>
-          <span>Rafael</span> <span>Porto</span>
-        </h1>
       </div>
     </section>
   )
