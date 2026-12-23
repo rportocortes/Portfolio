@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import './apresentacao.css'
 import { semMovimento } from '../movimento'
 import { Frase } from './Frase'
+import { Passagem } from './Passagem'
 
 const FRASE = ['Desenvolvedor Back-End.', 'APIs, integrações e automações.']
 const MENU = [
@@ -32,7 +33,7 @@ export function Apresentacao() {
 
   return (
     <section className={ativa ? 'apresentacao ativa' : 'apresentacao'} ref={secao}>
-      <div className="passagem" aria-hidden="true" />
+      <Passagem />
       <div className="campo">
         <header>
           <span>Rafael Porto</span>

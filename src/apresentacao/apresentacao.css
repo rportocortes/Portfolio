@@ -13,10 +13,22 @@
 }
 /* Passagem em pixels (Bayer 4x4): cada ponto da imagem vira um quadrado de --pixel. */
 .passagem {
+  overflow: hidden;
   height: calc(32 * var(--pixel));
   background-image: url('./pixels.png?no-inline');
   background-size: calc(4 * var(--pixel)) 100%;
   image-rendering: pixelated;
+}
+.passagem canvas {
+  display: none;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.passagem.viva {
+  background: none;
+}
+.viva canvas {
+  display: block;
 }
 .apresentacao header,
 .apresentacao nav,

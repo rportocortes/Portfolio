@@ -120,6 +120,24 @@ test('Projetos mostra os dois cartões com seus links, sem violação WCAG AA', 
   expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
 })
 
+test('os quadradinhos da passagem se movem, e ficam parados com movimento reduzido', async ({
+  page,
+}) => {
+  const canvas = page.locator('.passagem canvas')
+  const ver = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  await page.goto('/')
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6))
+  await expect(canvas).toBeVisible()
+  const antes = await ver()
+  await expect.poll(ver).not.toBe(antes)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6))
+  await expect(page.locator('.passagem')).toBeInViewport()
+  await expect(canvas).toBeHidden()
+})
+
 test('pelo teclado, o primeiro Tab leva ao menu', async ({ page, isMobile }) => {
   test.skip(isMobile, 'celular não navega com Tab')
   await page.goto('/')
