@@ -1,0 +1,31 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+test('abre sem erros no console', async ({ page }) => {
+  const erros: string[] = []
+  page.on('pageerror', (e) => erros.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') erros.push(m.text())
+  })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  expect(erros).toEqual([])
+})
+
+test('não tem rolagem lateral', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  const sobra = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(sobra).toBeLessThanOrEqual(0)
+})
+
+test('não tem violação de acessibilidade WCAG AA', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
+})

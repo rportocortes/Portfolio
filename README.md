@@ -1,23 +1,12 @@
-# Portfólio — Rafael Porto
+# Portfolio de Rafael Porto
 
-Portfólio pessoal criado para apresentar minha trajetória, habilidades e projetos em desenvolvimento web.
+Site em construção, recomeçado do zero em dezembro de 2026. A versão no ar é a [anterior](https://rafael-porto-dev.vercel.app/).
 
-## Sobre o projeto
+Feito com React, TypeScript e Vite.
 
-Uma experiência moderna e responsiva, com identidade visual minimalista, alternância entre temas claro e escuro e um fundo interativo que acompanha a navegação.
+```bash
+npm ci
+npm run dev
+```
 
-O portfólio reúne:
-
-- Apresentação profissional
-- Habilidades e tecnologias
-- Projetos selecionados
-- Currículo para download
-- Formas de contato
-
-## Tecnologias
-
-- React
-- TypeScript
-- Vite
-- CSS
-
+[Como contribuir](CONTRIBUTING.md) · [Regras para agentes](AGENTS.md) · [Segurança](SECURITY.md) · [Decisões](docs/adr)
