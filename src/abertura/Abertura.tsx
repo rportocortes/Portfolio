@@ -24,24 +24,15 @@ export function Abertura() {
 
   useEffect(() => {
     if (semMovimento()) return
-    let fluido: ReturnType<typeof ligarFluido> = null
+    let desligar: (() => void) | null = null
     let ativo = true
 
     const rolar = () => {
-      const [s, h] = [secao.current, titulo.current]
-      if (!s || !h) return
-      const palco = h.parentElement!
-      const curso = s.offsetHeight - palco.offsetHeight
-      const p = curso > 0 ? Math.min(1, Math.max(0, -s.getBoundingClientRect().top / curso)) : 1
-      const ateOMeio = (palco.offsetHeight - h.offsetHeight) / 2 - h.offsetTop
-      const suave = p * p * (3 - 2 * p)
-      h.style.transform = `translateY(${ateOMeio * (1 - suave)}px)`
-      setAberta(p > 0.55)
-      fluido?.redesenhar()
+      const s = secao.current
+      if (s) setAberta(-s.getBoundingClientRect().top > window.innerHeight * 0.35)
     }
     rolar()
     window.addEventListener('scroll', rolar, { passive: true })
-    window.addEventListener('resize', rolar)
 
     // As letras da luz são desenhadas com a fonte da página, então ela precisa ter chegado.
     const fonte = document.fonts?.load('500 100px "Inter Tight Variable"', 'Rafael Porto')
@@ -49,15 +40,13 @@ export function Abertura() {
       .catch(() => undefined)
       .then(() => {
         if (!ativo || !canvas.current || !titulo.current) return
-        rolar()
-        fluido = ligarFluido(canvas.current, titulo.current, () => setLuz(false))
-        setLuz(fluido !== null)
+        desligar = ligarFluido(canvas.current, titulo.current, () => setLuz(false))
+        setLuz(desligar !== null)
       })
     return () => {
       ativo = false
       window.removeEventListener('scroll', rolar)
-      window.removeEventListener('resize', rolar)
-      fluido?.desligar()
+      desligar?.()
     }
   }, [])
 

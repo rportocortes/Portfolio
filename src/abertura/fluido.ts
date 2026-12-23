@@ -43,35 +43,43 @@ void main() { float s = texture(pre, uv - vec2(px.x, 0.)).x + texture(pre, uv + 
 void main() { float e = texture(pre, uv - vec2(px.x, 0.)).x, d = texture(pre, uv + vec2(px.x, 0.)).x;
   float b = texture(pre, uv - vec2(0., px.y)).x, c = texture(pre, uv + vec2(0., px.y)).x;
   cor = vec4(texture(vel, uv).xy - .5 * vec2(d - e, c - b), 0., 1.); }`,
-  // letras: vermelho = preenchimento, azul = altura do relevo. olho e fundo dão a luz e a espessura.
-  tela: `uniform sampler2D tinta, letras, tracos; uniform vec2 olho, fundo; uniform float sobe, aspecto;
+  // letras: vermelho = preenchimento, azul = altura do relevo. fundo é a espessura, sempre na mesma diagonal.
+  tela: `uniform sampler2D tinta, letras, tracos; uniform vec2 fundo;
 const vec3 noite = vec3(4., 8., 26.) / 255., azul = vec3(31., 95., 200.) / 255.;
 const vec3 medio = vec3(59., 128., 232.) / 255., claro = vec3(143., 189., 251.) / 255.;
 void main() { float l = max(texture(tinta, uv).x, 0.);
-  vec2 t = vec2(uv.x, 1. - uv.y - sobe), e = px * 2.;
+  vec2 t = vec2(uv.x, 1. - uv.y), e = px * 2.;
   float face = texture(letras, t).r;
   vec2 g = vec2(texture(letras, t + vec2(e.x, 0.)).b - texture(letras, t - vec2(e.x, 0.)).b,
     texture(letras, t + vec2(0., e.y)).b - texture(letras, t - vec2(0., e.y)).b);
-  vec3 n = normalize(vec3(-g * 6., 1.));
-  vec3 paraLuz = normalize(vec3((olho - vec2(uv.x, 1. - uv.y)) * vec2(aspecto, 1.), .42));
+  vec3 n = normalize(vec3(-g * 8., 1.));
+  // Luz fixa, vinda do alto à esquerda: só o fluido se move, as letras ficam paradas.
+  const vec3 paraLuz = normalize(vec3(-.55, -.7, .75));
   float difusa = max(dot(n, paraLuz), 0.);
   float brilho = pow(max(dot(n, normalize(paraLuz + vec3(0., 0., 1.))), 0.), 28.);
   float aceso = smoothstep(0., 1.1, l);
   vec3 luz = mix(noite, azul, smoothstep(0., .75, aceso));
   luz = mix(luz, medio, smoothstep(.55, 1., aceso));
   luz = mix(noite, luz, .12 + .95 * difusa) + claro * brilho * aceso * .1;
-  float lado = 0.;
-  for (int i = 1; i <= 8; i++) lado = max(lado, texture(letras, t - fundo * float(i) / 8.).r);
-  vec3 parede = mix(noite, azul, .05 + .5 * aceso);
+  // Lateral: quanto mais fundo o ponto, mais escura a parede.
+  float lado = 0., perto = 0.;
+  for (int i = 1; i <= 12; i++) {
+    float k = float(i) / 12., f = texture(letras, t - fundo * k).r;
+    perto = max(perto, f * (1.15 - k)); lado = max(lado, f); }
+  vec3 parede = mix(noite, azul, .07 + aceso * (.16 + .6 * perto));
   vec3 c = mix(noite, medio, aceso * .06);
   c = mix(c, parede, lado);
-  c = mix(c, claro, texture(tracos, t - fundo).a * .13 * (1. - face));
   c = mix(c, mix(noite, luz, aceso), face);
-  cor = vec4(mix(c, claro, texture(tracos, t).a * .34), 1.); }`,
+  // As duas camadas de contorno aparecem uma através da outra, como vidro, até a luz passar.
+  c = mix(c, claro, texture(tracos, t - fundo).a * mix(.26, .1, aceso) * (1. - face * aceso));
+  cor = vec4(mix(c, claro, texture(tracos, t).a * .42), 1.); }`,
 }
 
 /** Tamanho do pincel, em fração da altura ao quadrado. */
 const RAIO = 0.0048
+
+/** Profundidade das letras, em fração do tamanho da fonte. */
+const ESPESSURA = 0.055
 
 type Nome = keyof typeof FRAGMENTOS
 type Alvo = { tex: WebGLTexture; fbo: WebGLFramebuffer; w: number; h: number }
@@ -80,9 +88,6 @@ type Valor = number | number[] | Alvo | WebGLTexture
 
 type Letra = { texto: string; x: number; y: number }
 
-/** Quanto o nome está deslocado na vertical pela rolagem. */
-const deslocamento = (titulo: HTMLElement) => new DOMMatrix(getComputedStyle(titulo).transform).m42
-
 function novaTela(w: number, h: number) {
   const tela = document.createElement('canvas')
   tela.width = w
@@ -90,12 +95,11 @@ function novaTela(w: number, h: number) {
   return { tela, ctx: tela.getContext('2d')! }
 }
 
-/** Prepara as letras na posição exata do texto da página, sem contar a rolagem. */
+/** Prepara as letras na posição exata do texto da página. */
 function prepararLetras(titulo: HTMLElement, w: number, h: number, escala: number) {
   const estilo = getComputedStyle(titulo)
   const corpo = parseFloat(estilo.fontSize)
   const base = titulo.closest('.palco')!.getBoundingClientRect()
-  const topo = base.top + deslocamento(titulo)
   const cheia = novaTela(w, h)
   const linhas = novaTela(w, h)
   for (const { ctx } of [cheia, linhas]) {
@@ -115,7 +119,7 @@ function prepararLetras(titulo: HTMLElement, w: number, h: number, escala: numbe
       const r = faixa.getBoundingClientRect()
       const m = cheia.ctx.measureText(no.data[i])
       const folga = (r.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2
-      const y = r.top - topo + folga + m.fontBoundingBoxAscent
+      const y = r.top - base.top + folga + m.fontBoundingBoxAscent
       letras.push({ texto: no.data[i], x: r.left - base.left, y })
     }
   }
@@ -154,7 +158,7 @@ function prepararLetras(titulo: HTMLElement, w: number, h: number, escala: numbe
   return { massa: massa.tela, tracar, corpo }
 }
 
-/** Liga a luz. Devolve como redesenhar e desligar, ou null se o navegador não der conta. */
+/** Liga a luz. Devolve a função que desliga, ou null se o navegador não der conta. */
 export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPerder: () => void) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false })
   if (!gl || !gl.getExtension('EXT_color_buffer_float')) return null
@@ -307,13 +311,6 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
   const fila: [[number, number], [number, number]][] = []
   const nasceu = performance.now()
   let varredura: [number, number] | null = null
-  // De onde vem a luz (0 a 1 na tela). Segue o mouse com atraso curto e vira a espessura das letras.
-  const olho = [0.1, 0.5]
-  const alvo = [0.1, 0.5]
-  const mirar = ([x, y]: [number, number]) => {
-    alvo[0] = x / largura
-    alvo[1] = y / altura
-  }
 
   /** Na entrada, a luz atravessa o nome uma vez e mostra que ele acende. */
   const varrer = (agora: number) => {
@@ -327,7 +324,6 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
     ]
     if (varredura) riscar(varredura, ponto)
     varredura = ponto
-    mirar(ponto)
     ultimoToque = agora
   }
 
@@ -351,22 +347,12 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
     passarPar('gradiente', vel, { px, pre: pre.ler, vel: vel.ler })
     passarPar('mover', vel, { px, vel: vel.ler, alvo: vel.ler, dt, perda: Math.exp(-2.2 * dt) })
     passarPar('mover', tinta, { px, vel: vel.ler, alvo: tinta.ler, dt, perda: Math.exp(-1.5 * dt) })
-    const passo = 1 - Math.exp(-7 * dt)
-    olho[0] += (alvo[0] - olho[0]) * passo
-    olho[1] += (alvo[1] - olho[1]) * passo
-    // As letras têm espessura: a lateral aparece do lado oposto ao da luz.
-    const espessura = desenho ? desenho.corpo * 0.05 : 0
+    const espessura = desenho ? desenho.corpo * ESPESSURA : 0
     passar('tela', null, {
       tinta: tinta.ler,
       letras,
       tracos,
-      olho,
-      fundo: [
-        ((0.5 - olho[0]) * 2 * espessura) / largura,
-        ((0.75 + (0.5 - olho[1]) * 0.6) * espessura) / altura,
-      ],
-      sobe: deslocamento(titulo) / altura,
-      aspecto: largura / altura,
+      fundo: [espessura / largura, espessura / altura],
       px: [1 / canvas.width, 1 / canvas.height],
     })
 
@@ -386,7 +372,6 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
     const ponto: [number, number] = [e.clientX - r.left, e.clientY - r.top]
     if (mouse && visivel) fila.push([mouse, ponto])
     mouse = ponto
-    mirar(ponto)
     ultimoToque = performance.now()
     acordar()
   }
@@ -410,11 +395,7 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
   })
   naTela.observe(secao)
 
-  const redesenhar = () => {
-    ultimoToque = Math.max(ultimoToque, performance.now() - 4500)
-    acordar()
-  }
-  const desligar = () => {
+  return () => {
     cancelAnimationFrame(quadro)
     visivel = false
     tamanho.disconnect()
@@ -428,5 +409,4 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
     gl.deleteTexture(tracos)
     for (const { p } of Object.values(programas)) gl.deleteProgram(p)
   }
-  return { redesenhar, desligar }
 }

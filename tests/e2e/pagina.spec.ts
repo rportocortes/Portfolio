@@ -39,11 +39,15 @@ test('com movimento reduzido, o nome fica aceso e parado', async ({ page }) => {
   await expect(page.locator('.apresentacao')).toHaveCSS('opacity', '1')
 })
 
-test('começa só com o nome; menu, frase e botões chegam com a rolagem', async ({ page }) => {
+test('começa só com o nome, que nunca sai do lugar; menu, frase e botões chegam com a rolagem', async ({
+  page,
+}) => {
   await page.goto('/')
+  const antes = await page.getByRole('heading', { level: 1 }).boundingBox()
   await expect(page.locator('.palco header')).toHaveCSS('opacity', '0')
   await expect(page.locator('.apresentacao')).toHaveCSS('opacity', '0')
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  expect(await page.getByRole('heading', { level: 1 }).boundingBox()).toEqual(antes)
   await expect(page.locator('.palco header')).toHaveCSS('opacity', '1')
   await expect(page.locator('.apresentacao')).toHaveCSS('opacity', '1')
   await page.evaluate(() => window.scrollTo(0, 0))

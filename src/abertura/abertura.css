@@ -6,7 +6,7 @@
   background: var(--noite);
   color: var(--branco);
 }
-/* O palco fica preso na tela enquanto a rolagem leva o nome para baixo e traz o resto. */
+/* O palco fica preso na tela e o nome não se move: a rolagem só traz o resto. */
 .palco {
   position: sticky;
   top: 0;
@@ -113,7 +113,7 @@
   background: var(--azul-claro);
 }
 .abertura h1 {
-  margin: clamp(24px, 5svh, 64px) 0 clamp(12px, 3svh, 32px) -0.06em;
+  margin: clamp(24px, 5svh, 64px) 0 clamp(24px, 4svh, 40px) -0.06em;
   color: var(--azul-medio);
   font-size: 20.2vw;
   font-weight: 500;
