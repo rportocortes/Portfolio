@@ -185,7 +185,7 @@ function carregamento(pg) {
   return f
 }
 
-// tipo: 'viva' (aperte play), 'parada' (imagem do efeito) ou 'rolada' (com menu, frase e botões).
+// tipo: 'viva' (aperte play) ou 'parada' (imagem do efeito).
 function abertura(pg, nome, luz, tipo) {
   const f = quadro(pg, nome, 'noite')
   const letras = criarNome(f)
@@ -242,18 +242,50 @@ function abertura(pg, nome, luz, tipo) {
   fundo.strokes = tinta('fio', 0.11)
   fundo.strokeWeight = 1
 
-  if (tipo !== 'rolada') {
-    const baixo = texto('Down', 22, 'Medium', { linha: 120, cor: 'azulMedio' })
-    const cima = texto('Scroll', 22, 'Medium', { linha: 120, cor: 'azulMedio' })
-    f.appendChild(cima)
-    f.appendChild(baixo)
-    baixo.x = W - 40 - baixo.width
-    baixo.y = 390 - baixo.height
-    cima.x = baixo.x - 24
-    cima.y = baixo.y - cima.height
-    return f
-  }
+  const baixo = texto('Down', 22, 'Medium', { linha: 120, cor: 'azulMedio' })
+  const cima = texto('Scroll', 22, 'Medium', { linha: 120, cor: 'azulMedio' })
+  if (tipo === 'coberta') return f
+  f.appendChild(cima)
+  f.appendChild(baixo)
+  baixo.x = W - 40 - baixo.width
+  baixo.y = 390 - baixo.height
+  cima.x = baixo.x - 24
+  cima.y = baixo.y - cima.height
+  return f
+}
 
+const BAYER = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+]
+const PIXEL = 10
+
+// Quadrados de 10 px de uma cor só, em um único vetor.
+function pixels(pai, nome, linhas, cor, y0, ligado) {
+  let d = ''
+  for (let y = 0; y < linhas; y++)
+    for (let x = 0; x < W / PIXEL; x++) {
+      if (!ligado((BAYER[y % 4][x % 4] + 0.5) / 16, y)) continue
+      const [a, b] = [x * PIXEL, y * PIXEL]
+      d += `M ${a} ${b} L ${a + PIXEL} ${b} L ${a + PIXEL} ${b + PIXEL} L ${a} ${b + PIXEL} Z `
+    }
+  const v = figma.createVector()
+  v.name = nome
+  v.vectorPaths = [{ windingRule: 'NONZERO', data: d.trim() }]
+  v.fills = tinta(cor)
+  v.strokes = []
+  pai.appendChild(v)
+  const topo = [...Array(linhas).keys()].find((y) =>
+    BAYER[y % 4].some((b) => ligado((b + 0.5) / 16, y)),
+  )
+  v.y = y0 + topo * PIXEL
+}
+
+// Segunda tela: azul, com menu, frase e botões, que se desfaz em pixels até o branco.
+function segunda(pg, nome) {
+  const f = quadro(pg, nome, 'azul')
   const marca = texto('Rafael Porto', 16, 'Medium')
   f.appendChild(marca)
   marca.x = 40
@@ -266,17 +298,40 @@ function abertura(pg, nome, luz, tipo) {
     t.y = 32
     dir = t.x - 36
   }
-  const frase = texto(FRASE, 30, 'Medium', { linha: 128, espaco: -2 })
+  const topo = H - 24 * PIXEL
+  const branco = figma.createRectangle()
+  branco.name = 'Branco'
+  branco.resize(W, 24 * PIXEL)
+  branco.fills = tinta('branco')
+  f.appendChild(branco)
+  branco.y = topo
+  const nivel = (b, y) => Math.min(3, Math.floor((1 - (y + 0.5) / 24) * 3 + b))
+  ;['azulClaro', 'azulMedio', 'azul'].forEach((cor, i) =>
+    pixels(f, 'Pixels: ' + cor, 24, cor, topo, (b, y) => nivel(b, y) === i + 1),
+  )
+  const b1 = botao(f, 'Ver projetos', true)
+  b1.x = 40
+  b1.y = topo - 45 - b1.height
+  const b2 = botao(f, 'Falar comigo', false)
+  b2.x = b1.x + b1.width + 12
+  b2.y = b1.y
+  const frase = texto(FRASE, 80, 'Medium', { linha: 108, espaco: -4.5 })
   f.appendChild(frase)
   frase.x = 40
-  frase.y = H - 45 - frase.height
-  const meio = frase.y + frase.height / 2
-  const b2 = botao(f, 'Falar comigo', false)
-  b2.x = W - 40 - b2.width
-  b2.y = meio - b2.height / 2
-  const b1 = botao(f, 'Ver projetos', true)
-  b1.x = b2.x - 12 - b1.width
-  b1.y = b2.y
+  frase.y = (64 + b1.y - frase.height) / 2
+  return f
+}
+
+// Meio da rolagem: o azul sobe em pixels por cima do nome, que não se mexe.
+function rolando(pg, nome, luz, tela) {
+  const f = abertura(pg, nome, luz, 'coberta')
+  const y0 = 390
+  pixels(f, 'Pixels que sobem', 16, 'azul', y0, (b, y) => (y + 0.5) / 16 > b)
+  const copia = tela.clone()
+  copia.name = 'Segunda tela subindo'
+  f.appendChild(copia)
+  copia.x = 0
+  copia.y = y0 + 16 * PIXEL
   return f
 }
 
@@ -308,14 +363,16 @@ async function main() {
     feitos.push(viva)
     const parada = abertura(pg, '3. Abertura: imagem parada do efeito', luz, 'parada')
     feitos.push(parada)
-    const rolada = abertura(pg, '4. Depois de rolar', luz, 'rolada')
-    feitos.push(rolada)
-    ;[carrega, viva, parada, rolada].forEach((n, i) => {
+    const tela = segunda(pg, '5. Segunda tela')
+    feitos.push(tela)
+    const meio = rolando(pg, '4. Rolando: os pixels sobem por cima do nome', luz, tela)
+    feitos.push(meio)
+    ;[carrega, viva, parada, meio, tela].forEach((n, i) => {
       n.x = x + (i % 2) * (W + 120)
       n.y = y + Math.floor(i / 2) * (H + 120)
     })
     luz.set.x = x
-    luz.set.y = y + 2 * (H + 120)
+    luz.set.y = y + 3 * (H + 120)
     const suave = (type, duration, extra) => ({
       type,
       easing: { type: 'EASE_IN_AND_OUT' },
@@ -326,14 +383,16 @@ async function main() {
     await carrega.setReactionsAsync([
       ir(depois(1.1), viva, suave('PUSH', 0.9, { direction: 'TOP', matchLayers: false })),
     ])
-    await viva.setReactionsAsync([ir({ type: 'ON_CLICK' }, rolada, suave('DISSOLVE', 0.45))])
-    await rolada.setReactionsAsync([ir({ type: 'ON_CLICK' }, viva, suave('DISSOLVE', 0.45))])
+    const sobe = suave('MOVE_IN', 0.8, { direction: 'TOP', matchLayers: false })
+    const desce = suave('MOVE_OUT', 0.8, { direction: 'BOTTOM', matchLayers: false })
+    await viva.setReactionsAsync([ir({ type: 'ON_CLICK' }, tela, sobe)])
+    await tela.setReactionsAsync([ir({ type: 'ON_CLICK' }, viva, desce)])
     pg.flowStartingPoints = [
       ...pg.flowStartingPoints.filter((p) => p.name !== 'Abertura nova'),
       { nodeId: carrega.id, name: 'Abertura nova' },
     ]
-    figma.viewport.scrollAndZoomIntoView([carrega, viva, parada, rolada])
-    pg.selection = [carrega]
+    figma.viewport.scrollAndZoomIntoView([meio, tela])
+    pg.selection = []
   } finally {
     for (const n of feitos) if (!n.removed) n.setPluginData(MARCA, '1')
   }

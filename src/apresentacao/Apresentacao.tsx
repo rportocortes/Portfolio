@@ -11,7 +11,7 @@ const MENU = [
   ['Contato', '#contato'],
 ]
 
-/** Segunda tela: sobe por cima do nome com o menu, a frase e os botões. */
+/** Segunda tela: sobe em pixels por cima do nome, com o menu, a frase e os botões, e se desfaz em branco. */
 export function Apresentacao() {
   const secao = useRef<HTMLElement>(null)
   const [ativa, setAtiva] = useState(semMovimento)
@@ -32,24 +32,28 @@ export function Apresentacao() {
 
   return (
     <section className={ativa ? 'apresentacao ativa' : 'apresentacao'} ref={secao}>
-      <header>
-        <span>Rafael Porto</span>
-        <nav aria-label="Principal">
-          {MENU.map(([nome, href]) => (
-            <a key={href} href={href}>
-              {nome}
-            </a>
-          ))}
-        </nav>
-      </header>
-      <Frase linhas={FRASE} ativa={ativa} />
-      <div className="acoes">
-        <a className="botao cheio" href="#projetos">
-          Ver projetos
-        </a>
-        <a className="botao" href="#contato">
-          Falar comigo
-        </a>
+      <div className="subida" aria-hidden="true" />
+      <div className="campo">
+        <header>
+          <span>Rafael Porto</span>
+          <nav aria-label="Principal">
+            {MENU.map(([nome, href]) => (
+              <a key={href} href={href}>
+                {nome}
+              </a>
+            ))}
+          </nav>
+        </header>
+        <Frase linhas={FRASE} ativa={ativa} />
+        <div className="acoes">
+          <a className="botao cheio" href="#projetos">
+            Ver projetos
+          </a>
+          <a className="botao" href="#contato">
+            Falar comigo
+          </a>
+        </div>
+        <div className="descida" aria-hidden="true" />
       </div>
     </section>
   )
