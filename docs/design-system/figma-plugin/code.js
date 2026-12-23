@@ -185,7 +185,7 @@ function carregamento(pg) {
   return f
 }
 
-// tipo: 'viva' (aperte play) ou 'parada' (imagem do efeito).
+// tipo: 'viva' (aperte play) 'parada' (imagem do efeito) ou 'coberta' (sem a dica).
 function abertura(pg, nome, luz, tipo) {
   const f = quadro(pg, nome, 'noite')
   const letras = criarNome(f)
@@ -242,9 +242,9 @@ function abertura(pg, nome, luz, tipo) {
   fundo.strokes = tinta('fio', 0.11)
   fundo.strokeWeight = 1
 
+  if (tipo === 'coberta') return f
   const baixo = texto('Down', 22, 'Medium', { linha: 120, cor: 'azulMedio' })
   const cima = texto('Scroll', 22, 'Medium', { linha: 120, cor: 'azulMedio' })
-  if (tipo === 'coberta') return f
   f.appendChild(cima)
   f.appendChild(baixo)
   baixo.x = W - 40 - baixo.width
