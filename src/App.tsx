@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Abertura } from './abertura/Abertura'
+import { Apresentacao } from './apresentacao/Apresentacao'
 import { Carregamento } from './carregamento/Carregamento'
 import { semMovimento } from './movimento'
 
@@ -16,6 +17,7 @@ export function App() {
       {comTela && <Carregamento pronta={pronta} aoAbrir={aoAbrir} />}
       <main>
         <Abertura revelada={revelada} aoFicarPronta={aoFicarPronta} />
+        <Apresentacao />
       </main>
     </>
   )

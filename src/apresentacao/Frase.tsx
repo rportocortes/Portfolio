@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { embaralhar } from './embaralhar'
+import { embaralhar } from '../abertura/embaralhar'
 
 const DURACAO = 400
 const TROCA = 45

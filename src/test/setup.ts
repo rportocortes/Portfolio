@@ -13,6 +13,11 @@ window.matchMedia = vi.fn((query: string) => ({
   removeListener: vi.fn(),
   dispatchEvent: vi.fn(),
 }))
+window.IntersectionObserver = class {
+  observe = vi.fn()
+  unobserve = vi.fn()
+  disconnect = vi.fn()
+} as unknown as typeof IntersectionObserver
 window.scrollTo = vi.fn()
 Element.prototype.scrollIntoView = vi.fn()
 

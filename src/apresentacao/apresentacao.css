@@ -1,0 +1,92 @@
+.apresentacao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 var(--margem) clamp(24px, 5svh, 48px);
+  background: var(--branco);
+  color: var(--noite);
+}
+.apresentacao header,
+.apresentacao nav,
+.acoes {
+  display: flex;
+}
+.apresentacao header {
+  justify-content: space-between;
+  padding-top: 20px;
+  font-weight: 500;
+  line-height: 44px;
+}
+.apresentacao nav {
+  gap: 36px;
+}
+.apresentacao a {
+  color: inherit;
+  text-decoration: none;
+}
+.apresentacao nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.apresentacao :focus-visible {
+  outline-color: var(--azul);
+}
+.frase {
+  margin: auto 0;
+  padding: 48px 0;
+  font-size: clamp(36px, 5.6vw, 112px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+.ativa .frase {
+  opacity: 1;
+}
+.frase .linha {
+  display: block;
+}
+.acoes {
+  gap: 12px;
+}
+.botao {
+  padding: 16px 24px;
+  border: 1px solid var(--noite);
+  font-weight: 500;
+  line-height: 20px;
+}
+.apresentacao .botao:hover {
+  background: var(--noite);
+  color: var(--branco);
+}
+.apresentacao .cheio {
+  border-color: var(--azul);
+  background: var(--azul);
+  color: var(--branco);
+}
+.apresentacao .cheio:hover {
+  border-color: var(--noite);
+}
+
+@media (max-width: 700px) {
+  .apresentacao nav {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .apresentacao header > span {
+    display: none;
+  }
+  /* Cabe "Desenvolvedor Back-End." em uma linha, sem quebrar no hífen. */
+  .frase {
+    font-size: 8vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frase {
+    transition: none;
+  }
+}

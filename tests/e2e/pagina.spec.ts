@@ -38,7 +38,7 @@ test('com movimento reduzido, o nome fica aceso e parado', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(59, 128, 232)')
   await expect(page.locator('.palco')).not.toHaveClass(/com-luz/)
   await expect(page.locator('.abertura canvas')).toBeHidden()
-  await expect(page.locator('.apresentacao')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.frase')).toHaveCSS('opacity', '1')
 })
 
 test('o "Scroll Down" aparece, some e volta', async ({ page }) => {
@@ -49,28 +49,48 @@ test('o "Scroll Down" aparece, some e volta', async ({ page }) => {
   await expect(ultima).toHaveCSS('opacity', '1')
 })
 
-test('começa só com o nome, que nunca sai do lugar; menu, frase e botões chegam com a rolagem', async ({
+test('a primeira tela é só o nome, que não sai do lugar; a segunda sobe por cima dele', async ({
   page,
 }) => {
   await page.goto('/')
-  const antes = await page.getByRole('heading', { level: 1 }).boundingBox()
-  await expect(page.locator('.palco header')).toHaveCSS('opacity', '0')
+  const titulo = page.getByRole('heading', { level: 1 })
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  const antes = await titulo.boundingBox()
   await expect(page.locator('.dica')).toHaveCSS('opacity', '1')
-  await expect(page.locator('.apresentacao')).toHaveCSS('opacity', '0')
+  await expect(page.locator('.apresentacao')).not.toBeInViewport()
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(page.locator('.apresentacao')).toBeInViewport({ ratio: 0.99 })
   await expect(page.locator('.dica')).toHaveCSS('opacity', '0')
-  expect(await page.getByRole('heading', { level: 1 }).boundingBox()).toEqual(antes)
-  await expect(page.locator('.palco header')).toHaveCSS('opacity', '1')
-  await expect(page.locator('.apresentacao')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.frase')).toHaveCSS('opacity', '1')
+  expect(await titulo.boundingBox()).toEqual(antes)
+  // O nome fica coberto: no centro da tela está a segunda tela.
+  const noCentro = await page.evaluate(
+    () => !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.apresentacao'),
+  )
+  expect(noCentro).toBe(true)
   await page.evaluate(() => window.scrollTo(0, 0))
-  await expect(page.locator('.apresentacao')).toHaveCSS('opacity', '0')
+  await expect(page.locator('.apresentacao')).not.toBeInViewport()
 })
 
-test('pelo teclado, o menu aparece mesmo sem rolar', async ({ page, isMobile }) => {
+test('a segunda tela não tem violação de acessibilidade WCAG AA', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(page.locator('.frase')).toHaveCSS('opacity', '1')
+  const { violations } = await new AxeBuilder({ page })
+    .include('.apresentacao')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
+})
+
+test('pelo teclado, o primeiro Tab leva ao menu', async ({ page, isMobile }) => {
   test.skip(isMobile, 'celular não navega com Tab')
   await page.goto('/')
   await page.keyboard.press('Tab')
-  await expect(page.locator('.palco header')).toHaveCSS('opacity', '1')
+  const link = page.getByRole('link', { name: 'Projetos', exact: true })
+  await expect(link).toBeFocused()
+  await expect(link).toBeInViewport()
 })
 
 test('a tela de carregamento conta até 100% e sai sozinha', async ({ page }) => {
