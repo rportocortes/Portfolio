@@ -7,25 +7,16 @@
   flex-direction: column;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 0 var(--margem);
-  background: var(--azul);
-  color: var(--branco);
+  padding: 0 var(--margem) clamp(24px, 5svh, 48px);
+  background: var(--branco);
+  color: var(--noite);
 }
-/* Passagens em pixels (Bayer 4x4): cada ponto da imagem vira um quadrado de --pixel. */
-.subida,
-.descida {
+/* Passagem em pixels (Bayer 4x4): cada ponto da imagem vira um quadrado de --pixel. */
+.passagem {
+  height: calc(32 * var(--pixel));
+  background-image: url('./pixels.png?no-inline');
   background-size: calc(4 * var(--pixel)) 100%;
   image-rendering: pixelated;
-}
-.subida {
-  height: calc(16 * var(--pixel));
-  background-image: url('./pixels-subida.png?no-inline');
-}
-.descida {
-  flex: none;
-  height: calc(24 * var(--pixel));
-  margin: clamp(24px, 5svh, 48px) calc(-1 * var(--margem)) 0;
-  background-image: url('./pixels-descida.png?no-inline');
 }
 .apresentacao header,
 .apresentacao nav,
@@ -50,7 +41,7 @@
   text-underline-offset: 6px;
 }
 .apresentacao :focus-visible {
-  outline-color: var(--branco);
+  outline-color: var(--azul);
 }
 .frase {
   margin: auto 0;
@@ -73,22 +64,21 @@
 }
 .botao {
   padding: 16px 24px;
-  border: 1px solid rgb(255 255 255 / 60%);
+  border: 1px solid var(--noite);
   font-weight: 500;
   line-height: 20px;
 }
 .apresentacao .botao:hover {
-  background: var(--branco);
-  color: var(--noite);
+  background: var(--noite);
+  color: var(--branco);
 }
 .apresentacao .cheio {
-  border-color: var(--branco);
-  background: var(--branco);
-  color: var(--noite);
+  border-color: var(--azul);
+  background: var(--azul);
+  color: var(--branco);
 }
 .apresentacao .cheio:hover {
-  border-color: var(--azul-claro);
-  background: var(--azul-claro);
+  border-color: var(--noite);
 }
 
 @media (max-width: 700px) {

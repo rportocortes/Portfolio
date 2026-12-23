@@ -283,59 +283,61 @@ function pixels(pai, nome, linhas, cor, y0, ligado) {
   v.y = y0 + topo * PIXEL
 }
 
-// Segunda tela: azul, com menu, frase e botões, que se desfaz em pixels até o branco.
+// Passagem do preto para o branco pelos três azuis. Em cima é transparente: o nome aparece atrás.
+const PASSAGEM = 32
+function passagem(pai, y0) {
+  const nivel = (b, y) => Math.min(4, Math.floor(((y + 0.5) / PASSAGEM) * 4 + b))
+  ;['azul', 'azulMedio', 'azulClaro', 'branco'].forEach((cor, i) =>
+    pixels(pai, 'Pixels: ' + cor, PASSAGEM, cor, y0, (b, y) => nivel(b, y) === i + 1),
+  )
+}
+
+// Segunda tela: branca, com menu, frase e botões.
 function segunda(pg, nome) {
-  const f = quadro(pg, nome, 'azul')
-  const marca = texto('Rafael Porto', 16, 'Medium')
+  const f = quadro(pg, nome, 'branco')
+  const marca = texto('Rafael Porto', 16, 'Medium', { cor: 'noite' })
   f.appendChild(marca)
   marca.x = 40
   marca.y = 32
   let dir = W - 40
   for (const s of ['Contato', 'Sobre', 'Serviços', 'Projetos']) {
-    const t = texto(s, 16, 'Medium')
+    const t = texto(s, 16, 'Medium', { cor: 'noite' })
     f.appendChild(t)
     t.x = dir - t.width
     t.y = 32
     dir = t.x - 36
   }
-  const topo = H - 24 * PIXEL
-  const branco = figma.createRectangle()
-  branco.name = 'Branco'
-  branco.resize(W, 24 * PIXEL)
-  branco.fills = tinta('branco')
-  f.appendChild(branco)
-  branco.y = topo
-  const nivel = (b, y) => Math.min(3, Math.floor((1 - (y + 0.5) / 24) * 3 + b))
-  ;['azulClaro', 'azulMedio', 'azul'].forEach((cor, i) =>
-    pixels(f, 'Pixels: ' + cor, 24, cor, topo, (b, y) => nivel(b, y) === i + 1),
-  )
   const b1 = botao(f, 'Ver projetos', true)
+  b1.fills = tinta('azul')
+  b1.children[0].fills = tinta('branco')
   b1.x = 40
-  b1.y = topo - 45 - b1.height
+  b1.y = H - 45 - b1.height
   const b2 = botao(f, 'Falar comigo', false)
+  b2.strokes = tinta('noite')
+  b2.children[0].fills = tinta('noite')
   b2.x = b1.x + b1.width + 12
   b2.y = b1.y
-  const frase = texto(FRASE, 80, 'Medium', { linha: 108, espaco: -4.5 })
+  const frase = texto(FRASE, 80, 'Medium', { linha: 108, espaco: -4.5, cor: 'noite' })
   f.appendChild(frase)
   frase.x = 40
   frase.y = (64 + b1.y - frase.height) / 2
   return f
 }
 
-// Meio da rolagem: o azul sobe em pixels por cima do nome, que não se mexe.
+// Meio da rolagem: os pixels sobem por cima do nome, que não se mexe.
 function rolando(pg, nome, luz, tela) {
   const f = abertura(pg, nome, luz, 'coberta')
-  const y0 = 390
-  pixels(f, 'Pixels que sobem', 16, 'azul', y0, (b, y) => (y + 0.5) / 16 > b)
+  const y0 = 300
+  passagem(f, y0)
   const copia = tela.clone()
   copia.name = 'Segunda tela subindo'
   f.appendChild(copia)
   copia.x = 0
-  copia.y = y0 + 16 * PIXEL
+  copia.y = y0 + PASSAGEM * PIXEL
   return f
 }
 
-// Página inteira, na ordem da rolagem. Depois do azul, reaproveita as seções da Landing que já existe.
+// Página inteira, na ordem da rolagem. De Projetos em diante, reaproveita as seções da Landing que já existe.
 function landing(pg, parada, tela, antiga) {
   const secoes = antiga.children
   const inicio = secoes.findIndex((n) => n.name === 'Projetos')
@@ -348,14 +350,14 @@ function landing(pg, parada, tela, antiga) {
   nome.name = '1. Nome'
   L.appendChild(nome)
   const sobe = figma.createFrame()
-  sobe.name = 'Passagem: preto para azul'
-  sobe.resize(W, 16 * PIXEL)
+  sobe.name = 'Passagem: preto para branco'
+  sobe.resize(W, PASSAGEM * PIXEL)
   sobe.fills = tinta('noite')
   L.appendChild(sobe)
-  pixels(sobe, 'Pixels que sobem', 16, 'azul', 0, (b, y) => (y + 0.5) / 16 > b)
-  const azul = tela.clone()
-  azul.name = '2. Apresentação'
-  L.appendChild(azul)
+  passagem(sobe, 0)
+  const apresentacao = tela.clone()
+  apresentacao.name = '2. Apresentação'
+  L.appendChild(apresentacao)
   let n = 3
   for (const s of secoes.slice(inicio)) {
     const c = s.clone()

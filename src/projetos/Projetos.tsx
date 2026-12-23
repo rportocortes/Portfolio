@@ -1,6 +1,6 @@
 import './projetos.css'
 
-/** Início do conteúdo, em branco, logo depois de o azul se desfazer. */
+/** Primeira seção de conteúdo, no mesmo branco da apresentação. */
 export function Projetos() {
   return (
     <section className="projetos" id="projetos" aria-labelledby="titulo-projetos">
