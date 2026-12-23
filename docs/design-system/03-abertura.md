@@ -16,7 +16,7 @@ A pessoa quer, ao abrir o site, o estilo da abertura do Stas Bondar: tela escura
 
 | Parte           | Regra                                                                |
 | --------------- | -------------------------------------------------------------------- |
-| Fundo e luz     | `#04081A`, luz de `#3B80E8` para `#1F5FC8`                           |
+| Fundo e luz     | `#0A0A0C`, luz de `#3B80E8` para `#1F5FC8`                           |
 | Frase           | Embaralha por 0,4 s                                                  |
 | Nome            | Contorno sempre visível; a luz varre o nome uma vez, logo na entrada |
 | Mouse           | Acende em 0,12 s e some em 1,4 s                                     |

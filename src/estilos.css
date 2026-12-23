@@ -11,6 +11,13 @@
 *::after {
   box-sizing: border-box;
 }
+/* A barra some, mas a página continua rolando com mouse, teclado e toque. */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
 body {
   margin: 0;
   background: var(--noite);
