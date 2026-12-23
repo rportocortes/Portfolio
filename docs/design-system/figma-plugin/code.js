@@ -322,6 +322,47 @@ function segunda(pg, nome) {
   return f
 }
 
+// Passagem do preto para o branco pelos três azuis. Em cima é transparente: o nome aparece atrás.
+const PASSAGEM = 32
+function passagem(pai, y0) {
+  const nivel = (b, y) => Math.min(4, Math.floor(((y + 0.5) / PASSAGEM) * 4 + b))
+  ;['azul', 'azulMedio', 'azulClaro', 'branco'].forEach((cor, i) =>
+    pixels(pai, 'Pixels: ' + cor, PASSAGEM, cor, y0, (b, y) => nivel(b, y) === i + 1),
+  )
+}
+
+// Opção branca da segunda tela, com menu, frase e botões.
+function segundaBranca(pg, nome) {
+  const f = quadro(pg, nome, 'branco')
+  const marca = texto('Rafael Porto', 16, 'Medium', { cor: 'noite' })
+  f.appendChild(marca)
+  marca.x = 40
+  marca.y = 32
+  let dir = W - 40
+  for (const s of ['Contato', 'Sobre', 'Serviços', 'Projetos']) {
+    const t = texto(s, 16, 'Medium', { cor: 'noite' })
+    f.appendChild(t)
+    t.x = dir - t.width
+    t.y = 32
+    dir = t.x - 36
+  }
+  const b1 = botao(f, 'Ver projetos', true)
+  b1.fills = tinta('azul')
+  b1.children[0].fills = tinta('branco')
+  b1.x = 40
+  b1.y = H - 45 - b1.height
+  const b2 = botao(f, 'Falar comigo', false)
+  b2.strokes = tinta('noite')
+  b2.children[0].fills = tinta('noite')
+  b2.x = b1.x + b1.width + 12
+  b2.y = b1.y
+  const frase = texto(FRASE, 80, 'Medium', { linha: 108, espaco: -4.5, cor: 'noite' })
+  f.appendChild(frase)
+  frase.x = 40
+  frase.y = (64 + b1.y - frase.height) / 2
+  return f
+}
+
 // Meio da rolagem: o azul sobe em pixels por cima do nome, que não se mexe.
 function rolando(pg, nome, luz, tela) {
   const f = abertura(pg, nome, luz, 'coberta')
@@ -336,11 +377,11 @@ function rolando(pg, nome, luz, tela) {
 }
 
 // Página inteira, na ordem da rolagem. Depois do azul, reaproveita as seções da Landing que já existe.
-function landing(pg, parada, tela, antiga) {
+function landing(pg, nomeDoQuadro, parada, tela, antiga, branca) {
   const secoes = antiga.children
   const inicio = secoes.findIndex((n) => n.name === 'Projetos')
   if (inicio < 0) throw new Error('Não achei a seção Projetos na Landing.')
-  const L = quadro(pg, 'Landing completa: desktop 1440', 'branco')
+  const L = quadro(pg, nomeDoQuadro, 'branco')
   L.layoutMode = 'VERTICAL'
   L.counterAxisSizingMode = 'FIXED'
   L.primaryAxisSizingMode = 'AUTO'
@@ -348,14 +389,15 @@ function landing(pg, parada, tela, antiga) {
   nome.name = '1. Nome'
   L.appendChild(nome)
   const sobe = figma.createFrame()
-  sobe.name = 'Passagem: preto para azul'
-  sobe.resize(W, 16 * PIXEL)
+  sobe.name = 'Passagem: preto para ' + (branca ? 'branco' : 'azul')
+  sobe.resize(W, (branca ? PASSAGEM : 16) * PIXEL)
   sobe.fills = tinta('noite')
   L.appendChild(sobe)
-  pixels(sobe, 'Pixels que sobem', 16, 'azul', 0, (b, y) => (y + 0.5) / 16 > b)
-  const azul = tela.clone()
-  azul.name = '2. Apresentação'
-  L.appendChild(azul)
+  if (branca) passagem(sobe, 0)
+  else pixels(sobe, 'Pixels que sobem', 16, 'azul', 0, (b, y) => (y + 0.5) / 16 > b)
+  const apresentacao = tela.clone()
+  apresentacao.name = '2. Apresentação'
+  L.appendChild(apresentacao)
   let n = 3
   for (const s of secoes.slice(inicio)) {
     const c = s.clone()
@@ -403,10 +445,24 @@ async function main() {
       n.x = x + (i % 2) * (W + 120)
       n.y = y + Math.floor(i / 2) * (H + 120)
     })
-    const completa = landing(pg, parada, tela, base)
+    const completa = landing(pg, 'Landing completa: opção azul (1440)', parada, tela, base, false)
     feitos.push(completa)
     completa.x = x + 2 * (W + 120)
     completa.y = y
+    const telaBranca = segundaBranca(pg, 'Segunda tela branca')
+    feitos.push(telaBranca)
+    const outra = landing(
+      pg,
+      'Landing completa: opção branca (1440)',
+      parada,
+      telaBranca,
+      base,
+      true,
+    )
+    feitos.push(outra)
+    telaBranca.remove()
+    outra.x = completa.x + W + 120
+    outra.y = y
     luz.set.x = x
     luz.set.y = y + 3 * (H + 120)
     const suave = (type, duration, extra) => ({
@@ -427,7 +483,7 @@ async function main() {
       ...pg.flowStartingPoints.filter((p) => p.name !== 'Abertura nova'),
       { nodeId: carrega.id, name: 'Abertura nova' },
     ]
-    figma.viewport.scrollAndZoomIntoView([completa])
+    figma.viewport.scrollAndZoomIntoView([completa, outra])
     pg.selection = []
   } finally {
     for (const n of feitos) if (!n.removed) n.setPluginData(MARCA, '1')
