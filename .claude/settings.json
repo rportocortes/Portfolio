@@ -1,0 +1,53 @@
+{
+  "enabledPlugins": {
+    "metodo@metodo-de-desenvolvimento": true,
+    "agent-skills@metodo-de-desenvolvimento": true,
+    "security-audit@metodo-de-desenvolvimento": true
+  },
+  "extraKnownMarketplaces": {
+    "metodo-de-desenvolvimento": {
+      "source": {
+        "source": "github",
+        "repo": "rportocortes/IvyAIDevelopment"
+      }
+    }
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/processo/hooks/registrar-aprovacao.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/processo/hooks/registrar-skill.mjs\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/processo/hooks/guardar-integracao.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Skill|Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/processo/hooks/registrar-skill.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}

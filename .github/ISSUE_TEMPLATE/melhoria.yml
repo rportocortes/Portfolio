@@ -1,0 +1,55 @@
+name: Melhoria ou dívida
+description: Funcionalidade, desempenho, dívida técnica, testes, interface ou documentação
+title: '[melhoria] '
+labels: ['enhancement']
+body:
+  - type: dropdown
+    id: categoria
+    attributes:
+      label: Categoria
+      description: Quem faz a triagem aplica a etiqueta de mesmo nome.
+      options:
+        - enhancement (funcionalidade ou melhoria)
+        - performance
+        - technical-debt
+        - testing
+        - ux-ui
+        - documentation
+    validations:
+      required: true
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto e evidência
+      description: O problema ou a oportunidade, com medição, captura ou trecho de código. Sem dado pessoal.
+    validations:
+      required: true
+  - type: textarea
+    id: atual
+    attributes:
+      label: Comportamento atual
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Comportamento esperado
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceite
+      placeholder: '- [ ] ...'
+    validations:
+      required: true
+  - type: dropdown
+    id: prioridade
+    attributes:
+      label: Prioridade
+      options:
+        - Alta (impede o uso ou expõe dados)
+        - Média (atrapalha, mas dá para contornar)
+        - Baixa (pode esperar)
+    validations:
+      required: true
