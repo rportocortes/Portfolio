@@ -132,7 +132,7 @@ function prepararLetras(titulo: HTMLElement, w: number, h: number, escala: numbe
   return { cheia: cheia.tela, tracar, corpo }
 }
 
-/** Liga a luz. Devolve a função que desliga, ou null se o navegador não der conta. */
+/** Liga a luz. Devolve como começar a entrada e como desligar, ou null se o navegador não der conta. */
 export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPerder: () => void) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false })
   if (!gl || !gl.getExtension('EXT_color_buffer_float')) return null
@@ -283,7 +283,8 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
   let ultimoToque = performance.now()
   let mouse: [number, number] | null = null
   const fila: [[number, number], [number, number]][] = []
-  const nasceu = performance.now()
+  // A entrada só começa quando a tela de carregamento sai da frente.
+  let nasceu = Infinity
   let varredura: [number, number] | null = null
 
   /** Na entrada, a luz atravessa o nome uma vez e mostra que ele acende. */
@@ -331,7 +332,7 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
     })
 
     // Sem luz na tela, para de desenhar e não gasta bateria.
-    if (visivel && (agora - ultimoToque < 5000 || agora - nasceu < 1500))
+    if (visivel && (agora - ultimoToque < 5000 || (agora >= nasceu && agora - nasceu < 1500)))
       quadro = requestAnimationFrame(desenhar)
   }
   let visivel = true
@@ -369,7 +370,11 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
   })
   naTela.observe(secao)
 
-  return () => {
+  const entrar = () => {
+    nasceu = Math.min(nasceu, performance.now())
+    acordar()
+  }
+  const desligar = () => {
     cancelAnimationFrame(quadro)
     visivel = false
     tamanho.disconnect()
@@ -383,4 +388,5 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
     gl.deleteTexture(tracos)
     for (const { p } of Object.values(programas)) gl.deleteProgram(p)
   }
+  return { entrar, desligar }
 }

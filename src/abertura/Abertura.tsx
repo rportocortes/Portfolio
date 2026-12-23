@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import './abertura.css'
 import { Dica } from './Dica'
 import { ligarFluido } from './fluido'
+import { semMovimento } from '../movimento'
 import { Frase } from './Frase'
 
 const FRASE = ['Desenvolvedor Back-End.', 'APIs, integrações e automações.']
@@ -12,10 +13,15 @@ const MENU = [
   ['Contato', '#contato'],
 ]
 
-const semMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+type Props = {
+  /** A tela de carregamento já saiu da frente: a entrada pode começar. */
+  revelada: boolean
+  aoFicarPronta: () => void
+}
 
-export function Abertura() {
+export function Abertura({ revelada, aoFicarPronta }: Props) {
   const secao = useRef<HTMLElement>(null)
+  const fluido = useRef<ReturnType<typeof ligarFluido>>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const titulo = useRef<HTMLHeadingElement>(null)
   // Sem a luz (movimento reduzido ou sem WebGL), o nome fica aceso e parado.
@@ -25,7 +31,6 @@ export function Abertura() {
 
   useEffect(() => {
     if (semMovimento()) return
-    let desligar: (() => void) | null = null
     let ativo = true
 
     const rolar = () => {
@@ -41,15 +46,21 @@ export function Abertura() {
       .catch(() => undefined)
       .then(() => {
         if (!ativo || !canvas.current || !titulo.current) return
-        desligar = ligarFluido(canvas.current, titulo.current, () => setLuz(false))
-        setLuz(desligar !== null)
+        fluido.current = ligarFluido(canvas.current, titulo.current, () => setLuz(false))
+        setLuz(fluido.current !== null)
+        aoFicarPronta()
       })
     return () => {
       ativo = false
       window.removeEventListener('scroll', rolar)
-      desligar?.()
+      fluido.current?.desligar()
+      fluido.current = null
     }
-  }, [])
+  }, [aoFicarPronta])
+
+  useEffect(() => {
+    if (revelada) fluido.current?.entrar()
+  }, [revelada, luz])
 
   const classes = ['palco', luz && 'com-luz', aberta && 'aberta'].filter(Boolean).join(' ')
   return (
@@ -67,7 +78,7 @@ export function Abertura() {
           </nav>
         </header>
         <div className="nome">
-          <Dica ativa={!aberta} />{' '}
+          <Dica ativa={revelada && !aberta} />{' '}
           <h1 ref={titulo}>
             <span>Rafael</span> <span>Porto</span>
           </h1>

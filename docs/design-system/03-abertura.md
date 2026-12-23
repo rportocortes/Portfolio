@@ -36,3 +36,9 @@ Estas regras valem no lugar das anteriores quando houver diferença.
 - Na entrada, o contorno se desenha letra por letra em 1 segundo, junto com a varredura de luz.
 - Pelo teclado, o menu aparece no primeiro Tab. Com movimento reduzido, tudo aparece de uma vez, sem rolagem extra.
 - Fora das letras, o mouse deixa um véu cinza neutro, cerca de 10 tons acima do fundo, que some em menos de 1 segundo.
+
+## Tela de carregamento
+
+- "Carregando %" em branco sobre o azul `#1F5FC8`, antes da abertura. Dura cerca de 1,1 segundo e sobe como cortina de borda curva (ritmo do Dennis Snellenberg).
+- Passa de 90% só quando a fonte e a luz estão prontas. Se algo travar, abre em 4 segundos.
+- O nome começa a se desenhar com a cortina subindo. Com movimento reduzido, não há essa tela.

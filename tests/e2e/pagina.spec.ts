@@ -72,3 +72,18 @@ test('pelo teclado, o menu aparece mesmo sem rolar', async ({ page, isMobile }) 
   await page.keyboard.press('Tab')
   await expect(page.locator('.palco header')).toHaveCSS('opacity', '1')
 })
+
+test('a tela de carregamento conta até 100% e sai sozinha', async ({ page }) => {
+  await page.goto('/')
+  const tela = page.getByRole('progressbar', { name: 'Carregando' })
+  await expect(tela).toBeVisible()
+  await expect(tela).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+})
+
+test('com movimento reduzido, não há tela de carregamento', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+})
