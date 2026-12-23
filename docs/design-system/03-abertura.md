@@ -26,3 +26,12 @@ A pessoa quer, ao abrir o site, o estilo da abertura do Stas Bondar: tela escura
 O Figma aproxima o fluido com 360 áreas sensíveis ao mouse. No site, a luz deve ser uma simulação própria em WebGL. Em toque, só a varredura; com `prefers-reduced-motion`, nome aceso e parado.
 
 O plugin em `figma-plugin/` refaz só os quadros "Abertura" da página "Portfolio". O gerador do MVP está no commit 66d3ba7.
+
+## Mudanças depois de ver em código (23/12/2026)
+
+Estas regras valem no lugar das anteriores quando houver diferença.
+
+- A primeira tela é só o nome, no centro. Menu, frase e botões chegam com a rolagem, enquanto o nome desce.
+- As letras têm volume: relevo na frente e espessura na lateral, que muda de lado conforme o mouse.
+- Na entrada, o contorno se desenha letra por letra em 1 segundo, junto com a varredura de luz.
+- Pelo teclado, o menu aparece no primeiro Tab. Com movimento reduzido, tudo aparece de uma vez, sem rolagem extra.

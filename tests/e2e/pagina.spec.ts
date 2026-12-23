@@ -34,6 +34,25 @@ test('com movimento reduzido, o nome fica aceso e parado', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(59, 128, 232)')
-  await expect(page.locator('.abertura')).not.toHaveClass(/com-luz/)
+  await expect(page.locator('.palco')).not.toHaveClass(/com-luz/)
   await expect(page.locator('.abertura canvas')).toBeHidden()
+  await expect(page.locator('.apresentacao')).toHaveCSS('opacity', '1')
+})
+
+test('começa só com o nome; menu, frase e botões chegam com a rolagem', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.palco header')).toHaveCSS('opacity', '0')
+  await expect(page.locator('.apresentacao')).toHaveCSS('opacity', '0')
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(page.locator('.palco header')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.apresentacao')).toHaveCSS('opacity', '1')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(page.locator('.apresentacao')).toHaveCSS('opacity', '0')
+})
+
+test('pelo teclado, o menu aparece mesmo sem rolar', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'celular não navega com Tab')
+  await page.goto('/')
+  await page.keyboard.press('Tab')
+  await expect(page.locator('.palco header')).toHaveCSS('opacity', '1')
 })

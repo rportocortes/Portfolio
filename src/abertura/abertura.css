@@ -1,13 +1,43 @@
 .abertura {
   position: relative;
+  height: 200vh;
+  height: 200svh;
+  min-height: 1080px;
+  background: var(--noite);
+  color: var(--branco);
+}
+/* O palco fica preso na tela enquanto a rolagem leva o nome para baixo e traz o resto. */
+.palco {
+  position: sticky;
+  top: 0;
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  min-height: max(100svh, 540px);
+  height: 100vh;
+  height: 100svh;
+  min-height: 540px;
   padding: 0 var(--margem);
   overflow: hidden;
-  background: var(--noite);
-  color: var(--branco);
+}
+.palco header,
+.apresentacao {
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 20px;
+  transition:
+    opacity 0.45s ease-out,
+    translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.palco header {
+  translate: 0 -20px;
+}
+.aberta header,
+.aberta .apresentacao,
+.palco:has(a:focus-visible) header,
+.palco:has(a:focus-visible) .apresentacao {
+  opacity: 1;
+  pointer-events: auto;
+  translate: none;
 }
 .abertura canvas {
   position: absolute;
@@ -109,5 +139,16 @@
   }
   .abertura h1 span {
     display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abertura {
+    height: auto;
+    min-height: 0;
+  }
+  .palco header,
+  .apresentacao {
+    transition: none;
   }
 }

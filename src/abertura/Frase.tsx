@@ -5,10 +5,11 @@ const DURACAO = 400
 const TROCA = 45
 
 /** Frase que se embaralha até se formar. O leitor de tela recebe só o texto final. */
-export function Frase({ linhas }: { linhas: string[] }) {
+export function Frase({ linhas, ativa }: { linhas: string[]; ativa: boolean }) {
   const [visiveis, setVisiveis] = useState(linhas)
 
   useEffect(() => {
+    if (!ativa) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const inicio = performance.now()
     const timer = setInterval(() => {
@@ -18,7 +19,7 @@ export function Frase({ linhas }: { linhas: string[] }) {
       if (progresso === 1) clearInterval(timer)
     }, TROCA)
     return () => clearInterval(timer)
-  }, [linhas])
+  }, [linhas, ativa])
 
   return (
     <p className="frase">
