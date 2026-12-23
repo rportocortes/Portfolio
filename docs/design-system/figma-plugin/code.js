@@ -132,10 +132,10 @@ function botao(pai, str, cheio) {
 const NOME = 288
 const PROFUNDIDADE = 8
 
-// "Rafael Porto" no centro, com o "r" um pouco afastado do "t".
+// "Rafael Porto" no centro. O "r" fica a 8 px do "t", como no site (o Figma soma o ajuste da fonte).
 function criarNome(f) {
   const t = texto('Rafael Porto', NOME, 'Medium', { linha: 95, espaco: -6 })
-  t.setRangeLetterSpacing(9, 10, { unit: 'PERCENT', value: 2.4 })
+  t.setRangeLetterSpacing(9, 10, { unit: 'PERCENT', value: -0.4 })
   f.appendChild(t)
   t.x = 40 - NOME * 0.06
   t.y = (H - t.height) / 2
@@ -206,7 +206,7 @@ function abertura(pg, nome, luz, tipo) {
       f.appendChild(i)
       i.x = x
       i.y = y
-      if (e === 'Acesa') i.opacity = 0.2 + (0.8 * (cx - 560)) / 570
+      if (e === 'Acesa') i.opacity = 0.45 + (0.55 * (cx - 560)) / 570
       luzes.push(i)
     }
   figma.group(luzes, f).name = 'Luz que segue o mouse'
