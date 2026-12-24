@@ -3,8 +3,6 @@ import { semMovimento } from '../movimento'
 import { PASSAGENS, pintar, type Tipo } from './chuva'
 import './passagem.css'
 
-const INTERVALO = 50
-
 /** Troca de cor de fundo em pixels que escorrem como chuva. Parada, com movimento reduzido, fica a imagem de fundo. */
 export function Passagem({ tipo }: { tipo: Tipo }) {
   const { linhas } = PASSAGENS[tipo]
@@ -17,7 +15,6 @@ export function Passagem({ tipo }: { tipo: Tipo }) {
     if (semMovimento() || !c || !tela) return
     let ctx: CanvasRenderingContext2D | null = null
     let quadro = 0
-    let antes = 0
 
     const medir = () => {
       const colunas = Math.ceil(c.clientWidth / (c.clientHeight / linhas))
@@ -25,8 +22,7 @@ export function Passagem({ tipo }: { tipo: Tipo }) {
     }
     const desenhar = (agora: number) => {
       quadro = requestAnimationFrame(desenhar)
-      if (!ctx || agora - antes < INTERVALO) return
-      antes = agora
+      if (!ctx) return
       medir()
       pintar(ctx, agora / 1000, tipo)
     }

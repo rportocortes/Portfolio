@@ -1,9 +1,10 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Abertura } from './abertura/Abertura'
 import { Apresentacao } from './apresentacao/Apresentacao'
 import { Carregamento } from './carregamento/Carregamento'
 import { Contato, Rodape } from './contato/Contato'
 import { Projetos } from './projetos/Projetos'
+import { ligarRolagemSuave } from './rolagem'
 import { Servicos } from './servicos/Servicos'
 import { Sobre } from './sobre/Sobre'
 import { Tecnologias } from './tecnologias/Tecnologias'
@@ -17,6 +18,9 @@ export function App() {
   const [revelada, setRevelada] = useState(!comTela)
   const aoFicarPronta = useCallback(() => setPronta(true), [])
   const aoAbrir = useCallback(() => setRevelada(true), [])
+
+  // Só depois que a tela de carregamento sai da frente.
+  useEffect(() => (revelada ? ligarRolagemSuave() : undefined), [revelada])
 
   return (
     <>

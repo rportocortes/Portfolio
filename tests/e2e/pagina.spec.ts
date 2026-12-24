@@ -138,6 +138,24 @@ for (const [item, id, titulo] of [
     expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
   })
 
+test('a rodinha desliza até o ponto certo, e uma tecla assume o controle', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'celular não tem rodinha')
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  const y = () => page.evaluate(() => window.scrollY)
+  await page.mouse.move(400, 300)
+  await page.mouse.wheel(0, 240)
+  await page.mouse.wheel(0, 240)
+  await expect.poll(y).toBe(480)
+
+  await page.mouse.wheel(0, 1200)
+  await page.keyboard.press('Home')
+  await expect.poll(y).toBe(0)
+})
+
 test('Tecnologias e Trajetória aparecem sem violação WCAG AA', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('progressbar')).toHaveCount(0)

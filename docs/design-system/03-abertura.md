@@ -42,6 +42,11 @@ Estas regras valem no lugar das anteriores quando houver diferença.
 - Depois de Projetos: O que eu faço, Tecnologias, Sobre mim, Trajetória, Contato e rodapé. Tecnologias e Trajetória ainda não estão no Figma.
 - O Contato começa com a mesma chuva de pixels, do branco para o azul `#1F5FC8`, e segue azul até o fim.
 
+## Rolagem
+
+- Com a rodinha do mouse, a página desliza até parar (`src/rolagem.ts`). Toque, touchpad e teclado ficam com o navegador.
+- Clique, tecla ou toque interrompe o deslize. Com movimento reduzido, ele não liga.
+
 ## Tela de carregamento
 
 - Só a porcentagem, grande e no canto de cima à direita, com os dígitos girando como um contador, em branco sobre o azul `#1F5FC8`, antes da abertura. Dura cerca de 1,1 segundo e sobe como cortina de borda curva (ritmo do Dennis Snellenberg).
