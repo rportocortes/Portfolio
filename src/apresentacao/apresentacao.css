@@ -1,5 +1,4 @@
 .apresentacao {
-  --pixel: 10px;
   position: relative;
 }
 .campo {
@@ -10,25 +9,6 @@
   padding: 0 var(--margem) clamp(24px, 5svh, 48px);
   background: var(--branco);
   color: var(--noite);
-}
-/* Passagem em pixels (Bayer 4x4): cada ponto da imagem vira um quadrado de --pixel. */
-.passagem {
-  overflow: hidden;
-  height: calc(32 * var(--pixel));
-  background-image: url('./pixels.png?no-inline');
-  background-size: calc(4 * var(--pixel)) 100%;
-  image-rendering: pixelated;
-}
-.passagem canvas {
-  display: none;
-  height: 100%;
-  image-rendering: pixelated;
-}
-.passagem.viva {
-  background: none;
-}
-.viva canvas {
-  display: block;
 }
 .apresentacao header,
 .apresentacao nav,
@@ -44,7 +24,7 @@
 .apresentacao nav {
   gap: 36px;
 }
-.apresentacao a {
+.apresentacao nav a {
   color: inherit;
   text-decoration: none;
 }
@@ -74,29 +54,7 @@
 .acoes {
   gap: 12px;
 }
-.botao {
-  padding: 16px 24px;
-  border: 1px solid var(--noite);
-  font-weight: 500;
-  line-height: 20px;
-}
-.apresentacao .botao:hover {
-  background: var(--noite);
-  color: var(--branco);
-}
-.apresentacao .cheio {
-  border-color: var(--azul);
-  background: var(--azul);
-  color: var(--branco);
-}
-.apresentacao .cheio:hover {
-  border-color: var(--noite);
-}
-
 @media (max-width: 700px) {
-  .apresentacao {
-    --pixel: 6px;
-  }
   .apresentacao nav {
     flex: 1;
     justify-content: space-between;

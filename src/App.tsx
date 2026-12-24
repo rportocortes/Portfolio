@@ -2,7 +2,10 @@ import { useCallback, useState } from 'react'
 import { Abertura } from './abertura/Abertura'
 import { Apresentacao } from './apresentacao/Apresentacao'
 import { Carregamento } from './carregamento/Carregamento'
+import { Contato, Rodape } from './contato/Contato'
 import { Projetos } from './projetos/Projetos'
+import { Servicos } from './servicos/Servicos'
+import { Sobre } from './sobre/Sobre'
 import { semMovimento } from './movimento'
 
 export function App() {
@@ -20,7 +23,11 @@ export function App() {
         <Abertura revelada={revelada} aoFicarPronta={aoFicarPronta} />
         <Apresentacao />
         <Projetos />
+        <Servicos />
+        <Sobre />
+        <Contato />
       </main>
+      <Rodape />
     </>
   )
 }

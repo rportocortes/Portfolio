@@ -37,6 +37,11 @@ Estas regras valem no lugar das anteriores quando houver diferença.
 - Pelo teclado, o primeiro Tab leva ao menu da segunda tela. Com movimento reduzido, a frase já aparece pronta.
 - Fora das letras, o mouse deixa um véu cinza neutro, cerca de 10 tons acima do fundo, que some em menos de 1 segundo.
 
+## Resto da página
+
+- Depois de Projetos: O que eu faço, Sobre mim, Contato e rodapé, como na "Landing completa: branca" do Figma.
+- O Contato começa com a mesma chuva de pixels, do branco para o azul `#1F5FC8`, e segue azul até o fim.
+
 ## Tela de carregamento
 
 - Só a porcentagem, grande e no canto de cima à direita, com os dígitos girando como um contador, em branco sobre o azul `#1F5FC8`, antes da abertura. Dura cerca de 1,1 segundo e sobe como cortina de borda curva (ritmo do Dennis Snellenberg).

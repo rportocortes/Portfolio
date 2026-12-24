@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { semMovimento } from '../movimento'
-import { LINHAS, pintar } from './chuva'
+import { PASSAGENS, pintar, type Tipo } from './chuva'
+import './passagem.css'
 
 const INTERVALO = 50
 
-/** Do preto ao branco em pixels que escorrem como chuva. Parada, com movimento reduzido, fica a imagem de fundo. */
-export function Passagem() {
+/** Troca de cor de fundo em pixels que escorrem como chuva. Parada, com movimento reduzido, fica a imagem de fundo. */
+export function Passagem({ tipo }: { tipo: Tipo }) {
+  const { linhas } = PASSAGENS[tipo]
   const caixa = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [viva, setViva] = useState(false)
@@ -18,7 +20,7 @@ export function Passagem() {
     let antes = 0
 
     const medir = () => {
-      const colunas = Math.ceil(c.clientWidth / (c.clientHeight / LINHAS))
+      const colunas = Math.ceil(c.clientWidth / (c.clientHeight / linhas))
       if (tela.width !== colunas) tela.width = colunas
     }
     const desenhar = (agora: number) => {
@@ -26,7 +28,7 @@ export function Passagem() {
       if (!ctx || agora - antes < INTERVALO) return
       antes = agora
       medir()
-      pintar(ctx, agora / 1000)
+      pintar(ctx, agora / 1000, tipo)
     }
     // Só trabalha enquanto a passagem está na tela.
     const olho = new IntersectionObserver(([i]) => {
@@ -42,11 +44,11 @@ export function Passagem() {
       olho.disconnect()
       cancelAnimationFrame(quadro)
     }
-  }, [])
+  }, [tipo, linhas])
 
   return (
-    <div className={viva ? 'passagem viva' : 'passagem'} ref={caixa} aria-hidden="true">
-      <canvas ref={canvas} height={LINHAS} />
+    <div className={`passagem ${tipo} ${viva ? 'viva' : ''}`} ref={caixa} aria-hidden="true">
+      <canvas ref={canvas} height={linhas} />
     </div>
   )
 }

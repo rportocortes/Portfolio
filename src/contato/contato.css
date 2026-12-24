@@ -1,0 +1,40 @@
+.secao.azulada,
+.rodape {
+  background: var(--azul);
+  color: var(--branco);
+}
+.azulada .destaque {
+  margin-top: clamp(40px, 3.9vw, 72px);
+}
+.canais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(40px, 3.9vw, 72px);
+}
+.azulada .botao:hover,
+.azulada .botao.cheio {
+  border-color: var(--branco);
+  background: var(--branco);
+  color: var(--azul);
+}
+.azulada .botao.cheio:hover {
+  border-color: var(--noite);
+  background: var(--noite);
+  color: var(--branco);
+}
+.azulada :focus-visible {
+  outline-color: var(--branco);
+}
+.rodape {
+  position: relative;
+  padding: 0 var(--margem) 40px;
+  font-weight: 500;
+}
+
+@media (max-width: 700px) {
+  .canais {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

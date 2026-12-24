@@ -1,0 +1,34 @@
+/* Pixels em Bayer 4x4: cada ponto da imagem, ou do canvas, vira um quadrado de --pixel. */
+.passagem {
+  --pixel: 10px;
+  position: relative;
+  overflow: hidden;
+  height: calc(var(--linhas) * var(--pixel));
+  background-size: calc(4 * var(--pixel)) 100%;
+  image-rendering: pixelated;
+}
+.passagem.inicio {
+  --linhas: 32;
+  background-image: url('./inicio.png?no-inline');
+}
+.passagem.contato {
+  --linhas: 24;
+  background-image: url('./contato.png?no-inline');
+}
+.passagem canvas {
+  display: none;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.passagem.viva {
+  background: none;
+}
+.passagem.viva canvas {
+  display: block;
+}
+
+@media (max-width: 700px) {
+  .passagem {
+    --pixel: 6px;
+  }
+}

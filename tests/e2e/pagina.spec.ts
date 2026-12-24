@@ -101,7 +101,7 @@ test('Projetos mostra os dois cartões com seus links, sem violação WCAG AA', 
   await page.goto('/')
   await expect(page.getByRole('progressbar')).toHaveCount(0)
   await page.locator('.projetos').evaluate((e) => e.scrollIntoView())
-  await expect(page.getByRole('heading', { level: 3 })).toHaveText([
+  await expect(page.locator('.projetos').getByRole('heading', { level: 3 })).toHaveText([
     'AutoCare',
     'Gerenciador de Tarefas',
   ])
@@ -120,10 +120,38 @@ test('Projetos mostra os dois cartões com seus links, sem violação WCAG AA', 
   expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
 })
 
+for (const [item, id, titulo] of [
+  ['Projetos', 'projetos', 'Projetos'],
+  ['Serviços', 'servicos', 'O que eu faço'],
+  ['Sobre', 'sobre', 'Sobre mim'],
+  ['Contato', 'contato', 'Vamos conversar?'],
+])
+  test(`o menu leva até ${item}, sem violação WCAG AA`, async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('progressbar')).toHaveCount(0)
+    await page.getByRole('navigation').getByRole('link', { name: item, exact: true }).click()
+    await expect(page.getByRole('heading', { level: 2, name: titulo })).toBeInViewport()
+    const { violations } = await new AxeBuilder({ page })
+      .include(`#${id}`)
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
+  })
+
+test('os canais de contato e o currículo têm destino', async ({ page, request }) => {
+  await page.goto('/')
+  const destino = (name: string) => page.getByRole('link', { name, exact: true })
+  await expect(destino('Chamar no WhatsApp')).toHaveAttribute('href', /^https:\/\/wa\.me\/\d{13}$/)
+  await expect(destino('LinkedIn')).toHaveAttribute('href', /linkedin\.com\/in\/rafael-porto/)
+  await expect(destino('GitHub')).toHaveAttribute('href', 'https://github.com/rportocortes')
+  const curriculo = await request.get((await destino('Baixar currículo').getAttribute('href'))!)
+  expect(curriculo.headers()['content-type']).toContain('application/pdf')
+})
+
 test('os quadradinhos da passagem se movem, e ficam parados com movimento reduzido', async ({
   page,
 }) => {
-  const canvas = page.locator('.passagem canvas')
+  const canvas = page.locator('.passagem.inicio canvas')
   const ver = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())
   await page.goto('/')
   await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6))
@@ -134,7 +162,7 @@ test('os quadradinhos da passagem se movem, e ficam parados com movimento reduzi
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
   await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6))
-  await expect(page.locator('.passagem')).toBeInViewport()
+  await expect(page.locator('.passagem.inicio')).toBeInViewport()
   await expect(canvas).toBeHidden()
 })
 

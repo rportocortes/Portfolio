@@ -1,0 +1,22 @@
+.servicos ul {
+  margin: clamp(40px, 5vw, 96px) 0 0;
+  padding: 0;
+  border-bottom: 1px solid var(--linha);
+  list-style: none;
+}
+.servicos li {
+  display: grid;
+  grid-template-columns: 20fr 13fr;
+  gap: 40px;
+  align-items: center;
+  padding: 44px 0;
+  border-top: 1px solid var(--linha);
+}
+
+@media (max-width: 700px) {
+  .servicos li {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 28px 0;
+  }
+}

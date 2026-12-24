@@ -5,6 +5,7 @@
   --azul-claro: #8fbdfb;
   --branco: #fff;
   --cinza: #5b6478;
+  --linha: #d5dce8;
   --margem: clamp(20px, 2.8vw, 56px);
 }
 *,
@@ -31,6 +32,67 @@ body {
 :focus-visible {
   outline: 3px solid var(--azul-claro);
   outline-offset: 4px;
+}
+/* Seções de conteúdo: mesmo respiro e mesmo título em todas. */
+.secao {
+  position: relative;
+  padding: clamp(64px, 7.8vw, 136px) var(--margem);
+  background: var(--branco);
+  color: var(--noite);
+}
+.secao h2 {
+  margin: 0;
+  font-size: clamp(56px, 7.2vw, 136px);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+}
+.secao h3 {
+  margin: 0;
+  font-size: clamp(32px, 3.33vw, 60px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+.secao p {
+  margin: 0;
+  max-width: 560px;
+  color: var(--cinza);
+  font-size: 18px;
+}
+.secao p.destaque {
+  max-width: 640px;
+  color: inherit;
+  font-size: clamp(22px, 2.1vw, 36px);
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+}
+.secao :focus-visible {
+  outline-color: var(--azul);
+}
+.botao {
+  display: inline-block;
+  padding: 16px 24px;
+  border: 1px solid currentcolor;
+  color: inherit;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+}
+.botao:hover {
+  border-color: var(--noite);
+  background: var(--noite);
+  color: var(--branco);
+}
+.botao.cheio {
+  border-color: var(--azul);
+  background: var(--azul);
+  color: var(--branco);
+}
+.botao.cheio:hover {
+  border-color: var(--noite);
+  background: var(--noite);
 }
 .so-leitor {
   position: absolute;
