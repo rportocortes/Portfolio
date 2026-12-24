@@ -1,5 +1,6 @@
 .apresentacao {
   position: relative;
+  pointer-events: none;
 }
 .campo {
   display: flex;
@@ -7,7 +8,6 @@
   min-height: 100vh;
   min-height: 100svh;
   padding: 0 var(--margem) clamp(24px, 5svh, 48px);
-  background: var(--branco);
   color: var(--noite);
 }
 .apresentacao header,
@@ -42,11 +42,6 @@
   font-weight: 500;
   line-height: 1.08;
   letter-spacing: -0.045em;
-  opacity: 0;
-  transition: opacity 0.3s ease-out;
-}
-.ativa .frase {
-  opacity: 1;
 }
 .frase .linha {
   display: block;
@@ -65,11 +60,5 @@
   /* Cabe "Desenvolvedor Back-End." em uma linha, sem quebrar no hífen. */
   .frase {
     font-size: 8vw;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .frase {
-    transition: none;
   }
 }

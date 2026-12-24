@@ -1,4 +1,4 @@
-import { Passagem } from '../passagem/Passagem'
+import { Palco } from '../passagem/Palco'
 import './contato.css'
 
 const CANAIS = [
@@ -11,26 +11,27 @@ const CANAIS = [
 /** Fim da página: o branco vira azul em pixels, com os canais de contato. */
 export function Contato() {
   return (
-    <>
-      <Passagem tipo="contato" />
-      <section className="secao azulada" id="contato" aria-labelledby="titulo-contato">
-        <h2 id="titulo-contato">Vamos conversar?</h2>
-        <p className="destaque">Tem uma vaga ou um projeto? Me conte o que precisa funcionar.</p>
-        <div className="canais">
-          {CANAIS.map(([nome, href], i) => (
-            <a
-              key={nome}
-              className={i === 0 ? 'botao cheio' : 'botao'}
-              href={href}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {nome}
-            </a>
-          ))}
-        </div>
-      </section>
-    </>
+    <Palco id="contato" tipo="contato">
+      {() => (
+        <section className="secao azulada" aria-labelledby="titulo-contato">
+          <h2 id="titulo-contato">Vamos conversar?</h2>
+          <p className="destaque">Tem uma vaga ou um projeto? Me conte o que precisa funcionar.</p>
+          <div className="canais">
+            {CANAIS.map(([nome, href], i) => (
+              <a
+                key={nome}
+                className={i === 0 ? 'botao cheio' : 'botao'}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {nome}
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </Palco>
   )
 }
 

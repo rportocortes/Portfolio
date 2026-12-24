@@ -1,5 +1,7 @@
-// Põe o carregamento e a abertura nova na página "Portfolio", ao lado da abertura antiga.
-// Só apaga e refaz os quadros desta versão; a antiga e o resto da página não mudam.
+// Põe na página "Portfolio" a abertura, a chuva e a landing completa, iguais ao site.
+// Só apaga e refaz os quadros desta versão; o resto da página não muda.
+// As seções, os textos e a chuva vêm do site: extrair.mjs lê a página e imagens.py junta tudo aqui.
+const DADOS = /* DADOS */ null
 const PAGINA = 'Portfolio'
 const MARCA = 'abertura-v2'
 const FAM = 'Inter Tight'
@@ -16,7 +18,6 @@ const C = {
   fio: '#96A5C3',
   cinza: '#808080',
 }
-const FRASE = 'Desenvolvedor Back-End.\nAPIs, integrações e automações.'
 const rgb = (h) => ({
   r: parseInt(h.slice(1, 3), 16) / 255,
   g: parseInt(h.slice(3, 5), 16) / 255,
@@ -113,20 +114,6 @@ async function criarLuz(pg) {
       entra,
     ])
   return { set, v }
-}
-
-function botao(pai, str, cheio) {
-  const b = figma.createFrame()
-  b.name = 'Botão: ' + str
-  b.layoutMode = 'HORIZONTAL'
-  b.primaryAxisSizingMode = b.counterAxisSizingMode = 'AUTO'
-  b.paddingLeft = b.paddingRight = 24
-  b.paddingTop = b.paddingBottom = 17
-  b.fills = cheio ? tinta('branco') : []
-  if (!cheio) b.strokes = tinta('branco', 0.6)
-  b.appendChild(texto(str, 16, 'Medium', { cor: cheio ? 'noite' : 'branco' }))
-  pai.appendChild(b)
-  return b
 }
 
 const NOME = 288
@@ -254,157 +241,135 @@ function abertura(pg, nome, luz, tipo) {
   return f
 }
 
-const BAYER = [
-  [0, 8, 2, 10],
-  [12, 4, 14, 6],
-  [3, 11, 1, 9],
-  [15, 7, 13, 5],
+const solido = (c, opacity = 1) => (c ? [{ type: 'SOLID', color: c, opacity }] : [])
+const imagem = (b64) => [
+  { type: 'IMAGE', scaleMode: 'FILL', imageHash: figma.createImage(figma.base64Decode(b64)).hash },
 ]
-const PIXEL = 10
 
-// Quadrados de 10 px de uma cor só, em um único vetor.
-function pixels(pai, nome, linhas, cor, y0, ligado) {
-  let d = ''
-  for (let y = 0; y < linhas; y++)
-    for (let x = 0; x < W / PIXEL; x++) {
-      if (!ligado((BAYER[y % 4][x % 4] + 0.5) / 16, y)) continue
-      const [a, b] = [x * PIXEL, y * PIXEL]
-      d += `M ${a} ${b} L ${a + PIXEL} ${b} L ${a + PIXEL} ${b + PIXEL} L ${a} ${b + PIXEL} Z `
+// Refaz uma seção do site com textos editáveis, nas mesmas posições.
+function secao(pai, dados) {
+  const f = figma.createFrame()
+  f.name = dados.nome
+  f.resize(dados.w, dados.h)
+  f.fills = solido(dados.fundo)
+  f.clipsContent = true
+  pai.appendChild(f)
+  for (const i of dados.itens) {
+    let n
+    if (i.tipo === 'texto') {
+      n = texto(i.texto, i.tam, i.peso)
+      n.lineHeight = { unit: 'PIXELS', value: i.alt }
+      n.letterSpacing = { unit: 'PIXELS', value: i.espaco }
+      n.fills = solido(i.cor)
+      if (i.sublinhado) n.textDecoration = 'UNDERLINE'
+    } else if (i.tipo === 'svg') n = figma.createNodeFromSvg(i.svg)
+    else {
+      n = figma.createRectangle()
+      n.resize(i.w, i.h)
+      n.fills = i.tipo === 'imagem' ? imagem(DADOS.retrato) : solido(i.fundo)
+      if (i.borda) n.strokes = solido(i.borda)
     }
-  const v = figma.createVector()
-  v.name = nome
-  v.vectorPaths = [{ windingRule: 'NONZERO', data: d.trim() }]
-  v.fills = tinta(cor)
-  v.strokes = []
-  pai.appendChild(v)
-  const topo = [...Array(linhas).keys()].find((y) =>
-    BAYER[y % 4].some((b) => ligado((b + 0.5) / 16, y)),
-  )
-  v.y = y0 + topo * PIXEL
-}
-
-// Segunda tela: azul, com menu, frase e botões, que se desfaz em pixels até o branco.
-function segunda(pg, nome) {
-  const f = quadro(pg, nome, 'azul')
-  const marca = texto('Rafael Porto', 16, 'Medium')
-  f.appendChild(marca)
-  marca.x = 40
-  marca.y = 32
-  let dir = W - 40
-  for (const s of ['Contato', 'Sobre', 'Serviços', 'Projetos']) {
-    const t = texto(s, 16, 'Medium')
-    f.appendChild(t)
-    t.x = dir - t.width
-    t.y = 32
-    dir = t.x - 36
+    n.name = i.nome
+    f.appendChild(n)
+    n.x = i.x
+    n.y = i.y
   }
-  const topo = H - 24 * PIXEL
-  const branco = figma.createRectangle()
-  branco.name = 'Branco'
-  branco.resize(W, 24 * PIXEL)
-  branco.fills = tinta('branco')
-  f.appendChild(branco)
-  branco.y = topo
-  const nivel = (b, y) => Math.min(3, Math.floor((1 - (y + 0.5) / 24) * 3 + b))
-  ;['azulClaro', 'azulMedio', 'azul'].forEach((cor, i) =>
-    pixels(f, 'Pixels: ' + cor, 24, cor, topo, (b, y) => nivel(b, y) === i + 1),
-  )
-  const b1 = botao(f, 'Ver projetos', true)
-  b1.x = 40
-  b1.y = topo - 45 - b1.height
-  const b2 = botao(f, 'Falar comigo', false)
-  b2.x = b1.x + b1.width + 12
-  b2.y = b1.y
-  const frase = texto(FRASE, 80, 'Medium', { linha: 108, espaco: -4.5 })
-  f.appendChild(frase)
-  frase.x = 40
-  frase.y = (64 + b1.y - frase.height) / 2
   return f
 }
 
-// Passagem do preto para o branco pelos três azuis. Em cima é transparente: o nome aparece atrás.
-const PASSAGEM = 32
-function passagem(pai, y0) {
-  const nivel = (b, y) => Math.min(4, Math.floor(((y + 0.5) / PASSAGEM) * 4 + b))
-  ;['azul', 'azulMedio', 'azulClaro', 'branco'].forEach((cor, i) =>
-    pixels(pai, 'Pixels: ' + cor, PASSAGEM, cor, y0, (b, y) => nivel(b, y) === i + 1),
-  )
-}
-
-// Opção branca da segunda tela, com menu, frase e botões.
-function segundaBranca(pg, nome) {
-  const f = quadro(pg, nome, 'branco')
-  const marca = texto('Rafael Porto', 16, 'Medium', { cor: 'noite' })
-  f.appendChild(marca)
-  marca.x = 40
-  marca.y = 32
-  let dir = W - 40
-  for (const s of ['Contato', 'Sobre', 'Serviços', 'Projetos']) {
-    const t = texto(s, 16, 'Medium', { cor: 'noite' })
-    f.appendChild(t)
-    t.x = dir - t.width
-    t.y = 32
-    dir = t.x - 36
+// O nome sem luz: só o contorno duplo, que é o que fica atrás da chuva.
+function nomeApagado(pai, d, rotulo) {
+  const f = figma.createFrame()
+  f.name = rotulo
+  f.resize(d.w, d.h)
+  f.fills = tinta('noite')
+  f.clipsContent = true
+  pai.appendChild(f)
+  const letras = d.secoes[0].itens.filter((i) => i.tipo === 'texto' && i.tam > 50)
+  for (const [desvio, forca] of [
+    [d.w > 700 ? PROFUNDIDADE : 4, 0.11],
+    [0, 0.14],
+  ]) {
+    const linhas = letras.map((i) => {
+      const t = texto(i.texto, i.tam, 'Medium', { espaco: -6 })
+      t.lineHeight = { unit: 'PIXELS', value: i.alt }
+      const r = i.texto.indexOf('rto')
+      if (r >= 0) t.setRangeLetterSpacing(r, r + 1, { unit: 'PERCENT', value: -0.4 })
+      f.appendChild(t)
+      t.x = i.x + desvio
+      t.y = i.y + desvio
+      return t
+    })
+    const v = figma.union(linhas, f)
+    v.name = 'Contorno do nome'
+    v.fills = []
+    v.strokes = tinta('fio', forca)
+    v.strokeWeight = 1
   }
-  const b1 = botao(f, 'Ver projetos', true)
-  b1.fills = tinta('azul')
-  b1.children[0].fills = tinta('branco')
-  b1.x = 40
-  b1.y = H - 45 - b1.height
-  const b2 = botao(f, 'Falar comigo', false)
-  b2.strokes = tinta('noite')
-  b2.children[0].fills = tinta('noite')
-  b2.x = b1.x + b1.width + 12
-  b2.y = b1.y
-  const frase = texto(FRASE, 80, 'Medium', { linha: 108, espaco: -4.5, cor: 'noite' })
-  f.appendChild(frase)
-  frase.x = 40
-  frase.y = (64 + b1.y - frase.height) / 2
   return f
 }
 
-// Meio da rolagem: a passagem sobe em pixels por cima do nome, que não se mexe.
-function rolando(pg, nome, luz, tela) {
-  const f = abertura(pg, nome, luz, 'coberta')
-  const y0 = 300
-  passagem(f, y0)
-  const copia = tela.clone()
-  copia.name = 'Segunda tela subindo'
-  f.appendChild(copia)
-  copia.x = 0
-  copia.y = y0 + PASSAGEM * PIXEL
+// GIF da chuva: parado mostra o meio da passagem; no play, vai e volta em ciclo.
+function chuva(f, d, tipo) {
+  const r = figma.createRectangle()
+  r.name = 'Chuva (anima no play)'
+  r.resize(d.w, d.h)
+  r.fills = imagem(d.chuva[tipo])
+  f.appendChild(r)
   return f
 }
 
-// Página inteira, na ordem da rolagem. Depois do azul, reaproveita as seções da Landing que já existe.
-function landing(pg, nomeDoQuadro, parada, tela, antiga, branca) {
-  const secoes = antiga.children
-  const inicio = secoes.findIndex((n) => n.name === 'Projetos')
-  if (inicio < 0) throw new Error('Não achei a seção Projetos na Landing.')
-  const L = quadro(pg, nomeDoQuadro, 'branco')
+// Página inteira, na ordem da rolagem.
+function landing(pg, rotulo, d, primeira) {
+  const L = figma.createFrame()
+  L.name = rotulo
+  L.resize(d.w, d.h)
+  L.fills = tinta('branco')
   L.layoutMode = 'VERTICAL'
   L.counterAxisSizingMode = 'FIXED'
   L.primaryAxisSizingMode = 'AUTO'
-  const nome = parada.clone()
-  nome.name = '1. Nome'
-  L.appendChild(nome)
-  const sobe = figma.createFrame()
-  sobe.name = 'Passagem: preto para ' + (branca ? 'branco' : 'azul')
-  sobe.resize(W, (branca ? PASSAGEM : 16) * PIXEL)
-  sobe.fills = tinta('noite')
-  L.appendChild(sobe)
-  if (branca) passagem(sobe, 0)
-  else pixels(sobe, 'Pixels que sobem', 16, 'azul', 0, (b, y) => (y + 0.5) / 16 > b)
-  const apresentacao = tela.clone()
-  apresentacao.name = '2. Apresentação'
-  L.appendChild(apresentacao)
-  let n = 3
-  for (const s of secoes.slice(inicio)) {
-    const c = s.clone()
-    c.name = s.name.startsWith('Passagem') ? 'Passagem: branco para azul' : n++ + '. ' + s.name
+  L.overflowDirection = 'VERTICAL'
+  pg.appendChild(L)
+  if (primeira) {
+    const c = primeira.clone()
+    c.name = 'Nome'
     L.appendChild(c)
+  } else nomeApagado(L, d, 'Nome')
+  chuva(nomeApagado(L, d, 'Passagem em chuva: preto para branco'), d, 'inicio')
+  for (const dados of d.secoes.slice(1)) {
+    if (dados.nome === 'Contato') {
+      const f = figma.createFrame()
+      f.name = 'Passagem em chuva: branco para azul'
+      f.resize(d.w, d.h)
+      f.fills = tinta('branco')
+      f.clipsContent = true
+      const atras = L.children[L.children.length - 1].clone()
+      f.appendChild(atras)
+      atras.x = 0
+      atras.y = Math.min(0, d.h - atras.height)
+      L.appendChild(f)
+      chuva(f, d, 'contato')
+    }
+    secao(L, dados)
   }
   return L
+}
+
+// A chuva passo a passo: cada variante troca sozinha para a próxima, uma vez só.
+async function criarQueda(pg, d) {
+  const passos = d.passos.inicio.map((b64, i) => {
+    const c = figma.createComponent()
+    c.name = 'Passo=' + String(i + 1).padStart(2, '0')
+    c.resize(W, H)
+    c.fills = imagem(b64)
+    pg.appendChild(c)
+    return c
+  })
+  const set = variantes(pg, 'Abertura nova / Chuva', passos)
+  set.resize(7 * (W + 80) + 80, set.height)
+  for (let i = 0; i < passos.length - 1; i++)
+    await passos[i].setReactionsAsync([mudar(depois(0.07), passos[i + 1])])
+  return { set, passos }
 }
 
 const ir = (trigger, destino, transition) => ({
@@ -419,11 +384,14 @@ async function main() {
   await figma.setCurrentPageAsync(pg)
   await figma.loadFontAsync({ family: FAM, style: 'Medium' })
   await figma.loadFontAsync({ family: FAM, style: 'Regular' })
-  for (const n of [...pg.children]) if (n.getPluginData(MARCA) === '1') n.remove()
-  const outros = [...pg.children]
+  // As opções que não foram escolhidas ficam guardadas à direita.
+  const antigas = pg.children.filter(
+    (n) => n.getPluginData('animacoes') === '1' || n.name.includes('opção azul'),
+  )
+  for (const n of [...pg.children])
+    if (n.getPluginData(MARCA) === '1' && !antigas.includes(n)) n.remove()
+  const outros = pg.children.filter((n) => !antigas.includes(n))
   const antiga = outros.find((n) => n.name.startsWith('Abertura: aperte play'))
-  const base = outros.find((n) => n.name === 'Landing: desktop 1440')
-  if (!base) throw new Error('Não achei a Landing: desktop 1440.')
   const x = Math.max(...outros.map((n) => n.x + n.width)) + 160
   const y = antiga ? antiga.y : 0
 
@@ -437,33 +405,42 @@ async function main() {
     feitos.push(viva)
     const parada = abertura(pg, '3. Abertura: imagem parada do efeito', luz, 'parada')
     feitos.push(parada)
-    const tela = segundaBranca(pg, '5. Segunda tela')
+    const { desktop, celular } = DADOS
+    const tela = secao(pg, desktop.secoes[1])
+    tela.name = '5. Segunda tela'
     feitos.push(tela)
-    const meio = rolando(pg, '4. Rolando: os pixels sobem por cima do nome', luz, tela)
+    const meio = chuva(
+      nomeApagado(pg, desktop, '4. Rolando: a chuva consome o nome'),
+      desktop,
+      'inicio',
+    )
     feitos.push(meio)
-    ;[carrega, viva, parada, meio, tela].forEach((n, i) => {
+    const queda = await criarQueda(pg, desktop)
+    feitos.push(queda.set)
+    const caindo = nomeApagado(pg, desktop, '6. Protótipo: a chuva cai uma vez')
+    feitos.push(caindo)
+    caindo.appendChild(queda.passos[0].createInstance())
+    ;[carrega, viva, parada, meio, tela, caindo].forEach((n, i) => {
       n.x = x + (i % 2) * (W + 120)
       n.y = y + Math.floor(i / 2) * (H + 120)
     })
-    // A branca foi a escolhida. A azul fica à direita, só para comparar.
-    const completa = landing(
-      pg,
-      'Landing completa: branca, escolhida (1440)',
-      parada,
-      tela,
-      base,
-      true,
-    )
+    const completa = landing(pg, 'Landing completa (1440)', desktop, parada)
     feitos.push(completa)
     completa.x = x + 2 * (W + 120)
     completa.y = y
-    const telaAzul = segunda(pg, 'Segunda tela azul')
-    feitos.push(telaAzul)
-    const outra = landing(pg, 'Landing completa: opção azul (1440)', parada, telaAzul, base, false)
-    feitos.push(outra)
-    telaAzul.remove()
-    outra.x = completa.x + W + 120
-    outra.y = y
+    const movel = landing(pg, 'Landing completa: celular (390)', celular)
+    feitos.push(movel)
+    movel.x = completa.x + W + 120
+    movel.y = y
+    let direita = movel.x + movel.width + 480
+    for (const n of antigas) {
+      if (!n.name.startsWith('Antiga: ')) n.name = 'Antiga: ' + n.name
+      n.x = direita
+      n.y = y
+      direita += n.width + 120
+    }
+    queda.set.x = x
+    queda.set.y = y + completa.height + 480
     luz.set.x = x
     luz.set.y = y + 3 * (H + 120)
     const suave = (type, duration, extra) => ({
@@ -476,15 +453,19 @@ async function main() {
     await carrega.setReactionsAsync([
       ir(depois(1.1), viva, suave('PUSH', 0.9, { direction: 'TOP', matchLayers: false })),
     ])
-    const sobe = suave('MOVE_IN', 0.8, { direction: 'TOP', matchLayers: false })
     const desce = suave('MOVE_OUT', 0.8, { direction: 'BOTTOM', matchLayers: false })
-    await viva.setReactionsAsync([ir({ type: 'ON_CLICK' }, tela, sobe)])
+    await viva.setReactionsAsync([ir({ type: 'ON_CLICK' }, caindo, null)])
+    await caindo.setReactionsAsync([ir(depois(1.1), tela, suave('DISSOLVE', 0.3))])
     await tela.setReactionsAsync([ir({ type: 'ON_CLICK' }, viva, desce)])
     pg.flowStartingPoints = [
-      ...pg.flowStartingPoints.filter((p) => p.name !== 'Abertura nova'),
+      ...pg.flowStartingPoints.filter(
+        (p) => !['Abertura nova', 'Landing completa', 'Landing no celular'].includes(p.name),
+      ),
       { nodeId: carrega.id, name: 'Abertura nova' },
+      { nodeId: completa.id, name: 'Landing completa' },
+      { nodeId: movel.id, name: 'Landing no celular' },
     ]
-    figma.viewport.scrollAndZoomIntoView([completa, outra])
+    figma.viewport.scrollAndZoomIntoView([completa, movel])
     pg.selection = []
   } finally {
     for (const n of feitos) if (!n.removed) n.setPluginData(MARCA, '1')

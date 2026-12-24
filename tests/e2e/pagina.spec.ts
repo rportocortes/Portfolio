@@ -1,5 +1,19 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+/** Rola até a segunda tela tomar o lugar do nome e espera ela terminar de aparecer. */
+async function irParaSegundaTela(page: Page) {
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await page.evaluate(() => {
+    const trilho = document.querySelector<HTMLElement>('.trilho.inicio')!
+    window.scrollTo(
+      0,
+      trilho.offsetHeight - trilho.querySelector<HTMLElement>('.cena')!.offsetHeight,
+    )
+  })
+  await expect(page.locator('.campo')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.campo')).toHaveCSS('translate', /^(none|0px)$/)
+}
 
 test('abre sem erros no console', async ({ page }) => {
   const erros: string[] = []
@@ -49,35 +63,38 @@ test('o "Scroll Down" aparece, some e volta', async ({ page }) => {
   await expect(ultima).toHaveCSS('opacity', '1')
 })
 
-test('a primeira tela é só o nome, que não sai do lugar; a segunda sobe por cima dele', async ({
+test('a primeira tela é só o nome, que não sai do lugar; a segunda aparece por cima dele', async ({
   page,
 }) => {
   await page.goto('/')
   const titulo = page.getByRole('heading', { level: 1 })
   await expect(page.getByRole('progressbar')).toHaveCount(0)
   const antes = await titulo.boundingBox()
+  const noCentro = (onde: string) =>
+    page.evaluate(
+      (o) => !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest(o),
+      onde,
+    )
   await expect(page.locator('.dica')).toHaveCSS('opacity', '1')
-  await expect(page.locator('.apresentacao')).not.toBeInViewport()
-  await page.locator('.campo').evaluate((e) => e.scrollIntoView())
+  await expect(page.locator('.campo')).toHaveCSS('opacity', '0')
+  // O mouse alcança o nome, e não a segunda tela, que ainda está invisível.
+  expect(await noCentro('.abertura')).toBe(true)
+
+  await irParaSegundaTela(page)
   await expect(page.locator('.apresentacao header')).toBeInViewport({ ratio: 0.99 })
   await expect(page.locator('.acoes')).toBeInViewport({ ratio: 0.99 })
   await expect(page.locator('.dica')).toHaveCSS('opacity', '0')
-  await expect(page.locator('.frase')).toHaveCSS('opacity', '1')
   expect(await titulo.boundingBox()).toEqual(antes)
-  // O nome fica coberto: no centro da tela está a segunda tela.
-  const noCentro = await page.evaluate(
-    () => !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.apresentacao'),
-  )
-  expect(noCentro).toBe(true)
+  expect(await noCentro('.apresentacao')).toBe(true)
+
   await page.evaluate(() => window.scrollTo(0, 0))
-  await expect(page.locator('.apresentacao')).not.toBeInViewport()
+  await expect(page.locator('.campo')).toHaveCSS('opacity', '0')
+  expect(await noCentro('.abertura')).toBe(true)
 })
 
 test('a segunda tela não tem violação de acessibilidade WCAG AA', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('progressbar')).toHaveCount(0)
-  await page.locator('.campo').evaluate((e) => e.scrollIntoView())
-  await expect(page.locator('.frase')).toHaveCSS('opacity', '1')
+  await irParaSegundaTela(page)
   const { violations } = await new AxeBuilder({ page })
     .include('.apresentacao')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -88,9 +105,13 @@ test('a segunda tela não tem violação de acessibilidade WCAG AA', async ({ pa
 test('a apresentação e Projetos são brancas, e "Ver projetos" leva até lá', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await irParaSegundaTela(page)
   await page.getByRole('link', { name: 'Ver projetos' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Projetos' })).toBeInViewport()
-  await expect(page.locator('.campo')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await expect(page.locator('.trilho.inicio .cena')).toHaveCSS(
+    'background-color',
+    'rgb(255, 255, 255)',
+  )
   await expect(page.locator('.projetos')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   await expect
     .poll(() => page.locator('.projetos').evaluate((e) => Math.abs(e.getBoundingClientRect().top)))
@@ -129,7 +150,9 @@ for (const [item, id, titulo] of [
   test(`o menu leva até ${item}, sem violação WCAG AA`, async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('progressbar')).toHaveCount(0)
-    await page.getByRole('navigation').getByRole('link', { name: item, exact: true }).click()
+    const link = page.getByRole('navigation').getByRole('link', { name: item, exact: true })
+    await irParaSegundaTela(page)
+    await link.click()
     await expect(page.getByRole('heading', { level: 2, name: titulo })).toBeInViewport()
     const { violations } = await new AxeBuilder({ page })
       .include(`#${id}`)
@@ -187,7 +210,7 @@ test('os canais de contato e o currículo têm destino', async ({ page, request 
 test('os quadradinhos da passagem se movem, e ficam parados com movimento reduzido', async ({
   page,
 }) => {
-  const canvas = page.locator('.passagem.inicio canvas')
+  const canvas = page.locator('.trilho.inicio canvas')
   const ver = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())
   await page.goto('/')
   await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6))
@@ -198,17 +221,21 @@ test('os quadradinhos da passagem se movem, e ficam parados com movimento reduzi
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
   await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6))
-  await expect(page.locator('.passagem.inicio')).toBeInViewport()
+  await expect(page.locator('.campo')).toHaveCSS('opacity', '1')
   await expect(canvas).toBeHidden()
 })
 
 test('pelo teclado, o primeiro Tab leva ao menu', async ({ page, isMobile }) => {
   test.skip(isMobile, 'celular não navega com Tab')
   await page.goto('/')
-  await page.keyboard.press('Tab')
   const link = page.getByRole('link', { name: 'Projetos', exact: true })
+  // Antes de a página ser montada não há onde focar, e a tecla se perderia.
+  await expect(link).toBeAttached()
+  await page.keyboard.press('Tab')
   await expect(link).toBeFocused()
   await expect(link).toBeInViewport()
+  // A página vai junto: o item focado precisa estar visível.
+  await expect(page.locator('.campo')).toHaveCSS('opacity', '1')
 })
 
 test('a tela de carregamento conta até 100% e sai sozinha', async ({ page }) => {

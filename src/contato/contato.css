@@ -1,4 +1,11 @@
-.secao.azulada,
+.secao.azulada {
+  display: grid;
+  align-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: none;
+  color: var(--branco);
+}
 .rodape {
   background: var(--azul);
   color: var(--branco);

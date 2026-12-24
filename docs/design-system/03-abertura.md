@@ -25,13 +25,13 @@ A pessoa quer, ao abrir o site, o estilo da abertura do Stas Bondar: tela escura
 
 O Figma aproxima o fluido com 360 áreas sensíveis ao mouse. No site, a luz deve ser uma simulação própria em WebGL. Em toque, só a varredura; com `prefers-reduced-motion`, nome aceso e parado.
 
-O plugin em `figma-plugin/` refaz só os quadros "Abertura" da página "Portfolio". O gerador do MVP está no commit 66d3ba7.
+O plugin em `figma-plugin/` refaz a abertura e as landings (computador e celular) da página "Portfolio" a partir do site no ar em localhost:5174: rode `extrair.mjs`, depois `imagens.py`, e execute no Figma o `code.js` gerado. O gerador do MVP está no commit 66d3ba7.
 
 ## Mudanças depois de ver em código (23/12/2026)
 
 Estas regras valem no lugar das anteriores quando houver diferença.
 
-- A primeira tela é só o nome, no centro, e um "Scroll Down" colado no último "o", que aparece, some aos poucos e volta até a pessoa rolar. O nome nunca se move: nem com o mouse, nem com a rolagem. Ela fica sozinha: menu, frase e botões ficam em uma segunda tela, branca. O preto se desfaz em pixels pelos três azuis até o branco, por cima do nome, e o branco segue direto até Projetos. Os quadrados escorrem para baixo, como chuva, enquanto a passagem está na tela; com movimento reduzido, ficam parados. O mouse só acende o nome com a página toda no topo.
+- A primeira tela é só o nome, no centro, e um "Scroll Down" colado no último "o", que aparece, some aos poucos e volta até a pessoa rolar. O nome nunca se move: nem com o mouse, nem com a rolagem. Ela fica sozinha: menu, frase e botões ficam em uma segunda tela, branca. Com a rolagem, uma chuva de pixels cai por cima do nome, coluna por coluna, do preto pelos três azuis até o branco, e a segunda tela aparece no mesmo lugar. A tela fica presa enquanto isso. Se a rolagem para no meio, os quadrados continuam se mexendo; com movimento reduzido, não há chuva e uma tela vem depois da outra. O mouse só acende o nome com a página toda no topo.
 - O fundo é preto neutro (`#0A0A0C`). Apagado, o nome é só um contorno duplo, cerca de 15 tons acima do fundo. As letras são lisas: o volume vem do degradê da luz e da segunda camada do contorno.
 - Na entrada, o contorno se desenha letra por letra em 1 segundo, junto com a varredura de luz.
 - Pelo teclado, o primeiro Tab leva ao menu da segunda tela. Com movimento reduzido, a frase já aparece pronta.
@@ -39,8 +39,8 @@ Estas regras valem no lugar das anteriores quando houver diferença.
 
 ## Resto da página
 
-- Depois de Projetos: O que eu faço, Tecnologias, Sobre mim, Trajetória, Contato e rodapé. Tecnologias e Trajetória ainda não estão no Figma.
-- O Contato começa com a mesma chuva de pixels, do branco para o azul `#1F5FC8`, e segue azul até o fim.
+- Depois de Projetos: O que eu faço, Tecnologias, Sobre mim, Trajetória, Contato e rodapé.
+- No fim da Trajetória, a mesma chuva cai do branco para o azul `#1F5FC8` e o Contato aparece no lugar.
 
 ## Rolagem
 
