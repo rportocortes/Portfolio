@@ -372,6 +372,22 @@ async function criarQueda(pg, d) {
   return { set, passos }
 }
 
+// Depois da chuva: tela branca parada, e cada parte aparece devagar no lugar, como no site.
+function entrada(pg, tela) {
+  const parte = (n) => {
+    if (n.y < 100) return 4
+    if (n.y > H - 150) return 3
+    return n.name.startsWith('APIs') ? 2 : 1
+  }
+  return ['tela em branco', 'primeira linha', 'segunda linha', 'botões'].map((rotulo, passo) => {
+    const f = tela.clone()
+    f.name = `${7 + passo}. Entrada: ${rotulo}`
+    pg.appendChild(f)
+    for (const n of f.children) if (parte(n) > passo) n.opacity = 0
+    return f
+  })
+}
+
 const ir = (trigger, destino, transition) => ({
   trigger,
   actions: [{ type: 'NODE', destinationId: destino.id, navigation: 'NAVIGATE', transition }],
@@ -441,6 +457,12 @@ async function main() {
     }
     queda.set.x = x
     queda.set.y = y + completa.height + 480
+    const passos = entrada(pg, tela)
+    feitos.push(...passos)
+    passos.forEach((n, i) => {
+      n.x = x + (i % 2) * (W + 120)
+      n.y = y + (4 + Math.floor(i / 2)) * (H + 120)
+    })
     luz.set.x = x
     luz.set.y = y + 3 * (H + 120)
     const suave = (type, duration, extra) => ({
@@ -455,7 +477,11 @@ async function main() {
     ])
     const desce = suave('MOVE_OUT', 0.8, { direction: 'BOTTOM', matchLayers: false })
     await viva.setReactionsAsync([ir({ type: 'ON_CLICK' }, caindo, null)])
-    await caindo.setReactionsAsync([ir(depois(1.1), tela, suave('DISSOLVE', 0.3))])
+    await caindo.setReactionsAsync([ir(depois(1.1), passos[0], null)])
+    for (const [i, n] of passos.entries())
+      await n.setReactionsAsync([
+        ir(depois(i ? 0.01 : 0.3), passos[i + 1] || tela, suave('SMART_ANIMATE', 0.8)),
+      ])
     await tela.setReactionsAsync([ir({ type: 'ON_CLICK' }, viva, desce)])
     pg.flowStartingPoints = [
       ...pg.flowStartingPoints.filter(
