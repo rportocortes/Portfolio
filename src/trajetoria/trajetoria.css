@@ -1,0 +1,32 @@
+.trajetoria ol {
+  margin: clamp(40px, 5vw, 96px) 0 0;
+  padding: 0;
+  border-bottom: 1px solid var(--linha);
+  list-style: none;
+}
+.trajetoria li {
+  display: grid;
+  grid-template-columns: 3fr 6fr 5fr;
+  gap: 12px 40px;
+  align-items: baseline;
+  padding: 44px 0;
+  border-top: 1px solid var(--linha);
+  font-size: 18px;
+}
+.quando {
+  color: var(--azul);
+  font-weight: 500;
+}
+.trajetoria strong {
+  font-weight: 500;
+}
+.trajetoria p {
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .trajetoria li {
+    grid-template-columns: 1fr;
+    padding: 28px 0;
+  }
+}

@@ -14,11 +14,13 @@ export function Sobre() {
       <div>
         <h2 id="titulo-sobre">Sobre mim</h2>
         <p className="destaque">
-          Trabalho na Engrenagem Digital com aplicações SaaS, APIs e integrações entre sistemas.
+          Sou assistente de desenvolvimento de software na Engrenagem Digital, onde trabalho com
+          aplicações SaaS, APIs e integrações entre sistemas.
         </p>
         <p>
-          Estudo Análise e Desenvolvimento de Sistemas no SENAI Fatesg e uso agentes de IA no dia a
-          dia do desenvolvimento. Moro em Anápolis, Goiás.
+          Crio funcionalidades, corrijo bugs e cuido de automações e soluções de inteligência
+          artificial. Uso LLMs e agentes de IA no dia a dia do desenvolvimento. Moro em Anápolis,
+          Goiás.
         </p>
         <a className="botao cheio" href="/Rafael-Porto-CV.pdf" download>
           Baixar currículo

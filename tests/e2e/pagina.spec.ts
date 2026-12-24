@@ -138,10 +138,28 @@ for (const [item, id, titulo] of [
     expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
   })
 
+test('Tecnologias e Trajetória aparecem sem violação WCAG AA', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await expect(page.locator('.tecnologias dt')).toHaveCount(5)
+  await expect(page.locator('.trajetoria h3')).toHaveText([
+    'Engrenagem Digital',
+    'SENAI Fatesg',
+    'Distral Sorvetes',
+  ])
+  const { violations } = await new AxeBuilder({ page })
+    .include('#tecnologias')
+    .include('#trajetoria')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
+})
+
 test('os canais de contato e o currículo têm destino', async ({ page, request }) => {
   await page.goto('/')
   const destino = (name: string) => page.getByRole('link', { name, exact: true })
   await expect(destino('Chamar no WhatsApp')).toHaveAttribute('href', /^https:\/\/wa\.me\/\d{13}$/)
+  await expect(destino('E-mail')).toHaveAttribute('href', /^mailto:[^@]+@gmail\.com$/)
   await expect(destino('LinkedIn')).toHaveAttribute('href', /linkedin\.com\/in\/rafael-porto/)
   await expect(destino('GitHub')).toHaveAttribute('href', 'https://github.com/rportocortes')
   const curriculo = await request.get((await destino('Baixar currículo').getAttribute('href'))!)

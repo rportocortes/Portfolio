@@ -9,7 +9,10 @@ const SERVICOS = [
     'Integrações',
     'Conexão entre os sistemas que a empresa já usa, para os dados circularem sem digitação repetida.',
   ],
-  ['Automações com IA', 'Fluxos em n8n e agentes de IA para tirar tarefas repetitivas da rotina.'],
+  [
+    'Automações com IA',
+    'Criação, manutenção e correção de fluxos em n8n e agentes de IA, para tirar tarefas repetitivas da rotina.',
+  ],
 ]
 
 export function Servicos() {

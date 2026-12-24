@@ -3,6 +3,7 @@ import './contato.css'
 
 const CANAIS = [
   ['Chamar no WhatsApp', 'https://wa.me/5562994586396'],
+  ['E-mail', 'mailto:rafaelporto2217@gmail.com'],
   ['LinkedIn', 'https://www.linkedin.com/in/rafael-porto-543bba397'],
   ['GitHub', 'https://github.com/rportocortes'],
 ]

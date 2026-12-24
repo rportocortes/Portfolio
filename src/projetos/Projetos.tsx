@@ -6,7 +6,7 @@ const PROJETOS = [
   {
     nome: 'AutoCare',
     texto:
-      'Manutenção preventiva de veículos. MVP feito em 72 horas, com o 1º lugar no Startup Weekend Anápolis.',
+      'Manutenção preventiva de veículos, 1º lugar no Startup Weekend Anápolis. Participei da validação da ideia, do MVP e da apresentação, em 72 horas.',
     link: 'Ver post no LinkedIn',
     href: 'https://www.linkedin.com/feed/update/urn:li:activity:7457610548852035584/',
     arte: CARRO,
@@ -15,7 +15,7 @@ const PROJETOS = [
   {
     nome: 'Gerenciador de Tarefas',
     texto:
-      'Aplicação de linha de comando em Node.js para criar, listar, atualizar e excluir tarefas.',
+      'Aplicação de terminal em JavaScript e Node.js para criar, listar, atualizar e excluir tarefas, com validação e dados salvos em arquivo.',
     link: 'Ver no GitHub',
     href: 'https://github.com/rportocortes/gerenciador-de-tarefas',
     arte: LISTA,

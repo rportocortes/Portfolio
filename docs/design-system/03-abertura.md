@@ -39,7 +39,7 @@ Estas regras valem no lugar das anteriores quando houver diferença.
 
 ## Resto da página
 
-- Depois de Projetos: O que eu faço, Sobre mim, Contato e rodapé, como na "Landing completa: branca" do Figma.
+- Depois de Projetos: O que eu faço, Tecnologias, Sobre mim, Trajetória, Contato e rodapé. Tecnologias e Trajetória ainda não estão no Figma.
 - O Contato começa com a mesma chuva de pixels, do branco para o azul `#1F5FC8`, e segue azul até o fim.
 
 ## Tela de carregamento
