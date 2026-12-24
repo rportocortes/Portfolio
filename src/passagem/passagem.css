@@ -1,6 +1,6 @@
 /* O trilho dá o espaço de rolagem; a cena fica presa na tela enquanto os quadrados trocam a cor. */
 .trilho {
-  --curso: 110vh;
+  --curso: 165vh;
   position: relative;
   /* Começa por cima do que vem antes, que fica preso atrás. */
   margin-top: -100vh;
@@ -39,20 +39,22 @@
   height: 100svh;
   image-rendering: pixelated;
 }
-/* O conteúdo só aparece, e só recebe cliques, depois que a cor chegou. */
-.cena > :not(canvas) {
+/* Depois da chuva, cada parte aparece devagar no próprio lugar, uma após a outra. */
+.surge {
   opacity: 0;
-  translate: 0 24px;
-  transition:
-    opacity 0.35s ease-out,
-    translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Na volta, some logo: a chuva já está passando por cima. */
+  transition: opacity 0.25s ease-out;
+}
+.pronta .surge {
+  opacity: 1;
+  transition: opacity 1.6s ease-in-out calc(0.2s + var(--ordem) * 0.45s);
+}
+/* Pelo teclado não há espera: o item focado precisa estar visível. */
+.pronta .cena:has(:focus-visible) .surge {
+  transition: opacity 0.2s;
 }
 .pronta .cena {
   pointer-events: auto;
-}
-.pronta .cena > :not(canvas) {
-  opacity: 1;
-  translate: 0;
 }
 /* Sem movimento: uma tela depois da outra, com a cor já pronta. */
 .trilho.parado {
@@ -68,6 +70,6 @@
 .parado .cena > canvas {
   display: none;
 }
-.parado .cena > :not(canvas) {
+.parado .surge {
   transition: none;
 }

@@ -11,8 +11,8 @@ async function irParaSegundaTela(page: Page) {
       trilho.offsetHeight - trilho.querySelector<HTMLElement>('.cena')!.offsetHeight,
     )
   })
-  await expect(page.locator('.campo')).toHaveCSS('opacity', '1')
-  await expect(page.locator('.campo')).toHaveCSS('translate', /^(none|0px)$/)
+  // O menu é o último a aparecer.
+  await expect(page.locator('.apresentacao header')).toHaveCSS('opacity', '1')
 }
 
 test('abre sem erros no console', async ({ page }) => {
@@ -76,7 +76,7 @@ test('a primeira tela é só o nome, que não sai do lugar; a segunda aparece po
       onde,
     )
   await expect(page.locator('.dica')).toHaveCSS('opacity', '1')
-  await expect(page.locator('.campo')).toHaveCSS('opacity', '0')
+  await expect(page.locator('.apresentacao header')).toHaveCSS('opacity', '0')
   // O mouse alcança o nome, e não a segunda tela, que ainda está invisível.
   expect(await noCentro('.abertura')).toBe(true)
 
@@ -88,7 +88,7 @@ test('a primeira tela é só o nome, que não sai do lugar; a segunda aparece po
   expect(await noCentro('.apresentacao')).toBe(true)
 
   await page.evaluate(() => window.scrollTo(0, 0))
-  await expect(page.locator('.campo')).toHaveCSS('opacity', '0')
+  await expect(page.locator('.apresentacao header')).toHaveCSS('opacity', '0')
   expect(await noCentro('.abertura')).toBe(true)
 })
 
@@ -154,6 +154,9 @@ for (const [item, id, titulo] of [
     await irParaSegundaTela(page)
     await link.click()
     await expect(page.getByRole('heading', { level: 2, name: titulo })).toBeInViewport()
+    // Mede o contraste com o conteúdo inteiro na tela, e não no meio do aparecimento.
+    for (const parte of await page.locator(`#${id} .surge`).all())
+      await expect(parte).toHaveCSS('opacity', '1')
     const { violations } = await new AxeBuilder({ page })
       .include(`#${id}`)
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -221,7 +224,7 @@ test('os quadradinhos da passagem se movem, e ficam parados com movimento reduzi
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
   await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6))
-  await expect(page.locator('.campo')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.apresentacao header')).toHaveCSS('opacity', '1')
   await expect(canvas).toBeHidden()
 })
 
@@ -235,7 +238,7 @@ test('pelo teclado, o primeiro Tab leva ao menu', async ({ page, isMobile }) => 
   await expect(link).toBeFocused()
   await expect(link).toBeInViewport()
   // A página vai junto: o item focado precisa estar visível.
-  await expect(page.locator('.campo')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.apresentacao header')).toHaveCSS('opacity', '1')
 })
 
 test('a tela de carregamento conta até 100% e sai sozinha', async ({ page }) => {

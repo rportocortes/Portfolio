@@ -3,11 +3,14 @@ import { semMovimento } from '../movimento'
 import { pintar, type Tipo } from './pixels'
 import './passagem.css'
 
+/** Parte do trilho em que a chuva cai. No resto, a tela fica parada e o conteúdo aparece. */
+const CHUVA = 0.62
+
 type Props = {
   id?: string
   tipo: Tipo
-  /** Recebe se a passagem já terminou e o conteúdo pode aparecer. */
-  children: (pronta: boolean) => ReactNode
+  /** Os elementos com a classe `surge` aparecem devagar, na ordem de `--ordem`, depois da chuva. */
+  children: ReactNode
 }
 
 /** Tela presa: a rolagem troca a cor quadrado por quadrado e o conteúdo aparece no mesmo lugar. */
@@ -29,11 +32,11 @@ export function Palco({ id, tipo, children }: Props) {
     const progresso = () => {
       const { top, height } = t.getBoundingClientRect()
       const curso = height - c.offsetHeight
-      return Math.min(1, Math.max(0, -top / (curso * 0.92)))
+      return Math.min(1, Math.max(0, -top / (curso * CHUVA)))
     }
     const desenhar = (agora: number) => {
       const p = progresso()
-      setPronta(p > 0.9)
+      setPronta(p > 0.97)
       const lado = tela.clientWidth <= 700 ? 8 : 12
       const [w, h] = [Math.ceil(tela.clientWidth / lado), Math.ceil(tela.clientHeight / lado)]
       if (!imagem || imagem.width !== w || imagem.height !== h) {
@@ -94,7 +97,7 @@ export function Palco({ id, tipo, children }: Props) {
     >
       <div className="cena" onFocus={aoFocar} ref={cena}>
         <canvas ref={canvas} aria-hidden="true" />
-        {children(pronta)}
+        {children}
       </div>
     </div>
   )

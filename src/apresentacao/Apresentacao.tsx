@@ -1,5 +1,5 @@
 import './apresentacao.css'
-import { Frase } from './Frase'
+import { ordem } from '../passagem/ordem'
 import { Palco } from '../passagem/Palco'
 
 const FRASE = ['Desenvolvedor Back-End.', 'APIs, integrações e automações.']
@@ -15,29 +15,33 @@ export function Apresentacao() {
   return (
     <section className="apresentacao">
       <Palco tipo="inicio">
-        {(pronta) => (
-          <div className="campo">
-            <header>
-              <span>Rafael Porto</span>
-              <nav aria-label="Principal">
-                {MENU.map(([nome, href]) => (
-                  <a key={href} href={href}>
-                    {nome}
-                  </a>
-                ))}
-              </nav>
-            </header>
-            <Frase linhas={FRASE} ativa={pronta} />
-            <div className="acoes">
-              <a className="botao cheio" href="#projetos">
-                Ver projetos
-              </a>
-              <a className="botao" href="#contato">
-                Falar comigo
-              </a>
-            </div>
+        <div className="campo">
+          <header className="surge" style={ordem(3)}>
+            <span>Rafael Porto</span>
+            <nav aria-label="Principal">
+              {MENU.map(([nome, href]) => (
+                <a key={href} href={href}>
+                  {nome}
+                </a>
+              ))}
+            </nav>
+          </header>
+          <p className="frase">
+            {FRASE.map((linha, i) => (
+              <span className="linha surge" key={linha} style={ordem(i)}>
+                {linha}{' '}
+              </span>
+            ))}
+          </p>
+          <div className="acoes surge" style={ordem(2)}>
+            <a className="botao cheio" href="#projetos">
+              Ver projetos
+            </a>
+            <a className="botao" href="#contato">
+              Falar comigo
+            </a>
           </div>
-        )}
+        </div>
       </Palco>
     </section>
   )
