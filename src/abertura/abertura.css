@@ -2,6 +2,8 @@
 .abertura {
   position: sticky;
   top: 0;
+  /* 100vh é a tela com a barra de endereço recolhida: a passagem começa logo depois dela. */
+  min-height: 100vh;
   background: var(--noite);
   color: var(--branco);
 }
@@ -10,7 +12,6 @@
   isolation: isolate;
   height: 100vh;
   height: 100svh;
-  min-height: 540px;
   overflow: hidden;
 }
 .abertura canvas {
@@ -72,7 +73,8 @@
   -webkit-text-fill-color: transparent;
 }
 
-@media (max-width: 700px) {
+/* Deitado, o nome fica em uma linha: em duas, não caberia na altura. */
+@media (max-width: 700px) and (orientation: portrait) {
   .abertura h1 {
     font-size: 34vw;
     line-height: 0.88;
