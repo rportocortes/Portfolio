@@ -4,6 +4,12 @@ import { semMovimento } from './movimento'
 const RAPIDEZ = 8
 const LINHA = 40
 
+/** Ponto que a página ainda não pode passar, enquanto algo aparece na tela. */
+let limite = Number.POSITIVE_INFINITY
+export const segurarEm = (y: number | null) => {
+  limite = y ?? Number.POSITIVE_INFINITY
+}
+
 /** A rodinha do mouse anda em degraus. Toque e touchpad já deslizam sozinhos e ficam com o navegador. */
 const veioDaRodinha = (e: WheelEvent) => {
   if (e.deltaMode === WheelEvent.DOM_DELTA_LINE) return true
@@ -42,7 +48,7 @@ export function ligarRolagemSuave() {
     }
     const passo = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? e.deltaY * LINHA : e.deltaY
     const fim = document.documentElement.scrollHeight - window.innerHeight
-    alvo = Math.min(fim, Math.max(0, alvo + passo))
+    alvo = Math.min(fim, limite, Math.max(0, alvo + passo))
   }
   window.addEventListener('wheel', rodar, { passive: false })
   // Clique, tecla ou toque: a pessoa assume o controle na hora.

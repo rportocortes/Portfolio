@@ -29,11 +29,13 @@ function lerSecoes() {
         copia.setAttribute('width', r.width)
         copia.setAttribute('height', r.height)
         copia.setAttribute('fill', e.color)
-        itens.push({ tipo: 'svg', nome: 'Arte', ...caixa(r), svg: copia.outerHTML })
-        return
-      }
-      if (el.tagName === 'IMG') {
-        itens.push({ tipo: 'imagem', nome: 'Retrato', ...caixa(r) })
+        itens.push({
+          tipo: 'svg',
+          nome: 'Arte',
+          ...caixa(r),
+          svg: copia.outerHTML,
+          ordem: ordem(el),
+        })
         return
       }
       const fundo = cores(e.backgroundColor)
@@ -100,15 +102,34 @@ function lerSecoes() {
       fundo = cores(getComputedStyle(el).backgroundColor)
     return { nome, w: base.width, h: base.height, fundo, itens }
   }
+  // A passagem entre seções é um canvas pequeno: aumenta sem borrar os pixels.
+  const lerBorda = (tela) => {
+    const { width: w, height: h } = tela.getBoundingClientRect()
+    const grande = document.createElement('canvas')
+    ;[grande.width, grande.height] = [w, h]
+    const ctx = grande.getContext('2d')
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(tela, 0, 0, w, h)
+    const b64 = grande.toDataURL('image/png').split(',')[1]
+    const item = { tipo: 'imagem', nome: 'Pixels', x: 0, y: 0, w, h, b64 }
+    return { nome: 'Passagem em pixels', w, h, fundo: null, itens: [item] }
+  }
   return [
     ['.palco', 'Nome'],
     ['.apresentacao .cena', 'Apresentação'],
+    ['.borda.paraGelo'],
     ['.servicos', 'O que eu faço'],
+    ['.borda.paraNoite'],
+    ['.tecnologias', 'Tecnologias'],
+    ['.borda.paraBranco'],
     ['.trajetoria', 'Trajetória'],
+    ['.borda.faixa'],
     ['.projetos', 'Projetos'],
     ['.azulada', 'Contato'],
-    ['.rodape', 'Rodapé'],
-  ].map(([s, nome]) => ler(document.querySelector(s), nome))
+  ].map(([s, nome]) => {
+    const el = document.querySelector(s)
+    return nome ? ler(el, nome) : lerBorda(el)
+  })
 }
 
 // Linhas de Projetos e a imagem que segue o mouse em cada uma.
@@ -158,10 +179,16 @@ for (const [nome, w, h, lado] of [
   const p = await navegador.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })
   await p.goto('http://localhost:5174')
   await p.evaluate(() => document.fonts.ready)
-  // O menu acompanha a rolagem: aqui ele fica no início, que é o lugar dele.
-  await p.addStyleTag({
-    content: '.menu { position: absolute !important; opacity: 1 !important }',
-  })
+  // No computador, a cena de cada serviço troca com a rolagem: no Figma, cada uma fica na sua linha.
+  if (nome === 'desktop')
+    await p.addStyleTag({
+      content: `
+        .servicos .painel { display: none }
+        .servicos ol { grid-column: 1 / -1 }
+        .servicos li { grid-template-columns: 1fr 1fr; column-gap: 64px; margin-bottom: 48px }
+        .servicos li .cena-servico { display: grid !important; grid-row: 1 / 3; grid-column: 2; height: 540px }
+        .servicos li h3 { align-self: end; color: var(--noite) !important; transition: none !important }`,
+    })
   await p.waitForTimeout(800)
   // O GIF começa no meio, que é o quadro que o Figma mostra parado, e dá a volta.
   const lista = Array.from({ length: PASSOS }, (_, i) =>

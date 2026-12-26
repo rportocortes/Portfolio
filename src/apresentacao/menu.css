@@ -1,84 +1,84 @@
-.menu,
-.menu nav {
-  display: flex;
-}
 .menu {
-  justify-content: space-between;
-  font-weight: 500;
-  line-height: 44px;
+  display: grid;
+  grid-template-columns: 4fr 3fr 4fr auto;
+  gap: 24px;
+  align-items: start;
+  padding: 20px 0 16px;
+  border-bottom: 1px solid var(--linha);
+  line-height: 26px;
 }
-.papel {
-  margin-left: 12px;
+.menu p {
+  margin: 0;
+}
+.menu strong,
+.menu p span {
+  display: block;
+}
+.menu strong,
+.menu a,
+.menu button {
+  font-weight: 500;
+}
+.menu p span {
   color: var(--cinza);
-  font-weight: 400;
 }
 .menu nav {
-  gap: 36px;
+  display: grid;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
 }
 .menu a {
-  position: relative;
   color: inherit;
   text-decoration: none;
+  white-space: nowrap;
 }
-/* Um pixel marca a seção em que a pessoa está. */
-.menu a::before {
-  position: absolute;
-  top: 18px;
-  left: -16px;
-  width: 8px;
-  height: 8px;
+.menu a:hover {
+  color: var(--azul);
+}
+.idiomas {
+  display: flex;
+}
+.menu button {
+  min-width: 44px;
+  height: 44px;
+  border: 1px solid var(--linha);
+  background: none;
+  color: var(--cinza);
+  font: inherit;
+  cursor: pointer;
+}
+.menu button + button {
+  border-left: 0;
+}
+.menu button:hover {
+  color: var(--azul);
+}
+.menu button[aria-pressed='true'] {
+  border-color: var(--azul);
   background: var(--azul);
-  content: '';
-  scale: 0;
-  transition: scale 0.2s steps(3);
-}
-.menu a:hover::before,
-.menu a[aria-current]::before {
-  scale: 1;
+  color: var(--branco);
 }
 
-@media (min-width: 901px) {
-  .menu {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 1;
-    padding: 12px var(--margem);
-    background: var(--branco);
-  }
-  .pronta .menu.no-azul {
-    background: var(--azul);
-    color: var(--branco);
-    transition: opacity 0.4s;
-  }
-  .no-azul .papel {
-    color: inherit;
-  }
-  .no-azul a::before {
-    background: var(--branco);
-  }
-  .no-azul :focus-visible {
-    outline-color: var(--branco);
-  }
-  /* Durante a chuva a tela é só dela. */
-  .pronta .menu.fora:not(:focus-within) {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.15s;
-  }
-}
 @media (max-width: 900px) {
   .menu {
-    padding-top: 12px;
+    grid-template-columns: 1fr auto;
+    gap: 4px 16px;
+    padding: 12px 0 4px;
   }
-  .menu > span {
+  .idiomas {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .menu .lugar {
     display: none;
   }
   .menu nav {
-    flex: 1;
-    gap: 12px;
+    grid-template-rows: none;
+    grid-template-columns: repeat(3, auto);
+    grid-auto-flow: row;
+    grid-column: 1 / -1;
     justify-content: space-between;
-  }
-  .menu a::before {
-    display: none;
+    line-height: 40px;
   }
 }

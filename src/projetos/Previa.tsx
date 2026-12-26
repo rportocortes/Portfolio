@@ -3,16 +3,17 @@ import { semMovimento } from '../movimento'
 import { Arte } from './Arte'
 
 type Props = {
-  artes: { nome: string; arte: string[]; cor: string }[]
+  artes: { arte: string[]; cor: string }[]
   /** Projeto sob o mouse, ou -1. */
   ativo: number
+  ver: string
 }
 
 /**
  * Imagem que persegue o mouse, com os mesmos valores do site de Dennis Snellenberg:
  * a cada 1/120 s a imagem anda 1/12 do caminho, o círculo 1/7 e a palavra "Ver" 1/6.
  */
-export function Previa({ artes, ativo }: Props) {
+export function Previa({ artes, ativo, ver }: Props) {
   const quadro = useRef<HTMLDivElement>(null)
   const selo = useRef<HTMLDivElement>(null)
   const aberta = ativo >= 0
@@ -66,8 +67,8 @@ export function Previa({ artes, ativo }: Props) {
       <div className="segue" ref={quadro}>
         <div className="janela">
           <div className="fita" ref={fita}>
-            {artes.map(({ nome, arte, cor }) => (
-              <div key={nome} className={`arte ${cor}`}>
+            {artes.map(({ arte, cor }) => (
+              <div key={cor} className={`arte ${cor}`}>
                 <Arte desenho={arte} />
               </div>
             ))}
@@ -78,7 +79,7 @@ export function Previa({ artes, ativo }: Props) {
         <span className="selo" />
       </div>
       <div className="segue" ref={palavra}>
-        <span className="palavra">Ver</span>
+        <span className="palavra">{ver}</span>
       </div>
     </div>
   )

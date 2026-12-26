@@ -52,7 +52,7 @@ test('com movimento reduzido, o nome fica aceso e parado', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(59, 128, 232)')
   await expect(page.locator('.palco')).not.toHaveClass(/com-luz/)
   await expect(page.locator('.abertura canvas')).toBeHidden()
-  await expect(page.locator('.frase')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.frase .linha').last()).toHaveCSS('opacity', '1')
 })
 
 test('o "Scroll Down" aparece, some e volta', async ({ page }) => {
@@ -102,39 +102,110 @@ test('a segunda tela não tem violação de acessibilidade WCAG AA', async ({ pa
   expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
 })
 
-test('o início diz quem é o Rafael, e "Falar comigo" leva ao contato', async ({ page }) => {
+test('o início diz o que o Rafael faz, e "Falar comigo" leva ao contato', async ({ page }) => {
   await page.goto('/')
   await irParaSegundaTela(page)
-  await expect(page.getByText('Sou Rafael Porto, desenvolvedor Back-End')).toBeInViewport()
-  await expect(page.getByRole('img', { name: /Retrato de Rafael Porto/ })).toBeInViewport()
+  await expect(page.getByText('Sou desenvolvedor Back-End na Engrenagem Digital')).toBeInViewport()
+  await expect(page.getByRole('img', { name: /Um pedido sai da tela/ })).toBeInViewport()
   await page.getByRole('link', { name: 'Falar comigo' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Vamos conversar?' })).toBeInViewport()
 })
 
-test('o menu acompanha a página, marca a seção e some durante a chuva', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile, 'no celular o menu fica só no início')
+test('"Mandar um pedido" faz o pedido passar pela API', async ({ page }) => {
   await page.goto('/')
   await irParaSegundaTela(page)
-  const menu = page.locator('.menu')
-  const marcado = page.locator('.menu [aria-current]')
-  for (const [id, nome] of [
-    ['servicos', 'Serviços'],
-    ['trajetoria', 'Trajetória'],
-    ['projetos', 'Projetos'],
-  ]) {
-    await page.locator(`#${id}`).evaluate((e) => e.scrollIntoView())
-    await expect(marcado).toHaveText(nome)
-    await expect(menu).toBeInViewport()
+  await page.getByRole('button', { name: 'Mandar um pedido' }).click()
+  await expect(page.getByText('Alguém clica em enviar.')).toBeVisible()
+  await expect(page.getByText('A API confere e aplica a regra.')).toBeVisible()
+})
+
+test('na descida, a página espera a segunda tela aparecer inteira', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'celular não tem rodinha')
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  const fim = await page.evaluate(
+    () => document.querySelector('.trilho.inicio')!.getBoundingClientRect().bottom - innerHeight,
+  )
+  const y = () => page.evaluate(() => window.scrollY)
+  await page.mouse.move(400, 300)
+  // Rola bem mais do que o necessário: não pode passar da segunda tela.
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 300)
+  await expect.poll(async () => Math.abs((await y()) - fim)).toBeLessThanOrEqual(1)
+  await page.mouse.wheel(0, 900)
+  await expect(page.locator('.trilho.inicio')).toHaveClass(/pronta/)
+  expect(await y()).toBeLessThanOrEqual(fim + 1)
+  // Depois que tudo apareceu, segue normalmente.
+  await expect(page.locator('.trilho.inicio')).toHaveClass(/vista/)
+  for (const parte of await page.locator('#inicio .surge').all())
+    await expect(parte).toHaveCSS('opacity', '1')
+  await page.mouse.wheel(0, 400)
+  await expect.poll(y).toBeGreaterThan(fim + 300)
+})
+
+test('o cabeçalho fica no início e não desce com a página', async ({ page }) => {
+  await page.goto('/')
+  await irParaSegundaTela(page)
+  for (const id of ['servicos', 'trajetoria', 'projetos', 'contato']) {
+    await page.locator(`#${id}`).evaluate((e) => e.scrollIntoView({ behavior: 'instant' }))
+    await expect(page.locator('.menu')).not.toBeInViewport()
   }
-  const contato = page.locator('#contato')
-  await contato.evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().top + 300))
-  await expect(menu).toHaveCSS('opacity', '0')
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-  await expect(marcado).toHaveText('Contato')
-  await expect(menu).toHaveCSS('background-color', 'rgb(31, 95, 200)')
+})
+
+test('troca para inglês, lembra da escolha e volta para português', async ({ page }) => {
+  await page.goto('/')
+  await irParaSegundaTela(page)
+  await page.getByRole('button', { name: 'EN, English' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page).toHaveTitle('Rafael Porto | Back-End Developer')
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'What I do',
+    'Tech stack',
+    'Journey',
+    'Projects',
+    'Let’s talk',
+  ])
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await irParaSegundaTela(page)
+  await page.getByRole('button', { name: 'PT, Português' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR')
+  await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('O que eu faço')
+})
+
+test('a chuva só começa depois que o último projeto está inteiro na tela', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  const ultimo = page.locator('.projetos li').last()
+  const pintados = () =>
+    page.locator('#contato .cena > canvas').evaluate(
+      (c: HTMLCanvasElement) =>
+        c
+          .getContext('2d')!
+          .getImageData(0, 0, c.width, c.height)
+          .data.filter((v) => v).length,
+    )
+  // Para no ponto em que a lista termina de subir, e mais um pouco adiante.
+  for (const sobra of [0, 0.4]) {
+    await page.locator('#contato').evaluate((e, s) => {
+      const topo = e.getBoundingClientRect().top + window.scrollY
+      window.scrollTo({ top: topo + innerHeight * s, behavior: 'instant' })
+    }, sobra)
+    await expect(ultimo).toBeInViewport({ ratio: 0.99 })
+    expect(await pintados()).toBe(0)
+  }
+})
+
+test('o convite do contato fica no centro da tela', async ({ page }) => {
+  await page.goto('/')
+  await irParaSegundaTela(page)
+  await page.getByRole('link', { name: 'Falar comigo' }).click()
+  const titulo = page.getByRole('heading', { level: 2, name: 'Vamos conversar?' })
+  await expect(titulo).toBeInViewport()
+  for (const parte of [titulo, page.locator('.canais')]) {
+    const c = (await parte.boundingBox())!
+    const largura = await page.evaluate(() => document.documentElement.clientWidth)
+    expect(Math.abs(c.x + c.width / 2 - largura / 2)).toBeLessThanOrEqual(1)
+  }
 })
 
 test('Projetos mostra os três projetos com seus links, sem violação WCAG AA', async ({ page }) => {
@@ -167,6 +238,7 @@ test('Projetos mostra os três projetos com seus links, sem violação WCAG AA',
 
 for (const [item, id, titulo] of [
   ['Serviços', 'servicos', 'O que eu faço'],
+  ['Tecnologias', 'tecnologias', 'Tecnologias'],
   ['Trajetória', 'trajetoria', 'Trajetória'],
   ['Projetos', 'projetos', 'Projetos'],
   ['Contato', 'contato', 'Vamos conversar?'],

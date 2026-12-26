@@ -1,3 +1,7 @@
+/* A última linha fica com folga embaixo: dá para ver o projeto inteiro antes da chuva. */
+.projetos {
+  padding-bottom: clamp(96px, 20vh, 220px);
+}
 .projetos ul {
   margin: clamp(32px, 3.3vw, 60px) calc(-1 * var(--margem)) 0;
   padding: 0;

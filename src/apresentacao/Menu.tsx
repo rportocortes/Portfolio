@@ -1,62 +1,90 @@
-import { useEffect, useState } from 'react'
-import { CHUVA, ordem } from '../passagem/ordem'
+import { useEffect, useRef, useState } from 'react'
+import { embaralhar } from '../abertura/embaralhar'
+import { useIdioma, useTextos } from '../idioma'
+import { semMovimento } from '../movimento'
+import { ordem } from '../passagem/ordem'
+import { TEXTOS, type Idioma } from '../textos'
 
-const ITENS = [
-  ['Serviços', 'servicos'],
-  ['Trajetória', 'trajetoria'],
-  ['Projetos', 'projetos'],
-  ['Contato', 'contato'],
-]
+const IDS = ['servicos', 'tecnologias', 'trajetoria', 'projetos', 'contato'] as const
+const IDIOMAS = Object.keys(TEXTOS) as Idioma[]
+const NOMES = { pt: 'Português', en: 'English' }
 
-/** Acompanha a página toda, marca a seção atual e troca de cor no azul do contato. */
-export function Menu() {
-  const [atual, setAtual] = useState('')
-  const [estado, setEstado] = useState('')
-
-  useEffect(() => {
-    let quadro = 0
-    const topo = (id: string) =>
-      document.getElementById(id)?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY
-    const ver = () => {
-      quadro = 0
-      const meio = window.innerHeight * 0.45
-      const contato = document.getElementById('contato')
-      const curso = (contato?.offsetHeight ?? 0) - window.innerHeight
-      const p = -topo('contato') / Math.max(1, curso * CHUVA)
-      // Sem movimento não há chuva: basta o azul chegar ao menu.
-      const parado = contato?.classList.contains('parado')
-      // O trilho do contato começa por cima de Projetos: só vale depois da chuva.
-      const chegou = (id: string) => (id === 'contato' && !parado ? p >= 0.97 : topo(id) <= meio)
-      setAtual(ITENS.filter(([, id]) => chegou(id)).at(-1)?.[1] ?? '')
-      const antes = topo('inicio') > 8
-      if (antes || (!parado && p > 0 && p < 0.97)) setEstado('fora')
-      else setEstado((parado ? topo('contato') < 34 : p >= 0.97) ? 'no-azul' : '')
-    }
-    const pedir = () => {
-      if (!quadro) quadro = requestAnimationFrame(ver)
-    }
-    pedir()
-    window.addEventListener('scroll', pedir, { passive: true })
-    window.addEventListener('resize', pedir)
-    return () => {
-      cancelAnimationFrame(quadro)
-      window.removeEventListener('scroll', pedir)
-      window.removeEventListener('resize', pedir)
-    }
-  }, [])
-
+/** Com o mouse em cima, as letras se embaralham e voltam ao lugar. */
+function Link({ href, children }: { href: string; children: string }) {
+  const [mostrado, setMostrado] = useState<string | null>(null)
+  const timer = useRef(0)
+  useEffect(() => () => clearInterval(timer.current), [])
+  const mexer = () => {
+    if (semMovimento()) return
+    clearInterval(timer.current)
+    let passo = 0
+    timer.current = window.setInterval(() => {
+      passo++
+      setMostrado(passo > 9 ? null : embaralhar(children, passo / 9, passo))
+      if (passo > 9) clearInterval(timer.current)
+    }, 38)
+  }
   return (
-    <header className={`menu surge ${estado}`} style={ordem(4)}>
-      <span>
-        Rafael Porto <span className="papel">Desenvolvedor Back-End</span>
-      </span>
-      <nav aria-label="Principal">
-        {ITENS.map(([nome, id]) => (
-          <a key={id} href={`#${id}`} aria-current={atual === id ? 'true' : undefined}>
-            {nome}
-          </a>
+    <a href={href} aria-label={children} onPointerEnter={mexer}>
+      {mostrado ?? children}
+    </a>
+  )
+}
+
+const hora = (idioma: Idioma) =>
+  new Intl.DateTimeFormat(idioma === 'pt' ? 'pt-BR' : 'en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'America/Sao_Paulo',
+  }).format(new Date())
+
+function Relogio() {
+  const { idioma } = useIdioma()
+  const [, contar] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => contar((n) => n + 1), 10_000)
+    return () => clearInterval(timer)
+  }, [])
+  return <>{hora(idioma)}</>
+}
+
+/** Cabeçalho em colunas, só no início: quem é, de onde, para onde ir e em que idioma. */
+export function Menu() {
+  const { idioma, trocar } = useIdioma()
+  const { menu, secoes } = useTextos()
+  return (
+    <header className="menu surge" style={ordem(3)}>
+      <p>
+        <strong>Rafael Porto</strong>
+        <span>{menu.cargo}</span>
+      </p>
+      <p className="lugar">
+        <strong>{menu.lugar}</strong>
+        <span>
+          <Relogio /> {menu.agora}
+        </span>
+      </p>
+      <nav aria-label={menu.nome}>
+        {IDS.map((id) => (
+          <Link key={id} href={`#${id}`}>
+            {secoes[id]}
+          </Link>
         ))}
       </nav>
+      <div className="idiomas" role="group" aria-label={menu.idioma}>
+        {IDIOMAS.map((i) => (
+          <button
+            key={i}
+            type="button"
+            lang={i}
+            aria-label={`${i.toUpperCase()}, ${NOMES[i]}`}
+            aria-pressed={i === idioma}
+            onClick={() => trocar(i)}
+          >
+            {i.toUpperCase()}
+          </button>
+        ))}
+      </div>
     </header>
   )
 }

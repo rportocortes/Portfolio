@@ -266,7 +266,7 @@ function secao(pai, dados) {
     else {
       n = figma.createRectangle()
       n.resize(i.w, i.h)
-      n.fills = i.tipo === 'imagem' ? imagem(DADOS.retrato) : solido(i.fundo)
+      n.fills = i.tipo === 'imagem' ? imagem(i.b64) : solido(i.fundo)
       if (i.borda) n.strokes = solido(i.borda)
     }
     n.name = i.nome
@@ -457,10 +457,10 @@ function entrada(pg, tela, dados) {
   const vez = (i) => dados.itens[i].ordem || 0
   return [
     ['tela em branco', -1],
-    ['frase e retrato', 1.5],
-    ['resumo', 2.5],
-    ['botões', 3.1],
-    ['prova', 3.7],
+    ['frase e desenho', 1.5],
+    ['resumo', 2],
+    ['botões', 2.5],
+    ['cabeçalho', 3],
   ].map(([rotulo, ate], passo) => {
     const f = tela.clone()
     f.name = `${7 + passo}. Entrada: ${rotulo}`

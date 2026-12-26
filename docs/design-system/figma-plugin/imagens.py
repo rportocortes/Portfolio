@@ -51,10 +51,7 @@ for nome, d in dados.items():
             passos.append(b64(b))
         d['passos'][tipo] = passos
         print(nome, tipo, len(d['chuva'][tipo]) // 1024, 'KB')
-b = io.BytesIO()
-r = Image.open(f'{aqui}/../../../src/apresentacao/retrato.png')
-r.resize((r.width * 8, r.height * 8), Image.NEAREST).save(b, 'PNG', optimize=True)
 codigo = open(f'{aqui}/code.js', encoding='utf8').read()
 assert codigo.count('/* DADOS */ null') == 1
-junto = json.dumps({**dados, 'retrato': b64(b)}, ensure_ascii=False)
+junto = json.dumps(dados, ensure_ascii=False)
 open(destino, 'w', encoding='utf8').write(codigo.replace('/* DADOS */ null', junto))

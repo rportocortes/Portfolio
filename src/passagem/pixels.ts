@@ -56,3 +56,37 @@ export function pintar(
     }
   }
 }
+
+const NOITE = cor(10, 10, 12)
+const BRANCO = cor(255, 255, 255)
+const GELO = cor(238, 244, 254)
+/** Cores de cima para baixo na passagem entre duas seções. */
+export const BORDAS = {
+  paraGelo: [BRANCO, CLARO, GELO],
+  paraNoite: [GELO, CLARO, MEDIO, AZUL, NOITE],
+  paraBranco: [NOITE, AZUL, MEDIO, CLARO, BRANCO],
+  faixa: [BRANCO, CLARO, AZUL, CLARO, BRANCO],
+}
+export type TipoBorda = keyof typeof BORDAS
+
+/** Pinta a passagem entre seções. A primeira linha é sempre a cor de cima e a última, a de baixo. */
+export function pintarBorda(
+  pontos: Uint32Array,
+  colunas: number,
+  linhas: number,
+  rolagem: number,
+  tipo: TipoBorda,
+) {
+  const cores = BORDAS[tipo]
+  const ultima = cores.length - 1
+  for (let c = 0; c < colunas; c++) {
+    const sobra = 0.6 * sorte(c, 9) + 0.4 * ruido(c * 0.11, 2)
+    const comeco = 0.08 + 0.5 * sobra * (1.15 - rolagem)
+    for (let l = 0; l < linhas; l++) {
+      const t = (l / (linhas - 1) - comeco) / 0.36
+      const nivel =
+        t <= 0 ? 0 : t >= 1 ? ultima : Math.floor(t * ultima + BAYER[(l % 4) * 4 + (c % 4)])
+      pontos[l * colunas + c] = cores[Math.min(ultima, nivel)]
+    }
+  }
+}

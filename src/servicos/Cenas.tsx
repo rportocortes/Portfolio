@@ -3,8 +3,8 @@ import type { ReactNode } from 'react'
 // Cenas em pixels, numa grade de 24 por 16. As cores vão no próprio desenho para o Figma ler igual.
 const [BRANCO, NOITE, AZUL, CLARO] = ['#fff', '#0a0a0c', '#1f5fc8', '#8fbdfb']
 
-type Bloco = [x: number, y: number, l: number, a: number]
-const Blocos = ({ de, cor }: { de: Bloco[]; cor: string }) => (
+export type Bloco = [x: number, y: number, l: number, a: number]
+export const Blocos = ({ de, cor }: { de: Bloco[]; cor: string }) => (
   <path fill={cor} d={de.map(([x, y, l, a]) => `M${x} ${y}h${l}v${a}h-${l}z`).join('')} />
 )
 const Cena = ({ children }: { children: ReactNode }) => (

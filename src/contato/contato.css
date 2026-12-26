@@ -1,23 +1,30 @@
 .secao.azulada {
   display: grid;
-  align-content: center;
+  grid-template-rows: 1fr auto;
   min-height: 100vh;
   min-height: 100svh;
+  padding-bottom: 28px;
   background: none;
   color: var(--branco);
+  text-align: center;
 }
-.rodape {
-  background: var(--azul);
-  color: var(--branco);
+.convite {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+}
+.azulada h2 {
+  font-size: clamp(52px, 9.4vw, 180px);
 }
 .azulada .destaque {
-  margin-top: clamp(40px, 3.9vw, 72px);
+  margin-top: clamp(28px, 3vw, 56px);
 }
 .canais {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: clamp(40px, 3.9vw, 72px);
+  justify-content: center;
+  margin-top: clamp(36px, 3.6vw, 64px);
 }
 .azulada .botao:hover,
 .azulada .botao.cheio {
@@ -33,15 +40,13 @@
 .azulada :focus-visible {
   outline-color: var(--branco);
 }
-.rodape {
-  position: relative;
-  padding: 0 var(--margem) 40px;
+.azulada footer {
+  display: flex;
+  justify-content: space-between;
   font-weight: 500;
+  line-height: 44px;
 }
-
-@media (max-width: 700px) {
-  .canais {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+.azulada footer a {
+  color: inherit;
+  text-underline-offset: 6px;
 }

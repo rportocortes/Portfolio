@@ -1,6 +1,6 @@
 /* O trilho dá o espaço de rolagem; a cena fica presa na tela enquanto os quadrados trocam a cor. */
 .trilho {
-  --curso: 165vh;
+  --curso: 115vh;
   position: relative;
   /* Começa por cima do que vem antes, que fica preso atrás. */
   margin-top: -100vh;
@@ -14,6 +14,7 @@
   height: var(--curso);
 }
 .trilho.contato {
+  --curso: 150vh;
   /* Por cima da imagem que segue o mouse em Projetos. */
   z-index: 3;
   /* O link do menu leva até o fim da passagem, onde o conteúdo já está na tela. */
@@ -49,7 +50,11 @@
 }
 .pronta .surge {
   opacity: 1;
-  transition: opacity 1.6s ease-in-out calc(0.2s + var(--ordem) * 0.45s);
+  transition: opacity 1.3s ease-in-out calc(0.1s + var(--ordem) * 0.38s);
+}
+/* Da segunda vez em diante, aparece logo. */
+.vista.pronta .surge {
+  transition: opacity 0.4s;
 }
 /* Pelo teclado não há espera: o item focado precisa estar visível. */
 .pronta .cena:has(:focus-visible) .surge {
@@ -74,4 +79,18 @@
 }
 .parado .surge {
   transition: none;
+}
+
+.borda {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 192px;
+  background: var(--branco);
+  image-rendering: pixelated;
+}
+@media (max-width: 700px) {
+  .borda {
+    height: 128px;
+  }
 }
