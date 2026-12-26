@@ -54,6 +54,14 @@ body {
   line-height: 1.06;
   letter-spacing: -0.035em;
 }
+/* Título pequeno, para quando o conteúdo é que precisa ser grande. */
+.secao .rotulo {
+  color: var(--cinza);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
 .secao p {
   margin: 0;
   max-width: 560px;

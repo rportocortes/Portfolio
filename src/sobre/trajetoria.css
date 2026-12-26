@@ -1,17 +1,27 @@
+.trajetoria {
+  grid-column: 1 / -1;
+}
 .trajetoria ol {
-  margin: clamp(40px, 5vw, 96px) 0 0;
+  margin: 20px 0 0;
   padding: 0;
   border-bottom: 1px solid var(--linha);
   list-style: none;
 }
 .trajetoria li {
   display: grid;
-  grid-template-columns: 3fr 6fr 5fr;
-  gap: 12px 40px;
+  grid-template-columns: 1fr 2fr 3fr;
+  gap: 8px 40px;
   align-items: baseline;
-  padding: 44px 0;
+  padding: 24px 0;
   border-top: 1px solid var(--linha);
   font-size: 18px;
+}
+.trajetoria h4 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
 }
 .quando {
   color: var(--azul);
@@ -20,13 +30,12 @@
 .trajetoria strong {
   font-weight: 500;
 }
-.trajetoria p {
-  margin-top: 8px;
+.trajetoria li p {
+  margin-top: 4px;
 }
 
 @media (max-width: 900px) {
   .trajetoria li {
     grid-template-columns: 1fr;
-    padding: 28px 0;
   }
 }

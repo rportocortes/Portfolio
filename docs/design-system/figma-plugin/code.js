@@ -309,6 +309,82 @@ function nomeApagado(pai, d, rotulo) {
   return f
 }
 
+// Projetos com o mouse em cima: a imagem aparece no meio da linha (o Figma não segue o ponteiro).
+async function criarPrevia(pg, d) {
+  const LADO = 403
+  const dados = d.secoes.find((s) => s.nome === 'Projetos')
+  const estados = ['Sem mouse', ...d.linhas.map((l) => l.nome)]
+  const lista = estados.map((estado, e) => {
+    const c = figma.createComponent()
+    c.name = 'Mouse=' + estado
+    c.resize(dados.w, dados.h)
+    c.fills = []
+    pg.appendChild(c)
+    const f = secao(c, dados)
+    const linha = d.linhas[e - 1]
+    if (linha)
+      for (const n of f.children) {
+        const cy = n.y + n.height / 2
+        if (n.type !== 'TEXT' || cy < linha.y || cy > linha.y + linha.h) continue
+        if (n.name === linha.nome) {
+          n.x -= 20
+          n.fills = [{ type: 'SOLID', color: { r: 0.53, g: 0.565, b: 0.64 } }]
+        } else n.x += 14
+      }
+    const perto = linha || d.linhas[0]
+    const janela = figma.createFrame()
+    janela.name = 'Imagem'
+    janela.resize(LADO, LADO)
+    janela.clipsContent = true
+    janela.fills = []
+    f.appendChild(janela)
+    janela.x = 520
+    janela.y = Math.min(dados.h - LADO, Math.max(0, perto.y + perto.h / 2 - LADO / 2))
+    d.linhas.forEach((l, i) => {
+      const arte = figma.createFrame()
+      arte.name = 'Arte ' + l.nome
+      arte.resize(LADO, LADO)
+      arte.fills = solido(l.fundo)
+      janela.appendChild(arte)
+      arte.y = (i - Math.max(0, e - 1)) * LADO
+      const v = figma.createNodeFromSvg(l.svg)
+      v.rescale((LADO * 0.68) / v.width)
+      arte.appendChild(v)
+      v.x = (LADO - v.width) / 2
+      v.y = (LADO - v.height) / 2
+    })
+    const selo = figma.createFrame()
+    selo.name = 'Selo'
+    selo.resize(78, 68)
+    selo.fills = tinta('noite')
+    f.appendChild(selo)
+    selo.x = janela.x + (LADO - 78) / 2
+    selo.y = janela.y + (LADO - 68) / 2
+    const ver = texto('Ver', 18, 'Medium')
+    selo.appendChild(ver)
+    ver.x = (78 - ver.width) / 2
+    ver.y = (68 - ver.height) / 2
+    if (!linha) janela.opacity = selo.opacity = 0
+    return c
+  })
+  const set = variantes(pg, 'Projetos / Mouse em cima', lista)
+  const fora = { type: 'MOUSE_LEAVE', delay: 0 }
+  for (const [e, c] of lista.entries()) {
+    for (const [i, l] of d.linhas.entries()) {
+      const area = figma.createRectangle()
+      area.name = 'Área ' + l.nome
+      area.resize(dados.w, l.h)
+      area.fills = tinta('branco', 0.001)
+      c.appendChild(area)
+      area.y = l.y
+      if (i !== e - 1)
+        await area.setReactionsAsync([mudar({ type: 'MOUSE_ENTER', delay: 0 }, lista[i + 1], 0.5)])
+    }
+    if (e) await c.setReactionsAsync([mudar(fora, lista[0], 0.4)])
+  }
+  return { set, lista }
+}
+
 // GIF da chuva: parado mostra o meio da passagem; no play, vai e volta em ciclo.
 function chuva(f, d, tipo) {
   const r = figma.createRectangle()
@@ -320,7 +396,7 @@ function chuva(f, d, tipo) {
 }
 
 // Página inteira, na ordem da rolagem.
-function landing(pg, rotulo, d, primeira) {
+function landing(pg, rotulo, d, primeira, previa) {
   const L = figma.createFrame()
   L.name = rotulo
   L.resize(d.w, d.h)
@@ -350,7 +426,11 @@ function landing(pg, rotulo, d, primeira) {
       L.appendChild(f)
       chuva(f, d, 'contato')
     }
-    secao(L, dados)
+    if (previa && dados.nome === 'Projetos') {
+      const i = previa.lista[0].createInstance()
+      i.name = 'Projetos (passe o mouse no play)'
+      L.appendChild(i)
+    } else secao(L, dados)
   }
   return L
 }
@@ -440,7 +520,9 @@ async function main() {
       n.x = x + (i % 2) * (W + 120)
       n.y = y + Math.floor(i / 2) * (H + 120)
     })
-    const completa = landing(pg, 'Landing completa (1440)', desktop, parada)
+    const previa = await criarPrevia(pg, desktop)
+    feitos.push(previa.set)
+    const completa = landing(pg, 'Landing completa (1440)', desktop, parada, previa)
     feitos.push(completa)
     completa.x = x + 2 * (W + 120)
     completa.y = y
@@ -456,7 +538,9 @@ async function main() {
       direita += n.width + 120
     }
     queda.set.x = x
-    queda.set.y = y + completa.height + 480
+    queda.set.y = y + Math.max(completa.height, movel.height) + 480
+    previa.set.x = x
+    previa.set.y = queda.set.y + queda.set.height + 240
     const passos = entrada(pg, tela)
     feitos.push(...passos)
     passos.forEach((n, i) => {

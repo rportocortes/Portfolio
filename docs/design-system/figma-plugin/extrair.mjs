@@ -17,7 +17,7 @@ function lerSecoes() {
     const caixa = (r) => ({ x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height })
     const visitar = (el) => {
       const e = getComputedStyle(el)
-      if (el.matches('.so-leitor, canvas') || e.display === 'none') return
+      if (el.matches('.so-leitor, canvas, .previa') || e.display === 'none') return
       const r = el.getBoundingClientRect()
       const rotulo = el.className?.toString() || el.tagName.toLowerCase()
       if (el.tagName === 'svg') {
@@ -99,12 +99,33 @@ function lerSecoes() {
     ['.campo', 'Apresentação'],
     ['.projetos', 'Projetos'],
     ['.servicos', 'O que eu faço'],
-    ['.tecnologias', 'Tecnologias'],
     ['.sobre', 'Sobre mim'],
-    ['.trajetoria', 'Trajetória'],
     ['.azulada', 'Contato'],
     ['.rodape', 'Rodapé'],
   ].map(([s, nome]) => ler(document.querySelector(s), nome))
+}
+
+// Linhas de Projetos e a imagem que segue o mouse em cada uma.
+function lerLinhas() {
+  const topo = document.querySelector('.projetos').getBoundingClientRect().top
+  const cor = (v) => {
+    const [r, g, b] = v.match(/[\d.]+/g).map(Number)
+    return { r: r / 255, g: g / 255, b: b / 255 }
+  }
+  const artes = document.querySelectorAll('.fita .arte')
+  return [...document.querySelectorAll('.projetos li')].map((li, i) => {
+    const r = li.getBoundingClientRect()
+    const e = getComputedStyle(artes[i])
+    const svg = artes[i].querySelector('svg').cloneNode(true)
+    svg.setAttribute('fill', e.color)
+    return {
+      nome: li.querySelector('h3').textContent,
+      y: r.top - topo,
+      h: r.height,
+      fundo: cor(e.backgroundColor),
+      svg: svg.outerHTML,
+    }
+  })
 }
 
 async function lerChuva({ w, h, lado, lista }) {
@@ -136,19 +157,22 @@ for (const [nome, w, h, lado] of [
   const lista = Array.from({ length: PASSOS }, (_, i) =>
     Math.min(1, ((i + 14) % PASSOS) / (PASSOS - 8)),
   )
-  // O que fica atrás de cada chuva: o fim da Trajetória e o nome apagado.
-  await p.locator('.trajetoria').evaluate((e) => e.scrollIntoView({ block: 'end' }))
+  // O que fica atrás de cada chuva: o fim de Sobre mim e o nome apagado.
+  await p.locator('.sobre').evaluate((e) => e.scrollIntoView({ block: 'end' }))
   await p.screenshot({ path: `${saida}/${nome}-contato.png` })
   const v = await navegador.newPage({ viewport: { width: w, height: h } })
   await v.goto('http://localhost:5174')
   await v.addStyleTag({ content: '.dica { visibility: hidden }' })
   await v.waitForTimeout(9000)
   await v.screenshot({ path: `${saida}/${nome}-inicio.png` })
+  // O título que fica preso na rolagem precisa ser lido no lugar de origem.
+  await p.evaluate(() => window.scrollTo(0, 0))
   dados[nome] = {
     w,
     h,
     lado,
     secoes: await p.evaluate(lerSecoes),
+    linhas: await p.evaluate(lerLinhas),
     chuva: await p.evaluate(lerChuva, { w, h, lado, lista }),
     passos: await p.evaluate(lerChuva, {
       w,

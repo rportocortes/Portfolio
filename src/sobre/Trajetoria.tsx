@@ -20,15 +20,16 @@ const ETAPAS = [
   },
 ]
 
+/** Parte de "Sobre mim": linhas compactas, sem repetir o título grande. */
 export function Trajetoria() {
   return (
-    <section className="secao trajetoria" id="trajetoria" aria-labelledby="titulo-trajetoria">
-      <h2 id="titulo-trajetoria">Trajetória</h2>
+    <div className="trajetoria">
+      <h3 className="rotulo">Trajetória</h3>
       <ol>
         {ETAPAS.map(({ quando, onde, papel, texto }) => (
           <li key={onde}>
             <span className="quando">{quando}</span>
-            <h3>{onde}</h3>
+            <h4>{onde}</h4>
             <div>
               <strong>{papel}</strong>
               {texto && <p>{texto}</p>}
@@ -36,6 +37,6 @@ export function Trajetoria() {
           </li>
         ))}
       </ol>
-    </section>
+    </div>
   )
 }

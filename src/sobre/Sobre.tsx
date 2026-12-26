@@ -1,4 +1,5 @@
 import retrato from './retrato.png'
+import { Trajetoria } from './Trajetoria'
 import './sobre.css'
 
 export function Sobre() {
@@ -26,6 +27,7 @@ export function Sobre() {
           Baixar currículo
         </a>
       </div>
+      <Trajetoria />
     </section>
   )
 }

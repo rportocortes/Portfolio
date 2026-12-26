@@ -39,8 +39,9 @@ Estas regras valem no lugar das anteriores quando houver diferença.
 
 ## Resto da página
 
-- Depois de Projetos: O que eu faço, Tecnologias, Sobre mim, Trajetória, Contato e rodapé.
-- No fim da Trajetória, a mesma chuva cai do branco para o azul `#1F5FC8` e o Contato aparece no lugar.
+- Projetos é uma lista com nomes grandes. Com o mouse em cima, a linha se afasta e a imagem do projeto segue o ponteiro com atraso (o selo "Ver" chega antes). No toque, a imagem fica dentro da lista. No Figma, a imagem aparece no meio da linha, porque lá não dá para seguir o ponteiro.
+- Depois: O que eu faço (cada serviço com as suas tecnologias), Sobre mim (com a trajetória), Contato e rodapé. É a mesma ordem do menu.
+- No fim de Sobre mim, a mesma chuva cai do branco para o azul `#1F5FC8` e o Contato aparece no lugar.
 
 ## Rolagem
 

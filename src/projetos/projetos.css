@@ -1,13 +1,56 @@
-.cartoes {
+.projetos ul {
+  margin: clamp(32px, 3.3vw, 60px) calc(-1 * var(--margem)) 0;
+  padding: 0;
+  border-bottom: 1px solid var(--linha);
+  list-style: none;
+}
+.projetos li {
+  position: relative;
   display: grid;
-  grid-template-columns: 20fr 13fr;
+  grid-template-columns: 1fr minmax(300px, 27vw);
   gap: 40px;
-  margin-top: clamp(40px, 5vw, 96px);
+  align-items: center;
+  padding: clamp(48px, 5vw, 96px) var(--margem);
+  border-top: 1px solid var(--linha);
+}
+.projetos h3 {
+  font-size: clamp(44px, 6.2vw, 120px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.detalhe {
+  font-size: 18px;
+}
+.detalhe strong {
+  font-weight: 500;
+}
+.detalhe p {
+  margin-top: 4px;
+}
+.detalhe a {
+  display: inline-block;
+  padding: 12px 0;
+  color: var(--azul);
+  font-weight: 500;
+  line-height: 20px;
+  text-underline-offset: 4px;
+}
+/* A linha inteira é clicável. */
+.detalhe a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.detalhe a:focus-visible {
+  outline: none;
+}
+.detalhe a:focus-visible::after {
+  outline: 3px solid var(--azul);
+  outline-offset: -6px;
 }
 .arte {
   display: grid;
   place-items: center;
-  height: clamp(300px, 41.6vw, 800px);
 }
 .arte.azul {
   background: var(--azul);
@@ -22,25 +65,94 @@
   fill: currentcolor;
   shape-rendering: crispedges;
 }
-.cartoes h3,
-.cartoes p {
-  margin-top: 24px;
+.previa,
+.projetos li > .arte {
+  display: none;
 }
-.cartoes a {
-  display: inline-block;
-  margin-top: 12px;
-  padding: 12px 0;
-  color: var(--azul);
-  font-weight: 500;
-  line-height: 20px;
-  text-underline-offset: 4px;
+
+/* Com mouse: a linha se afasta e a imagem aparece junto do ponteiro. */
+@media (hover: hover) and (pointer: fine) and (min-width: 901px) {
+  .projetos h3,
+  .detalhe {
+    transition:
+      translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+      margin 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+      color 0.3s;
+  }
+  .projetos li:hover h3 {
+    color: #8790a3;
+    translate: -20px 0;
+  }
+  /* Com margem, e não translate, que prenderia a área clicável da linha a este bloco. */
+  .projetos li:hover .detalhe {
+    margin-inline: 14px -14px;
+  }
+  .previa {
+    display: block;
+  }
+  .segue {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+  .janela,
+  .selo {
+    position: absolute;
+    translate: -50% -50%;
+    scale: 0;
+    visibility: hidden;
+    transition:
+      scale 0.4s cubic-bezier(0.3, 0, 0.2, 1),
+      visibility 0s 0.4s;
+  }
+  .aberta .janela,
+  .aberta .selo {
+    scale: 1;
+    visibility: visible;
+    transition: scale 0.4s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  .janela {
+    width: clamp(300px, 28vw, 520px);
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+  .fita {
+    height: 100%;
+    transition: translate 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .fita .arte {
+    height: 100%;
+  }
+  .selo {
+    padding: 22px 24px;
+    background: var(--noite);
+    color: var(--branco);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 24px;
+  }
 }
-.cartoes a:hover {
-  color: var(--noite);
-}
-@media (max-width: 700px) {
-  .cartoes {
+/* No toque não há ponteiro para seguir: a imagem fica dentro da lista. */
+@media not all and (hover: hover) and (pointer: fine) and (min-width: 901px) {
+  .projetos li {
     grid-template-columns: 1fr;
-    gap: 64px;
+    gap: 24px;
+    padding-block: 28px 40px;
+  }
+  .projetos li > .arte {
+    display: grid;
+    height: clamp(260px, 60vw, 480px);
+  }
+  .projetos li > .arte svg {
+    width: auto;
+    max-width: 68%;
+    height: 56%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .projetos :is(h3, .detalhe, .janela, .selo, .fita) {
+    transition: none !important;
   }
 }

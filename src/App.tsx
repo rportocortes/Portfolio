@@ -7,8 +7,6 @@ import { Projetos } from './projetos/Projetos'
 import { ligarRolagemSuave } from './rolagem'
 import { Servicos } from './servicos/Servicos'
 import { Sobre } from './sobre/Sobre'
-import { Tecnologias } from './tecnologias/Tecnologias'
-import { Trajetoria } from './trajetoria/Trajetoria'
 import { semMovimento } from './movimento'
 
 export function App() {
@@ -30,9 +28,7 @@ export function App() {
         <Apresentacao />
         <Projetos />
         <Servicos />
-        <Tecnologias />
         <Sobre />
-        <Trajetoria />
         <Contato />
       </main>
       <Rodape />

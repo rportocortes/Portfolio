@@ -118,7 +118,7 @@ test('a apresentação e Projetos são brancas, e "Ver projetos" leva até lá',
     .toBeLessThan(2)
 })
 
-test('Projetos mostra os dois cartões com seus links, sem violação WCAG AA', async ({ page }) => {
+test('Projetos mostra os dois projetos com seus links, sem violação WCAG AA', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('progressbar')).toHaveCount(0)
   await page.locator('.projetos').evaluate((e) => e.scrollIntoView())
@@ -182,21 +182,61 @@ test('a rodinha desliza até o ponto certo, e uma tecla assume o controle', asyn
   await expect.poll(y).toBe(0)
 })
 
-test('Tecnologias e Trajetória aparecem sem violação WCAG AA', async ({ page }) => {
+test('cada serviço traz as suas tecnologias, e a trajetória fica em Sobre mim', async ({
+  page,
+}) => {
   await page.goto('/')
-  await expect(page.getByRole('progressbar')).toHaveCount(0)
-  await expect(page.locator('.tecnologias dt')).toHaveCount(5)
-  await expect(page.locator('.trajetoria h3')).toHaveText([
+  await expect(page.locator('.servicos .usa')).toHaveCount(4)
+  await expect(page.locator('#sobre h4')).toHaveText([
     'Engrenagem Digital',
     'SENAI Fatesg',
     'Distral Sorvetes',
   ])
-  const { violations } = await new AxeBuilder({ page })
-    .include('#tecnologias')
-    .include('#trajetoria')
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze()
-  expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
+})
+
+test('a imagem do projeto aparece com o mouse, segue o ponteiro e some ao sair', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  const janela = page.locator('.janela')
+  if (isMobile) {
+    // Sem mouse, as imagens ficam na própria lista.
+    await expect(page.locator('.projetos li > .arte')).toHaveCount(2)
+    await expect(page.locator('.projetos li > .arte').first()).toBeVisible()
+    await expect(janela).toBeHidden()
+    return
+  }
+  await page.locator('.projetos').evaluate((e) => e.scrollIntoView())
+  await expect(janela).toBeHidden()
+  const centro = async () => {
+    const c = (await janela.boundingBox())!
+    return [Math.round(c.x + c.width / 2), Math.round(c.y + c.height / 2)]
+  }
+  for (const [i, x] of [
+    [0, 500],
+    [1, 700],
+  ]) {
+    const linha = (await page.locator('.projetos li').nth(i).boundingBox())!
+    const y = Math.round(linha.y + linha.height / 2)
+    await page.mouse.move(x, y)
+    await expect(janela).toBeVisible()
+    await expect.poll(centro).toEqual([x, y])
+    // A fita para no projeto certo.
+    await expect
+      .poll(async () => {
+        const arte = (await page.locator('.fita .arte').nth(i).boundingBox())!
+        return Math.round(arte.y - (await janela.boundingBox())!.y)
+      })
+      .toBe(0)
+    // A imagem não atrapalha o clique na linha.
+    expect(
+      await page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.closest('a')?.href, [x, y]),
+    ).toBe(await page.locator('.projetos li a').nth(i).getAttribute('href'))
+  }
+  await page.mouse.move(500, 5)
+  await expect(janela).toBeHidden()
 })
 
 test('os canais de contato e o currículo têm destino', async ({ page, request }) => {
