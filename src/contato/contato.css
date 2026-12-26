@@ -50,3 +50,9 @@
   color: inherit;
   text-underline-offset: 6px;
 }
+@media (max-width: 359px) {
+  .azulada .destaque,
+  .canais {
+    margin-top: 24px;
+  }
+}

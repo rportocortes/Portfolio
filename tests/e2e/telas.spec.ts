@@ -96,3 +96,32 @@ for (const tipo of ['inicio', 'contato'])
     expect(topo).toBeGreaterThanOrEqual(0)
     await context.close()
   })
+
+for (const [largura, altura] of [
+  [320, 568],
+  [360, 740],
+  [390, 844],
+  [667, 375],
+  [844, 390],
+  [768, 1024],
+  [1024, 768],
+])
+  test(`em ${largura}x${altura}, os botões do início e os contatos aparecem sem rolar mais`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await abrir(page, largura, altura)
+    const ate = (raiz: string, parte: string) =>
+      page.evaluate(
+        ([r, p]) =>
+          document.querySelector(p)!.getBoundingClientRect().bottom -
+          document.querySelector(r)!.getBoundingClientRect().top,
+        [raiz, parte],
+      )
+    expect(await ate('.campo', '.acoes')).toBeLessThanOrEqual(altura)
+    expect(await ate('.azulada', '.canais')).toBeLessThanOrEqual(altura)
+    // Lado a lado, texto e desenho cabem inteiros.
+    if (largura > 700 || largura > altura)
+      expect(await ate('.campo', '.maquina')).toBeLessThanOrEqual(altura)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(largura)
+  })

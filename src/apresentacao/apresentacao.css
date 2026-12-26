@@ -104,6 +104,14 @@
 }
 @media (max-width: 900px) {
   .campo {
+    gap: 24px 32px;
+  }
+  .maquina {
+    width: 320px;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .campo {
     grid-template-rows: none;
     grid-template-columns: 1fr;
     gap: 28px;
@@ -124,5 +132,45 @@
     margin-top: -5px;
     font-size: 15px;
     line-height: 20px;
+  }
+}
+@media (max-width: 359px) {
+  .resumo {
+    margin: 14px 0 16px;
+    font-size: 16px;
+  }
+}
+/* Celular deitado: tudo precisa caber em pouca altura. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .campo {
+    gap: 12px 32px;
+    padding-bottom: 12px;
+  }
+  .frase {
+    font-size: min(5.4vw, 10svh);
+  }
+  .resumo {
+    margin: 10px 0 14px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .maquina {
+    width: 200px;
+  }
+  .rotulo-no {
+    margin-top: -6px;
+    font-size: 13px;
+    line-height: 16px;
+  }
+  .legenda {
+    min-height: 0;
+    padding: 6px;
+  }
+  .legenda span {
+    display: none;
+  }
+  .legenda button {
+    flex: 1;
+    min-height: 44px;
   }
 }
