@@ -1,0 +1,98 @@
+import { expect, test, type Page } from '@playwright/test'
+
+test.use({ hasTouch: true })
+
+/** Abre a página num tamanho de tela e espera a tela de carregamento sair da frente. */
+async function abrir(page: Page, width: number, height: number) {
+  await page.setViewportSize({ width, height })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+}
+
+/** Leva a rolagem até uma fração (0 a 1) da passagem em pixels. */
+const irNaPassagem = (page: Page, tipo: string, fracao: number) =>
+  page.locator(`.trilho.${tipo}`).evaluate((trilho: HTMLElement, f) => {
+    const curso = trilho.offsetHeight - trilho.querySelector<HTMLElement>('.cena')!.offsetHeight
+    const topo = trilho.getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: topo + curso * f, behavior: 'instant' })
+  }, fracao)
+
+for (const [largura, altura] of [
+  [320, 568],
+  [360, 740],
+  [390, 844],
+  [430, 932],
+  [844, 390],
+  [768, 1024],
+  [820, 1180],
+  [1024, 768],
+  [1024, 1366],
+])
+  test(`em ${largura}x${altura}, nada passa da largura da tela`, async ({ page }) => {
+    await abrir(page, largura, altura)
+    const largas = await page
+      .locator('.abertura h1, .trajetoria *, .projetos ul, .projetos li, .projetos li *')
+      .evaluateAll((partes, w) => {
+        const passam = partes.filter((e) => e.getBoundingClientRect().right > w + 0.5)
+        return passam.map((e) => `${e.tagName} ${e.textContent}`)
+      }, largura)
+    expect(largas).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(largura)
+  })
+
+for (const [largura, altura] of [
+  [844, 390],
+  [667, 375],
+  [568, 320],
+])
+  test(`no celular deitado (${largura}x${altura}), o nome fica inteiro e no centro`, async ({
+    page,
+  }) => {
+    await abrir(page, largura, altura)
+    const nome = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+    expect(nome.y).toBeGreaterThanOrEqual(0)
+    expect(nome.y + nome.height).toBeLessThanOrEqual(altura)
+    expect(Math.abs(nome.y + nome.height / 2 - altura / 2)).toBeLessThanOrEqual(1)
+  })
+
+test('no celular deitado, a imagem do projeto cabe na tela', async ({ page }) => {
+  await abrir(page, 844, 390)
+  const imagem = page.locator('.projetos li > .arte').first()
+  await expect(imagem).toBeVisible()
+  expect((await imagem.boundingBox())!.height).toBeLessThanOrEqual(390 * 0.8)
+})
+
+for (const tipo of ['inicio', 'contato'])
+  test(`com a barra de endereço recolhida, a chuva do ${tipo} cobre a tela toda`, async ({
+    browser,
+    browserName,
+    baseURL,
+  }) => {
+    test.skip(browserName !== 'chromium', 'só o Chromium simula a barra de endereço')
+    const context = await browser.newContext({ baseURL, isMobile: true, hasTouch: true })
+    const page = await context.newPage()
+    await abrir(page, 390, 844)
+    // Com a barra à vista, a tela tem 100 px a menos: 100svh passa a valer 744.
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Emulation.setSmallViewportHeightDifferenceOverride', { difference: 100 })
+    await expect
+      .poll(() => page.locator('.palco').evaluate((e) => e.getBoundingClientRect().height))
+      .toBe(744)
+
+    await irNaPassagem(page, tipo, 0.4)
+    const trilho = page.locator(`.trilho.${tipo}`)
+    const fim = (parte: string) =>
+      trilho.locator(parte).evaluate((e) => Math.round(e.getBoundingClientRect().bottom))
+    expect(await fim('.cena > canvas')).toBeGreaterThanOrEqual(844)
+
+    // Em 1 a tela já se solta por uma fração de pixel; em 0,99 ela ainda está presa.
+    await irNaPassagem(page, tipo, 0.99)
+    await expect(trilho).toHaveClass(/pronta/)
+    expect(await fim('.cena')).toBeGreaterThanOrEqual(844)
+    // A chuva não começa antes de a pessoa rolar.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    const topo = await page.locator('.trilho.inicio').evaluate((e) => e.getBoundingClientRect().top)
+    expect(topo).toBeGreaterThanOrEqual(0)
+    await context.close()
+  })

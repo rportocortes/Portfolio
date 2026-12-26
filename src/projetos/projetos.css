@@ -157,12 +157,19 @@
   }
   .projetos li > .arte {
     display: grid;
-    height: clamp(260px, 60vw, 480px);
+    /* Com o celular deitado, a imagem não passa da altura da tela. */
+    height: min(clamp(260px, 60vw, 480px), 70svh);
   }
   .projetos li > .arte svg {
     width: auto;
     max-width: 68%;
     height: 56%;
+  }
+}
+/* Nas telas mais estreitas, o nome mais longo não cabia em uma linha. */
+@media (max-width: 359px) {
+  .projetos h3 {
+    font-size: 12.5vw;
   }
 }
 @media (prefers-reduced-motion: reduce) {
