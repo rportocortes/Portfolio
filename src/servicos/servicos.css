@@ -1,43 +1,116 @@
-.servicos {
-  display: grid;
-  grid-template-columns: 5fr 8fr;
-  gap: 40px;
-  align-items: start;
-}
-.servicos h2 {
-  position: sticky;
-  top: 12vh;
-  text-wrap: balance;
-}
 .servicos ul {
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px 24px;
+  margin: clamp(40px, 4.4vw, 80px) 0 0;
   padding: 0;
   list-style: none;
 }
-.servicos li {
-  padding: clamp(36px, 3.6vw, 64px) 0;
-  border-bottom: 1px solid var(--linha);
+.cena-servico {
+  padding: 9%;
 }
-.servicos li:first-child {
-  padding-top: 12px;
+.cena-servico.azul {
+  background: var(--azul);
+}
+.cena-servico.claro {
+  background: var(--azul-claro);
+}
+.cena-servico.escuro {
+  background: var(--noite);
+}
+.cena-servico svg {
+  display: block;
+  width: 100%;
+}
+.servicos h3 {
+  margin-top: 24px;
+  font-size: clamp(28px, 2.3vw, 40px);
 }
 .servicos li p {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 .servicos p.usa {
-  max-width: 680px;
   color: var(--azul);
   font-weight: 500;
 }
-.servicos .rotulo {
-  margin-top: clamp(28px, 2.8vw, 48px);
+.servicos .tambem {
+  max-width: none;
+  margin-top: clamp(40px, 3.9vw, 64px);
+  padding-top: 24px;
+  border-top: 1px solid var(--linha);
 }
-
-@media (max-width: 900px) {
-  .servicos {
-    grid-template-columns: 1fr;
+.tambem strong {
+  color: var(--noite);
+  font-weight: 500;
+}
+/* Tudo anda de quadrado em quadrado. */
+.vai {
+  animation: anda-4 2.4s steps(4) infinite;
+}
+.volta {
+  animation: anda-4 2.4s steps(4) 1.2s infinite;
+}
+.passa {
+  animation: anda-1 0.9s steps(1) infinite;
+}
+.passa.volta-2 {
+  animation-delay: 0.45s;
+}
+.luz {
+  animation: pisca 1.2s steps(1) infinite;
+}
+.olho {
+  transform-origin: 0 6px;
+  animation: olhos 3.2s steps(1) infinite;
+}
+.feita {
+  opacity: 0;
+  animation: feita 2.4s steps(1) infinite;
+}
+.volta {
+  --passo: -4px;
+}
+@keyframes anda-4 {
+  50%,
+  100% {
+    transform: translateX(var(--passo, 4px));
   }
-  .servicos h2 {
-    position: static;
+}
+@keyframes anda-1 {
+  50% {
+    transform: translateX(1px);
+  }
+}
+@keyframes pisca {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes olhos {
+  92% {
+    transform: scaleY(0.5);
+  }
+}
+@keyframes feita {
+  15%,
+  80% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .servicos svg * {
+    animation: none;
+  }
+  .feita {
+    opacity: 1;
+  }
+}
+@media (max-width: 900px) {
+  .servicos ul {
+    grid-template-columns: 1fr;
+    gap: 48px;
   }
 }

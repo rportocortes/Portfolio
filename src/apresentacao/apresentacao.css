@@ -1,64 +1,115 @@
 .apresentacao {
   position: relative;
+  /* O menu fixo mora aqui dentro e fica por cima das outras seções. */
+  z-index: 4;
   pointer-events: none;
 }
-.campo {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: 0 var(--margem) clamp(24px, 5svh, 48px);
+.apresentacao .cena {
   color: var(--noite);
-}
-.apresentacao header,
-.apresentacao nav,
-.acoes {
-  display: flex;
-}
-.apresentacao header {
-  justify-content: space-between;
-  padding-top: 20px;
-  font-weight: 500;
-  line-height: 44px;
-}
-.apresentacao nav {
-  gap: 36px;
-}
-.apresentacao nav a {
-  color: inherit;
-  text-decoration: none;
-}
-.apresentacao nav a:hover {
-  text-decoration: underline;
-  text-underline-offset: 6px;
 }
 .apresentacao :focus-visible {
   outline-color: var(--azul);
 }
+.campo {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: 1fr auto;
+  gap: 24px 48px;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 84px var(--margem) clamp(20px, 4svh, 40px);
+}
 .frase {
-  margin: auto 0;
-  padding: 48px 0;
-  font-size: clamp(36px, 5.6vw, 112px);
+  margin: 0;
+  font-size: min(6.1vw, 11.5svh, 124px);
   font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.045em;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
 }
 .frase .linha {
   display: block;
 }
+.resumo {
+  max-width: 620px;
+  margin: clamp(20px, 3.6svh, 40px) 0;
+  color: var(--cinza);
+  font-size: clamp(18px, 1.5vw, 26px);
+  line-height: 1.45;
+}
 .acoes {
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
-@media (max-width: 700px) {
-  .apresentacao nav {
-    flex: 1;
-    justify-content: space-between;
+/* 112 pontos de largura: em múltiplos disso, todos os quadrados saem iguais. */
+.retrato {
+  display: block;
+  width: 448px;
+  height: auto;
+  image-rendering: pixelated;
+}
+.fatos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-column: 1 / -1;
+  gap: 40px;
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--linha);
+}
+.fatos dt {
+  color: var(--cinza);
+}
+.fatos dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+@media (max-width: 1240px), (max-height: 760px) {
+  .retrato {
+    width: 336px;
   }
-  .apresentacao header > span {
-    display: none;
+}
+@media (max-width: 900px) {
+  .campo {
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    align-items: start;
+    min-height: calc(100svh - 56px);
+    padding-top: 8px;
   }
-  /* Cabe "Desenvolvedor Back-End." em uma linha, sem quebrar no hífen. */
+  .apresentacao .menu {
+    padding-inline: var(--margem);
+  }
+  .retrato {
+    width: 168px;
+    grid-row: 1;
+  }
   .frase {
-    font-size: 8vw;
+    font-size: min(10.6vw, 7svh);
+  }
+  .resumo {
+    margin: 16px 0 20px;
+    font-size: 17px;
+  }
+  .fatos {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    align-self: end;
+    padding-top: 12px;
+  }
+  .fatos > div {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+  }
+  .fatos dd {
+    font-size: 16px;
+  }
+}
+@media (min-width: 560px) and (max-width: 900px) and (min-height: 900px) {
+  .retrato {
+    width: 336px;
   }
 }

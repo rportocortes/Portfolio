@@ -15,6 +15,10 @@ function lerSecoes() {
     const base = raiz.getBoundingClientRect()
     const itens = []
     const caixa = (r) => ({ x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height })
+    const ordem = (el) => {
+      const s = el.closest('.surge')
+      return s ? Number(s.style.getPropertyValue('--ordem')) : 0
+    }
     const visitar = (el) => {
       const e = getComputedStyle(el)
       if (el.matches('.so-leitor, canvas, .previa') || e.display === 'none') return
@@ -35,7 +39,7 @@ function lerSecoes() {
       const fundo = cores(e.backgroundColor)
       const borda = parseFloat(e.borderLeftWidth) > 0 ? cores(e.borderLeftColor) : null
       if (el !== raiz && r.width && (fundo || borda))
-        itens.push({ tipo: 'caixa', nome: rotulo, ...caixa(r), fundo, borda })
+        itens.push({ tipo: 'caixa', nome: rotulo, ...caixa(r), fundo, borda, ordem: ordem(el) })
       if (!borda)
         for (const lado of ['Top', 'Bottom'])
           if (parseFloat(e[`border${lado}Width`]) > 0) {
@@ -47,6 +51,7 @@ function lerSecoes() {
               ...c,
               y,
               h: 1,
+              ordem: ordem(el),
               fundo: cores(e[`border${lado}Color`]),
             })
           }
@@ -85,6 +90,7 @@ function lerSecoes() {
         espaco: parseFloat(e.letterSpacing) || 0,
         peso: e.fontWeight === '400' ? 'Regular' : 'Medium',
         cor: cores(e.color),
+        ordem: ordem(el),
         sublinhado: e.textDecorationLine.includes('underline'),
       })
     }
@@ -96,10 +102,10 @@ function lerSecoes() {
   }
   return [
     ['.palco', 'Nome'],
-    ['.campo', 'Apresentação'],
-    ['.projetos', 'Projetos'],
+    ['.apresentacao .cena', 'Apresentação'],
     ['.servicos', 'O que eu faço'],
-    ['.sobre', 'Sobre mim'],
+    ['.trajetoria', 'Trajetória'],
+    ['.projetos', 'Projetos'],
     ['.azulada', 'Contato'],
     ['.rodape', 'Rodapé'],
   ].map(([s, nome]) => ler(document.querySelector(s), nome))
@@ -152,13 +158,17 @@ for (const [nome, w, h, lado] of [
   const p = await navegador.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })
   await p.goto('http://localhost:5174')
   await p.evaluate(() => document.fonts.ready)
+  // O menu acompanha a rolagem: aqui ele fica no início, que é o lugar dele.
+  await p.addStyleTag({
+    content: '.menu { position: absolute !important; opacity: 1 !important }',
+  })
   await p.waitForTimeout(800)
   // O GIF começa no meio, que é o quadro que o Figma mostra parado, e dá a volta.
   const lista = Array.from({ length: PASSOS }, (_, i) =>
     Math.min(1, ((i + 14) % PASSOS) / (PASSOS - 8)),
   )
-  // O que fica atrás de cada chuva: o fim de Sobre mim e o nome apagado.
-  await p.locator('.sobre').evaluate((e) => e.scrollIntoView({ block: 'end' }))
+  // O que fica atrás de cada chuva: o fim de Projetos e o nome apagado.
+  await p.locator('.projetos').evaluate((e) => e.scrollIntoView({ block: 'end' }))
   await p.screenshot({ path: `${saida}/${nome}-contato.png` })
   const v = await navegador.newPage({ viewport: { width: w, height: h } })
   await v.goto('http://localhost:5174')

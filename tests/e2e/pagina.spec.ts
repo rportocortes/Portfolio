@@ -102,33 +102,57 @@ test('a segunda tela não tem violação de acessibilidade WCAG AA', async ({ pa
   expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
 })
 
-test('a apresentação e Projetos são brancas, e "Ver projetos" leva até lá', async ({ page }) => {
+test('o início diz quem é o Rafael, e "Falar comigo" leva ao contato', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('progressbar')).toHaveCount(0)
   await irParaSegundaTela(page)
-  await page.getByRole('link', { name: 'Ver projetos' }).click()
-  await expect(page.getByRole('heading', { level: 2, name: 'Projetos' })).toBeInViewport()
-  await expect(page.locator('.trilho.inicio .cena')).toHaveCSS(
-    'background-color',
-    'rgb(255, 255, 255)',
-  )
-  await expect(page.locator('.projetos')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
-  await expect
-    .poll(() => page.locator('.projetos').evaluate((e) => Math.abs(e.getBoundingClientRect().top)))
-    .toBeLessThan(2)
+  await expect(page.getByText('Sou Rafael Porto, desenvolvedor Back-End')).toBeInViewport()
+  await expect(page.getByRole('img', { name: /Retrato de Rafael Porto/ })).toBeInViewport()
+  await page.getByRole('link', { name: 'Falar comigo' }).click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Vamos conversar?' })).toBeInViewport()
 })
 
-test('Projetos mostra os dois projetos com seus links, sem violação WCAG AA', async ({ page }) => {
+test('o menu acompanha a página, marca a seção e some durante a chuva', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'no celular o menu fica só no início')
+  await page.goto('/')
+  await irParaSegundaTela(page)
+  const menu = page.locator('.menu')
+  const marcado = page.locator('.menu [aria-current]')
+  for (const [id, nome] of [
+    ['servicos', 'Serviços'],
+    ['trajetoria', 'Trajetória'],
+    ['projetos', 'Projetos'],
+  ]) {
+    await page.locator(`#${id}`).evaluate((e) => e.scrollIntoView())
+    await expect(marcado).toHaveText(nome)
+    await expect(menu).toBeInViewport()
+  }
+  const contato = page.locator('#contato')
+  await contato.evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().top + 300))
+  await expect(menu).toHaveCSS('opacity', '0')
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(marcado).toHaveText('Contato')
+  await expect(menu).toHaveCSS('background-color', 'rgb(31, 95, 200)')
+})
+
+test('Projetos mostra os três projetos com seus links, sem violação WCAG AA', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('progressbar')).toHaveCount(0)
   await page.locator('.projetos').evaluate((e) => e.scrollIntoView())
   await expect(page.locator('.projetos').getByRole('heading', { level: 3 })).toHaveText([
     'AutoCare',
+    'IvyAIDevelopment',
     'Gerenciador de Tarefas',
   ])
   await expect(page.getByRole('link', { name: 'Ver post no LinkedIn' })).toHaveAttribute(
     'href',
     /^https:\/\/www\.linkedin\.com\/feed\/update\//,
+  )
+  await expect(page.getByRole('link', { name: 'Ver repositório do método' })).toHaveAttribute(
+    'href',
+    'https://github.com/ivygabriell/IvyAIDevelopment',
   )
   await expect(page.getByRole('link', { name: 'Ver no GitHub' })).toHaveAttribute(
     'href',
@@ -142,9 +166,9 @@ test('Projetos mostra os dois projetos com seus links, sem violação WCAG AA', 
 })
 
 for (const [item, id, titulo] of [
-  ['Projetos', 'projetos', 'Projetos'],
   ['Serviços', 'servicos', 'O que eu faço'],
-  ['Sobre', 'sobre', 'Sobre mim'],
+  ['Trajetória', 'trajetoria', 'Trajetória'],
+  ['Projetos', 'projetos', 'Projetos'],
   ['Contato', 'contato', 'Vamos conversar?'],
 ])
   test(`o menu leva até ${item}, sem violação WCAG AA`, async ({ page }) => {
@@ -182,18 +206,6 @@ test('a rodinha desliza até o ponto certo, e uma tecla assume o controle', asyn
   await expect.poll(y).toBe(0)
 })
 
-test('cada serviço traz as suas tecnologias, e a trajetória fica em Sobre mim', async ({
-  page,
-}) => {
-  await page.goto('/')
-  await expect(page.locator('.servicos .usa')).toHaveCount(4)
-  await expect(page.locator('#sobre h4')).toHaveText([
-    'Engrenagem Digital',
-    'SENAI Fatesg',
-    'Distral Sorvetes',
-  ])
-})
-
 test('a imagem do projeto aparece com o mouse, segue o ponteiro e some ao sair', async ({
   page,
   isMobile,
@@ -203,7 +215,7 @@ test('a imagem do projeto aparece com o mouse, segue o ponteiro e some ao sair',
   const janela = page.locator('.janela')
   if (isMobile) {
     // Sem mouse, as imagens ficam na própria lista.
-    await expect(page.locator('.projetos li > .arte')).toHaveCount(2)
+    await expect(page.locator('.projetos li > .arte')).toHaveCount(3)
     await expect(page.locator('.projetos li > .arte').first()).toBeVisible()
     await expect(janela).toBeHidden()
     return
@@ -212,7 +224,7 @@ test('a imagem do projeto aparece com o mouse, segue o ponteiro e some ao sair',
   await expect(janela).toBeHidden()
   const centro = async () => {
     const c = (await janela.boundingBox())!
-    return [Math.round(c.x + c.width / 2), Math.round(c.y + c.height / 2)]
+    return [Math.round(c.x + c.width * 0.5), Math.round(c.y + c.height * 0.52)]
   }
   for (const [i, x] of [
     [0, 500],
@@ -253,7 +265,7 @@ test('os canais de contato e o currículo têm destino', async ({ page, request 
 test('os quadradinhos da passagem se movem, e ficam parados com movimento reduzido', async ({
   page,
 }) => {
-  const canvas = page.locator('.trilho.inicio canvas')
+  const canvas = page.locator('.trilho.inicio .cena > canvas')
   const ver = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())
   await page.goto('/')
   await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6))
@@ -263,7 +275,7 @@ test('os quadradinhos da passagem se movem, e ficam parados com movimento reduzi
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
-  await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.6))
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight))
   await expect(page.locator('.apresentacao header')).toHaveCSS('opacity', '1')
   await expect(canvas).toBeHidden()
 })
@@ -271,7 +283,7 @@ test('os quadradinhos da passagem se movem, e ficam parados com movimento reduzi
 test('pelo teclado, o primeiro Tab leva ao menu', async ({ page, isMobile }) => {
   test.skip(isMobile, 'celular não navega com Tab')
   await page.goto('/')
-  const link = page.getByRole('link', { name: 'Projetos', exact: true })
+  const link = page.getByRole('link', { name: 'Serviços', exact: true })
   // Antes de a página ser montada não há onde focar, e a tecla se perderia.
   await expect(link).toBeAttached()
   await page.keyboard.press('Tab')

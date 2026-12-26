@@ -311,7 +311,8 @@ function nomeApagado(pai, d, rotulo) {
 
 // Projetos com o mouse em cima: a imagem aparece no meio da linha (o Figma não segue o ponteiro).
 async function criarPrevia(pg, d) {
-  const LADO = 403
+  const LADO = 288
+  const BOLA = 79
   const dados = d.secoes.find((s) => s.nome === 'Projetos')
   const estados = ['Sem mouse', ...d.linhas.map((l) => l.nome)]
   const lista = estados.map((estado, e) => {
@@ -326,10 +327,8 @@ async function criarPrevia(pg, d) {
       for (const n of f.children) {
         const cy = n.y + n.height / 2
         if (n.type !== 'TEXT' || cy < linha.y || cy > linha.y + linha.h) continue
-        if (n.name === linha.nome) {
-          n.x -= 20
-          n.fills = [{ type: 'SOLID', color: { r: 0.53, g: 0.565, b: 0.64 } }]
-        } else n.x += 14
+        n.opacity = 0.33
+        n.x += n.name === linha.nome ? -21 : 14
       }
     const perto = linha || d.linhas[0]
     const janela = figma.createFrame()
@@ -338,7 +337,7 @@ async function criarPrevia(pg, d) {
     janela.clipsContent = true
     janela.fills = []
     f.appendChild(janela)
-    janela.x = 520
+    janela.x = 640
     janela.y = Math.min(dados.h - LADO, Math.max(0, perto.y + perto.h / 2 - LADO / 2))
     d.linhas.forEach((l, i) => {
       const arte = figma.createFrame()
@@ -355,15 +354,16 @@ async function criarPrevia(pg, d) {
     })
     const selo = figma.createFrame()
     selo.name = 'Selo'
-    selo.resize(78, 68)
-    selo.fills = tinta('noite')
+    selo.resize(BOLA, BOLA)
+    selo.cornerRadius = BOLA / 2
+    selo.fills = tinta('azulMedio')
     f.appendChild(selo)
-    selo.x = janela.x + (LADO - 78) / 2
-    selo.y = janela.y + (LADO - 68) / 2
-    const ver = texto('Ver', 18, 'Medium')
+    selo.x = janela.x + (LADO - BOLA) / 2
+    selo.y = janela.y + (LADO - BOLA) / 2
+    const ver = texto('Ver', 16, 'Medium')
     selo.appendChild(ver)
-    ver.x = (78 - ver.width) / 2
-    ver.y = (68 - ver.height) / 2
+    ver.x = (BOLA - ver.width) / 2
+    ver.y = (BOLA - ver.height) / 2
     if (!linha) janela.opacity = selo.opacity = 0
     return c
   })
@@ -453,17 +453,21 @@ async function criarQueda(pg, d) {
 }
 
 // Depois da chuva: tela branca parada, e cada parte aparece devagar no lugar, como no site.
-function entrada(pg, tela) {
-  const parte = (n) => {
-    if (n.y < 100) return 4
-    if (n.y > H - 150) return 3
-    return n.name.startsWith('APIs') ? 2 : 1
-  }
-  return ['tela em branco', 'primeira linha', 'segunda linha', 'botões'].map((rotulo, passo) => {
+function entrada(pg, tela, dados) {
+  const vez = (i) => dados.itens[i].ordem || 0
+  return [
+    ['tela em branco', -1],
+    ['frase e retrato', 1.5],
+    ['resumo', 2.5],
+    ['botões', 3.1],
+    ['prova', 3.7],
+  ].map(([rotulo, ate], passo) => {
     const f = tela.clone()
     f.name = `${7 + passo}. Entrada: ${rotulo}`
     pg.appendChild(f)
-    for (const n of f.children) if (parte(n) > passo) n.opacity = 0
+    f.children.forEach((n, i) => {
+      if (vez(i) > ate) n.opacity = 0
+    })
     return f
   })
 }
@@ -541,7 +545,7 @@ async function main() {
     queda.set.y = y + Math.max(completa.height, movel.height) + 480
     previa.set.x = x
     previa.set.y = queda.set.y + queda.set.height + 240
-    const passos = entrada(pg, tela)
+    const passos = entrada(pg, tela, desktop.secoes[1])
     feitos.push(...passos)
     passos.forEach((n, i) => {
       n.x = x + (i % 2) * (W + 120)

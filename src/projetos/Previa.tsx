@@ -8,28 +8,32 @@ type Props = {
   ativo: number
 }
 
-/** Imagem do projeto que segue o mouse com atraso. O selo "Ver" é mais rápido que a imagem. */
+/**
+ * Imagem que persegue o mouse, com os mesmos valores do site de Dennis Snellenberg:
+ * a cada 1/120 s a imagem anda 1/12 do caminho, o círculo 1/7 e a palavra "Ver" 1/6.
+ */
 export function Previa({ artes, ativo }: Props) {
   const quadro = useRef<HTMLDivElement>(null)
   const selo = useRef<HTMLDivElement>(null)
   const aberta = ativo >= 0
-  const estavaAberta = useRef(false)
+  const palavra = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const partes = [
-      { el: quadro.current!, passo: 0.1, x: 0, y: 0 },
-      { el: selo.current!, passo: 0.2, x: 0, y: 0 },
+      { el: quadro.current!, passo: 1 / 12, x: 0, y: 0 },
+      { el: selo.current!, passo: 1 / 7, x: 0, y: 0 },
+      { el: palavra.current!, passo: 1 / 6, x: 0, y: 0 },
     ]
     const alvo = { x: 0, y: 0 }
     let id = 0
     let antes = 0
     const andar = (agora: number) => {
       // O mesmo ritmo em telas de 60 e de 144 quadros por segundo.
-      const quadros = antes ? (agora - antes) / 16.7 : 1
+      const quadros = antes ? (agora - antes) / (1000 / 120) : 1
       antes = agora
       let longe = false
       for (const p of partes) {
-        const f = semMovimento() || !estavaAberta.current ? 1 : 1 - (1 - p.passo) ** quadros
+        const f = semMovimento() ? 1 : 1 - (1 - p.passo) ** quadros
         p.x += (alvo.x - p.x) * f
         p.y += (alvo.y - p.y) * f
         p.el.style.translate = `${p.x}px ${p.y}px`
@@ -51,11 +55,6 @@ export function Previa({ artes, ativo }: Props) {
     }
   }, [])
 
-  // Fechada, acompanha o mouse sem atraso: abre sempre onde ele está.
-  useEffect(() => {
-    estavaAberta.current = aberta
-  }, [aberta])
-
   // Ao fechar, continua mostrando o último projeto enquanto encolhe.
   const fita = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -76,7 +75,10 @@ export function Previa({ artes, ativo }: Props) {
         </div>
       </div>
       <div className="segue" ref={selo}>
-        <span className="selo">Ver</span>
+        <span className="selo" />
+      </div>
+      <div className="segue" ref={palavra}>
+        <span className="palavra">Ver</span>
       </div>
     </div>
   )

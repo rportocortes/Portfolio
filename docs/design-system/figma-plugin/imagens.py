@@ -52,7 +52,7 @@ for nome, d in dados.items():
         d['passos'][tipo] = passos
         print(nome, tipo, len(d['chuva'][tipo]) // 1024, 'KB')
 b = io.BytesIO()
-r = Image.open(f'{aqui}/../../../src/sobre/retrato.png')
+r = Image.open(f'{aqui}/../../../src/apresentacao/retrato.png')
 r.resize((r.width * 8, r.height * 8), Image.NEAREST).save(b, 'PNG', optimize=True)
 codigo = open(f'{aqui}/code.js', encoding='utf8').read()
 assert codigo.count('/* DADOS */ null') == 1

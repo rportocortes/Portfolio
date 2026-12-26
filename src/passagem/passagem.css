@@ -14,6 +14,8 @@
   height: var(--curso);
 }
 .trilho.contato {
+  /* Por cima da imagem que segue o mouse em Projetos. */
+  z-index: 3;
   /* O link do menu leva até o fim da passagem, onde o conteúdo já está na tela. */
   scroll-margin-top: calc(-1 * var(--curso));
 }

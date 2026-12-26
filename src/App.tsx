@@ -6,7 +6,7 @@ import { Contato, Rodape } from './contato/Contato'
 import { Projetos } from './projetos/Projetos'
 import { ligarRolagemSuave } from './rolagem'
 import { Servicos } from './servicos/Servicos'
-import { Sobre } from './sobre/Sobre'
+import { Trajetoria } from './trajetoria/Trajetoria'
 import { semMovimento } from './movimento'
 
 export function App() {
@@ -26,9 +26,9 @@ export function App() {
       <main>
         <Abertura revelada={revelada} aoFicarPronta={aoFicarPronta} />
         <Apresentacao />
-        <Projetos />
         <Servicos />
-        <Sobre />
+        <Trajetoria />
+        <Projetos />
         <Contato />
       </main>
       <Rodape />

@@ -31,7 +31,7 @@ O plugin em `figma-plugin/` refaz a abertura e as landings (computador e celular
 
 Estas regras valem no lugar das anteriores quando houver diferença.
 
-- A primeira tela é só o nome, no centro, e um "Scroll Down" colado no último "o", que aparece, some aos poucos e volta até a pessoa rolar. O nome nunca se move: nem com o mouse, nem com a rolagem. Ela fica sozinha: menu, frase e botões ficam em uma segunda tela, branca. Com a rolagem, uma chuva de pixels cai por cima do nome, coluna por coluna, do preto pelos três azuis até o branco, e a tela fica parada. Aí a segunda tela aparece no mesmo lugar, devagar e sem se mover: frase, botões e menu, um depois do outro (1,6 s cada). A tela fica presa enquanto isso. Se a rolagem para no meio, os quadrados continuam se mexendo; com movimento reduzido, não há chuva e uma tela vem depois da outra. O mouse só acende o nome com a página toda no topo.
+- A primeira tela é só o nome, no centro, e um "Scroll Down" colado no último "o", que aparece, some aos poucos e volta até a pessoa rolar. O nome nunca se move: nem com o mouse, nem com a rolagem. Ela fica sozinha: menu, frase e botões ficam em uma segunda tela, branca. Com a rolagem, uma chuva de pixels cai por cima do nome, coluna por coluna, do preto pelos três azuis até o branco, e a tela fica parada. Aí a segunda tela aparece no mesmo lugar, devagar e sem se mover: frase, resumo, botões, prova e menu, um depois do outro (1,6 s cada), enquanto o retrato se forma ponto por ponto. A tela fica presa enquanto isso. Se a rolagem para no meio, os quadrados continuam se mexendo; com movimento reduzido, não há chuva e uma tela vem depois da outra. O mouse só acende o nome com a página toda no topo.
 - O fundo é preto neutro (`#0A0A0C`). Apagado, o nome é só um contorno duplo, cerca de 15 tons acima do fundo. As letras são lisas: o volume vem do degradê da luz e da segunda camada do contorno.
 - Na entrada, o contorno se desenha letra por letra em 1 segundo, junto com a varredura de luz.
 - Pelo teclado, o primeiro Tab leva ao menu da segunda tela. Com movimento reduzido, a frase já aparece pronta.
@@ -39,9 +39,11 @@ Estas regras valem no lugar das anteriores quando houver diferença.
 
 ## Resto da página
 
-- Projetos é uma lista com nomes grandes. Com o mouse em cima, a linha se afasta e a imagem do projeto segue o ponteiro com atraso (o selo "Ver" chega antes). No toque, a imagem fica dentro da lista. No Figma, a imagem aparece no meio da linha, porque lá não dá para seguir o ponteiro.
-- Depois: O que eu faço (cada serviço com as suas tecnologias), Sobre mim (com a trajetória), Contato e rodapé. É a mesma ordem do menu.
-- No fim de Sobre mim, a mesma chuva cai do branco para o azul `#1F5FC8` e o Contato aparece no lugar.
+- A segunda tela é o "sobre mim": diz quem é o Rafael, onde trabalha e o prêmio que ganhou. Os pontos do retrato acendem por onde o mouse passa.
+- O menu acompanha a página no computador, marca a seção atual com um pixel, some durante a chuva e fica branco no azul do contato. No celular, fica só no início.
+- Depois: O que eu faço (três cenas animadas em pixels, cada uma com as suas tecnologias), Trajetória (linha do tempo), Projetos, Contato e rodapé. A ordem veio da pesquisa em portfólios de desenvolvedores: quem é, o que faz, por onde passou e o que construiu.
+- Projetos é uma lista com nomes grandes. Com o mouse em cima, a imagem segue o ponteiro com os tempos e curvas medidos no site de Dennis Snellenberg, em tamanho menor. No toque, a imagem fica dentro da lista. No Figma, ela aparece no meio da linha, porque lá não dá para seguir o ponteiro.
+- No fim de Projetos, a mesma chuva cai do branco para o azul `#1F5FC8` e o Contato aparece no lugar.
 
 ## Rolagem
 

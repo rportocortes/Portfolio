@@ -60,6 +60,10 @@
   background: var(--azul-claro);
   color: var(--noite);
 }
+.arte.escuro {
+  background: var(--noite);
+  color: var(--azul-claro);
+}
 .arte svg {
   width: 68%;
   fill: currentcolor;
@@ -70,18 +74,24 @@
   display: none;
 }
 
-/* Com mouse: a linha se afasta e a imagem aparece junto do ponteiro. */
+/* Com mouse: tempos e curvas medidos no site de Dennis Snellenberg. */
 @media (hover: hover) and (pointer: fine) and (min-width: 901px) {
+  .projetos {
+    --abre: 0.4s cubic-bezier(0.34, 1, 0.64, 1);
+    --fecha: 0.4s cubic-bezier(0.36, 0, 0.66, 0);
+  }
   .projetos h3,
   .detalhe {
     transition:
-      translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
-      margin 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
-      color 0.3s;
+      translate 0.3s cubic-bezier(0.7, 0, 0.3, 1),
+      margin 0.3s cubic-bezier(0.7, 0, 0.3, 1),
+      opacity 0.3s cubic-bezier(0.7, 0, 0.3, 1);
+  }
+  .projetos li:hover :is(h3, .detalhe) {
+    opacity: 0.33;
   }
   .projetos li:hover h3 {
-    color: #8790a3;
-    translate: -20px 0;
+    translate: -21px 0;
   }
   /* Com margem, e não translate, que prenderia a área clicável da linha a este bloco. */
   .projetos li:hover .detalhe {
@@ -98,40 +108,44 @@
     pointer-events: none;
   }
   .janela,
-  .selo {
+  .selo,
+  .palavra {
     position: absolute;
-    translate: -50% -50%;
     scale: 0;
     visibility: hidden;
     transition:
-      scale 0.4s cubic-bezier(0.3, 0, 0.2, 1),
+      scale var(--fecha),
       visibility 0s 0.4s;
   }
-  .aberta .janela,
-  .aberta .selo {
+  .aberta :is(.janela, .selo, .palavra) {
     scale: 1;
     visibility: visible;
-    transition: scale 0.4s cubic-bezier(0.3, 0, 0.2, 1);
+    transition: scale var(--abre);
   }
   .janela {
-    width: clamp(300px, 28vw, 520px);
+    width: clamp(180px, 20vw, 320px);
     aspect-ratio: 1;
     overflow: hidden;
+    translate: -50% -52%;
   }
   .fita {
     height: 100%;
-    transition: translate 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+    transition: translate 0.6s cubic-bezier(0.455, 0.03, 0.515, 0.955);
   }
   .fita .arte {
     height: 100%;
   }
   .selo {
-    padding: 22px 24px;
-    background: var(--noite);
+    width: clamp(60px, 5.5vw, 80px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--azul-medio);
+    translate: -50% -60%;
+  }
+  .palavra {
     color: var(--branco);
-    font-size: 18px;
     font-weight: 500;
-    line-height: 24px;
+    translate: -50% -70%;
   }
 }
 /* No toque não há ponteiro para seguir: a imagem fica dentro da lista. */
@@ -152,7 +166,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .projetos :is(h3, .detalhe, .janela, .selo, .fita) {
+  .projetos :is(h3, .detalhe, .janela, .selo, .palavra, .fita) {
     transition: none !important;
   }
 }

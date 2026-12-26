@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { semMovimento } from '../movimento'
+import { CHUVA, PalcoPronto } from './ordem'
 import { pintar, type Tipo } from './pixels'
 import './passagem.css'
-
-/** Parte do trilho em que a chuva cai. No resto, a tela fica parada e o conteúdo aparece. */
-const CHUVA = 0.62
 
 type Props = {
   id?: string
@@ -97,7 +95,7 @@ export function Palco({ id, tipo, children }: Props) {
     >
       <div className="cena" onFocus={aoFocar} ref={cena}>
         <canvas ref={canvas} aria-hidden="true" />
-        {children}
+        <PalcoPronto.Provider value={pronta}>{children}</PalcoPronto.Provider>
       </div>
     </div>
   )

@@ -1,0 +1,72 @@
+.trajetoria {
+  display: grid;
+  grid-template-columns: 5fr 8fr;
+  gap: 40px;
+  align-items: start;
+}
+.trajetoria h2 {
+  position: sticky;
+  top: 112px;
+}
+.trajetoria ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trajetoria li {
+  position: relative;
+  padding: 0 0 clamp(48px, 5vw, 88px) 56px;
+  font-size: 18px;
+}
+/* O fio pontilhado liga um quadrado ao outro. */
+.trajetoria li::before {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--azul);
+  background: var(--branco);
+  content: '';
+}
+.trajetoria li.atual::before {
+  background: var(--azul);
+}
+.trajetoria li:not(:last-child)::after {
+  position: absolute;
+  top: 30px;
+  bottom: 2px;
+  left: 6px;
+  width: 4px;
+  background: repeating-linear-gradient(var(--azul-claro) 0 4px, transparent 4px 12px);
+  content: '';
+}
+.trajetoria li:last-child {
+  padding-bottom: 0;
+}
+.quando {
+  display: block;
+  color: var(--azul);
+  font-weight: 500;
+}
+.trajetoria h3 {
+  margin: 8px 0 12px;
+}
+.trajetoria strong {
+  font-weight: 500;
+}
+.trajetoria li p {
+  margin-top: 4px;
+}
+
+@media (max-width: 900px) {
+  .trajetoria {
+    grid-template-columns: 1fr;
+  }
+  .trajetoria h2 {
+    position: static;
+  }
+  .trajetoria li {
+    padding-left: 40px;
+  }
+}

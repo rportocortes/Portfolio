@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Arte } from './Arte'
-import { CARRO, LISTA } from './desenhos'
+import { CARRO, LISTA, ROBO } from './desenhos'
 import { Previa } from './Previa'
 import './projetos.css'
 
@@ -14,6 +14,16 @@ const PROJETOS = [
     href: 'https://www.linkedin.com/feed/update/urn:li:activity:7457610548852035584/',
     arte: CARRO,
     cor: 'azul',
+  },
+  {
+    nome: 'IvyAIDevelopment',
+    resumo: 'Desenvolvimento com agentes de IA',
+    texto:
+      'Método de Ivy Gabriel para criar software com agentes no Claude Code, com testes, revisão e aprovação humana. Uso no dia a dia e ajudo a construir.',
+    link: 'Ver repositório do método',
+    href: 'https://github.com/ivygabriell/IvyAIDevelopment',
+    arte: ROBO,
+    cor: 'escuro',
   },
   {
     nome: 'Gerenciador de Tarefas',
