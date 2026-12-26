@@ -28,7 +28,7 @@ export function Abertura({ revelada, aoFicarPronta }: Props) {
     window.addEventListener('scroll', rolar, { passive: true })
 
     // As letras da luz são desenhadas com a fonte da página, então ela precisa ter chegado.
-    const fonte = document.fonts?.load('500 100px "Inter Tight Variable"', 'Rafael Porto')
+    const fonte = document.fonts?.load('500 100px "Geist Variable"', 'Rafael Porto')
     void Promise.resolve(fonte)
       .catch(() => undefined)
       .then(() => {

@@ -29,7 +29,7 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 0.84;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   animation: surgir 0.3s ease-out;
 }
 /* Cada dígito é uma fita de 0 a 9 vista por uma janela da altura de um número. */

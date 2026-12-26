@@ -20,7 +20,7 @@
 .servicos h3 {
   font-size: clamp(40px, 5vw, 96px);
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
 }
 .servicos li p {
   max-width: 520px;

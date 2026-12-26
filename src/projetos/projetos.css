@@ -20,7 +20,7 @@
 .projetos h3 {
   font-size: clamp(44px, 6.2vw, 120px);
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
 }
 .detalhe {
   font-size: 18px;
@@ -171,9 +171,9 @@
   }
 }
 /* Nas telas mais estreitas, o nome mais longo não cabia em uma linha. */
-@media (max-width: 359px) {
+@media (max-width: 420px) {
   .projetos h3 {
-    font-size: 12.5vw;
+    font-size: 10.6vw;
   }
 }
 @media (prefers-reduced-motion: reduce) {

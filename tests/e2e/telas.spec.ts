@@ -124,3 +124,30 @@ for (const [largura, altura] of [
     expect(await ate('.azulada', '.canais')).toBeLessThanOrEqual(altura)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(largura)
   })
+
+for (const [largura, altura] of [
+  [320, 568],
+  [390, 844],
+  [844, 390],
+  [768, 1024],
+  [1440, 900],
+])
+  test(`em ${largura}x${altura}, o nome respeita a margem e a frase tem no máximo três linhas`, async ({
+    page,
+  }) => {
+    await abrir(page, largura, altura)
+    await page.evaluate(() => document.fonts.ready)
+    const medida = await page.evaluate(() => {
+      const faixa = document.createRange()
+      const h1 = document.querySelector('h1')!
+      faixa.selectNodeContents(h1)
+      const margem = document.querySelector('.nome')!.getBoundingClientRect()
+      const frase = document.querySelector<HTMLElement>('.frase')!
+      return {
+        sobra: faixa.getBoundingClientRect().right - margem.right,
+        linhas: frase.offsetHeight / parseFloat(getComputedStyle(frase).lineHeight),
+      }
+    })
+    expect(medida.sobra).toBeLessThanOrEqual(1)
+    expect(Math.round(medida.linhas)).toBeLessThanOrEqual(3)
+  })

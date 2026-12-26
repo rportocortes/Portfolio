@@ -32,3 +32,9 @@
 .menu :is(a, button):hover {
   color: var(--azul);
 }
+@media (max-width: 359px) {
+  .menu {
+    gap: 10px;
+    font-size: 15px;
+  }
+}

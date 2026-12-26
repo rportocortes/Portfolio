@@ -16,10 +16,10 @@
 .frase {
   align-self: center;
   margin: 0;
-  font-size: min(8.8vw, 21svh);
+  font-size: min(8.3vw, 21svh);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
 }
 .frase span {
   display: block;
@@ -60,7 +60,7 @@
 }
 @media (max-width: 700px) and (orientation: portrait) {
   .frase {
-    font-size: 14vw;
+    font-size: 12.8vw;
   }
 }
 @media (max-height: 480px) and (orientation: landscape) {

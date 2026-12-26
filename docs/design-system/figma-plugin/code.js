@@ -4,7 +4,7 @@
 const DADOS = /* DADOS */ null
 const PAGINA = 'Portfolio'
 const MARCA = 'abertura-v2'
-const FAM = 'Inter Tight'
+const FAM = 'Geist'
 const W = 1440
 const H = 900
 const L = 60
@@ -116,15 +116,15 @@ async function criarLuz(pg) {
   return { set, v }
 }
 
-const NOME = 288
+const NOME = 249
 const PROFUNDIDADE = 8
 
 // "Rafael Porto" no centro. O "r" fica a 8 px do "t", como no site (o Figma soma o ajuste da fonte).
 function criarNome(f) {
-  const t = texto('Rafael Porto', NOME, 'Medium', { linha: 95, espaco: -6 })
-  t.setRangeLetterSpacing(9, 10, { unit: 'PERCENT', value: -0.4 })
+  const t = texto('Rafael Porto', NOME, 'Medium', { linha: 95, espaco: -3 })
+  t.setRangeLetterSpacing(9, 10, { unit: 'PERCENT', value: -1 })
   f.appendChild(t)
-  t.x = 40 - NOME * 0.06
+  t.x = 40 - NOME * 0.078
   t.y = (H - t.height) / 2
   return t
 }
@@ -145,7 +145,7 @@ function carregamento(pg) {
   const tam = 230
   const alt = tam * 0.84
   const larg = tam * 0.6
-  const pct = texto('%', tam, 'Medium', { linha: 84, espaco: -5 })
+  const pct = texto('%', tam, 'Medium', { linha: 84, espaco: -4 })
   f.appendChild(pct)
   pct.x = W - 40 - pct.width
   pct.y = 40
@@ -235,7 +235,7 @@ function abertura(pg, nome, luz, tipo) {
   f.appendChild(cima)
   f.appendChild(baixo)
   baixo.x = W - 40 - baixo.width
-  baixo.y = 390 - baixo.height
+  baixo.y = 397 - baixo.height
   cima.x = baixo.x - 24
   cima.y = baixo.y - cima.height
   return f
@@ -291,10 +291,10 @@ function nomeApagado(pai, d, rotulo) {
     [0, 0.14],
   ]) {
     const linhas = letras.map((i) => {
-      const t = texto(i.texto, i.tam, 'Medium', { espaco: -6 })
+      const t = texto(i.texto, i.tam, 'Medium', { espaco: -3 })
       t.lineHeight = { unit: 'PIXELS', value: i.alt }
       const r = i.texto.indexOf('rto')
-      if (r >= 0) t.setRangeLetterSpacing(r, r + 1, { unit: 'PERCENT', value: -0.4 })
+      if (r >= 0) t.setRangeLetterSpacing(r, r + 1, { unit: 'PERCENT', value: -1 })
       f.appendChild(t)
       t.x = i.x + desvio
       t.y = i.y + desvio

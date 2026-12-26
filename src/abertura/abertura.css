@@ -38,7 +38,7 @@
   position: absolute;
   right: 0;
   /* Encosta no alto do último "o": o topo das minúsculas fica 28% da fonte abaixo do topo da linha. */
-  bottom: calc(100% - 20vw * 0.28 + 4px);
+  bottom: calc(100% - 17.3vw * 0.28 + 4px);
   margin: 0;
   color: var(--azul-medio);
   font-size: clamp(18px, 1.5vw, 24px);
@@ -56,17 +56,17 @@
   opacity: 0;
 }
 .abertura h1 {
-  margin: 0 0 0 -0.06em;
+  margin: 0 0 0 -0.078em;
   color: var(--azul-medio);
-  font-size: 20vw;
+  font-size: 17.3vw;
   font-weight: 500;
   line-height: 0.95;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.03em;
   white-space: nowrap;
 }
 /* O "r" e o "t" se encostavam com o espaçamento apertado do nome. */
 .folga {
-  letter-spacing: 0.024em;
+  letter-spacing: -0.01em;
 }
 /* Com a luz ligada, quem desenha as letras é o canvas; o texto continua aqui para leitura e seleção. */
 .com-luz h1 {
@@ -76,7 +76,7 @@
 /* Deitado, o nome fica em uma linha: em duas, não caberia na altura. */
 @media (max-width: 700px) and (orientation: portrait) {
   .abertura h1 {
-    font-size: 34vw;
+    font-size: 30vw;
     line-height: 0.88;
   }
   /* No celular, fica à direita do último "o", onde há espaço. */
