@@ -32,7 +32,9 @@ for (const [largura, altura] of [
   test(`em ${largura}x${altura}, nada passa da largura da tela`, async ({ page }) => {
     await abrir(page, largura, altura)
     const largas = await page
-      .locator('.abertura h1, .trajetoria *, .projetos ul, .projetos li, .projetos li *')
+      .locator(
+        '.abertura h1, .trajetoria *, .formacao *, .campo *, .projetos ul, .projetos li, .projetos li *',
+      )
       .evaluateAll((partes, w) => {
         const passam = partes.filter((e) => e.getBoundingClientRect().right > w + 0.5)
         return passam.map((e) => `${e.tagName} ${e.textContent}`)
@@ -120,8 +122,5 @@ for (const [largura, altura] of [
       )
     expect(await ate('.campo', '.acoes')).toBeLessThanOrEqual(altura)
     expect(await ate('.azulada', '.canais')).toBeLessThanOrEqual(altura)
-    // Lado a lado, texto e desenho cabem inteiros.
-    if (largura > 700 || largura > altura)
-      expect(await ate('.campo', '.maquina')).toBeLessThanOrEqual(altura)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(largura)
   })

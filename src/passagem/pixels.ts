@@ -65,7 +65,7 @@ export const BORDAS = {
   paraGelo: [BRANCO, CLARO, GELO],
   paraNoite: [GELO, CLARO, MEDIO, AZUL, NOITE],
   paraBranco: [NOITE, AZUL, MEDIO, CLARO, BRANCO],
-  faixa: [BRANCO, CLARO, AZUL, CLARO, BRANCO],
+  geloParaBranco: [GELO, CLARO, BRANCO],
 }
 export type TipoBorda = keyof typeof BORDAS
 

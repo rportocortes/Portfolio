@@ -3,7 +3,6 @@ import './trajetoria.css'
 
 const LUGARES = [
   { onde: 'Engrenagem Digital', atual: true },
-  { onde: 'SENAI Fatesg', atual: true },
   { onde: 'Distral Sorvetes', atual: false },
 ]
 

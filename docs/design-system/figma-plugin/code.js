@@ -452,15 +452,12 @@ async function criarQueda(pg, d) {
   return { set, passos }
 }
 
-// Depois da chuva: tela branca parada, e cada parte aparece devagar no lugar, como no site.
+// Depois da chuva: tela branca parada, e o início aparece inteiro, de uma vez, como no site.
 function entrada(pg, tela, dados) {
   const vez = (i) => dados.itens[i].ordem || 0
   return [
     ['tela em branco', -1],
-    ['frase e desenho', 1.5],
-    ['resumo', 2],
-    ['botões', 2.5],
-    ['cabeçalho', 3],
+    ['início completo', 0],
   ].map(([rotulo, ate], passo) => {
     const f = tela.clone()
     f.name = `${7 + passo}. Entrada: ${rotulo}`

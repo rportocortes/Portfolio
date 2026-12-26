@@ -123,7 +123,9 @@ function lerSecoes() {
     ['.tecnologias', 'Tecnologias'],
     ['.borda.paraBranco'],
     ['.trajetoria', 'Trajetória'],
-    ['.borda.faixa'],
+    ['.trajetoria + .borda'],
+    ['.formacao', 'Formação'],
+    ['.formacao + .borda'],
     ['.projetos', 'Projetos'],
     ['.azulada', 'Contato'],
   ].map(([s, nome]) => {

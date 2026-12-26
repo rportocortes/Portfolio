@@ -3,13 +3,7 @@ const pt = {
   titulo: 'Rafael Porto | Desenvolvedor Back-End',
   descricao:
     'Rafael Porto, desenvolvedor Back-End em Anápolis. APIs, integrações entre sistemas e automações com IA.',
-  menu: {
-    nome: 'Principal',
-    cargo: 'Desenvolvedor Back-End',
-    lugar: 'Anápolis, Goiás',
-    agora: 'agora',
-    idioma: 'Idioma',
-  },
+  menu: { nome: 'Principal' },
   secoes: {
     servicos: 'Serviços',
     tecnologias: 'Tecnologias',
@@ -19,23 +13,11 @@ const pt = {
   },
   inicio: {
     rotulo: 'Início',
-    frase: ['Você vê a tela.', 'Eu faço o resto', 'funcionar.'],
+    frase: ['Você vê a tela.', 'Eu faço o resto funcionar.'],
     resumo:
-      'Sou desenvolvedor Back-End na Engrenagem Digital. Crio APIs, ligo sistemas que não se falavam e automatizo com IA o trabalho que ninguém quer repetir.',
+      'Sou desenvolvedor Back-End na Engrenagem Digital. Crio APIs, integrações e automações com IA.',
     falar: 'Falar comigo',
     curriculo: 'Baixar currículo',
-  },
-  maquina: {
-    descricao:
-      'Um pedido sai da tela, passa pela API, é guardado no banco, vai para a IA e a resposta volta para a tela.',
-    nos: ['Tela', 'API', 'Banco', 'IA'],
-    passos: [
-      'Alguém clica em enviar.',
-      'A API confere e aplica a regra.',
-      'O banco guarda o dado.',
-      'A IA cuida da parte repetitiva.',
-    ],
-    botao: 'Mandar um pedido',
   },
   servicos: {
     titulo: 'O que eu faço',
@@ -75,13 +57,17 @@ const pt = {
       texto:
         'Crio funcionalidades, corrijo bugs e cuido de integrações, automações e soluções de IA em aplicações SaaS.',
     },
-    {
-      quando: 'Set 2025 – dez 2027',
-      papel: 'Análise e Desenvolvimento de Sistemas',
-      texto: 'Curso superior de tecnologia, em andamento.',
-    },
     { quando: 'Dez 2024 – jun 2025', papel: 'Auxiliar de Produção e Logística', texto: '' },
   ],
+  formacao: {
+    titulo: 'Formação',
+    faculdade: 'Faculdade',
+    curso: 'Análise e Desenvolvimento de Sistemas',
+    quando: 'Set 2025 – dez 2027, em andamento',
+    certificados: 'Certificados',
+    premio: '1º lugar com a equipe AutoCare',
+    ia: 'Fundamentos de IA generativa',
+  },
   projetos: {
     ver: 'Ver',
     itens: [
@@ -121,13 +107,7 @@ const en: typeof pt = {
   titulo: 'Rafael Porto | Back-End Developer',
   descricao:
     'Rafael Porto, Back-End developer in Anápolis, Brazil. APIs, system integrations and AI automations.',
-  menu: {
-    nome: 'Main',
-    cargo: 'Back-End Developer',
-    lugar: 'Anápolis, Brazil',
-    agora: 'now',
-    idioma: 'Language',
-  },
+  menu: { nome: 'Main' },
   secoes: {
     servicos: 'Services',
     tecnologias: 'Tech stack',
@@ -137,23 +117,11 @@ const en: typeof pt = {
   },
   inicio: {
     rotulo: 'Intro',
-    frase: ['You see the screen.', 'I make the rest', 'of it work.'],
+    frase: ['You see the screen.', 'I make the rest of it work.'],
     resumo:
-      'I’m a Back-End developer at Engrenagem Digital. I build APIs, connect systems that never talked to each other and use AI to automate the work nobody wants to repeat.',
+      'I’m a Back-End developer at Engrenagem Digital. I build APIs, integrations and AI automations.',
     falar: 'Get in touch',
     curriculo: 'Résumé (Portuguese)',
-  },
-  maquina: {
-    descricao:
-      'A request leaves the screen, goes through the API, is stored in the database, reaches the AI and the answer returns to the screen.',
-    nos: ['Screen', 'API', 'Database', 'AI'],
-    passos: [
-      'Someone hits send.',
-      'The API checks it and applies the rule.',
-      'The database stores the data.',
-      'AI handles the repetitive part.',
-    ],
-    botao: 'Send a request',
   },
   servicos: {
     titulo: 'What I do',
@@ -193,13 +161,17 @@ const en: typeof pt = {
       texto:
         'I build features, fix bugs and take care of integrations, automations and AI solutions in SaaS applications.',
     },
-    {
-      quando: 'Sep 2025 – Dec 2027',
-      papel: 'Systems Analysis and Development',
-      texto: 'Technology degree, in progress.',
-    },
     { quando: 'Dec 2024 – Jun 2025', papel: 'Production and Logistics Assistant', texto: '' },
   ],
+  formacao: {
+    titulo: 'Education',
+    faculdade: 'College',
+    curso: 'Systems Analysis and Development',
+    quando: 'Sep 2025 – Dec 2027, in progress',
+    certificados: 'Certificates',
+    premio: '1st place with the AutoCare team',
+    ia: 'Generative AI fundamentals',
+  },
   projetos: {
     ver: 'View',
     itens: [

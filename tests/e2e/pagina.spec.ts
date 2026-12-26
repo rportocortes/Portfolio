@@ -11,8 +11,19 @@ async function irParaSegundaTela(page: Page) {
       trilho.offsetHeight - trilho.querySelector<HTMLElement>('.cena')!.offsetHeight,
     )
   })
-  // O menu é o último a aparecer.
   await expect(page.locator('.apresentacao header')).toHaveCSS('opacity', '1')
+}
+
+/** Confere o título na tela e mede a seção com o conteúdo já inteiro, e não no meio do aparecimento. */
+async function semViolacaoEm(page: Page, id: string, titulo: string) {
+  await expect(page.getByRole('heading', { level: 2, name: titulo })).toBeInViewport()
+  for (const parte of await page.locator(`#${id} .surge`).all())
+    await expect(parte).toHaveCSS('opacity', '1')
+  const { violations } = await new AxeBuilder({ page })
+    .include(`#${id}`)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
 }
 
 test('abre sem erros no console', async ({ page }) => {
@@ -52,7 +63,7 @@ test('com movimento reduzido, o nome fica aceso e parado', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(59, 128, 232)')
   await expect(page.locator('.palco')).not.toHaveClass(/com-luz/)
   await expect(page.locator('.abertura canvas')).toBeHidden()
-  await expect(page.locator('.frase .linha').last()).toHaveCSS('opacity', '1')
+  await expect(page.locator('.frase')).toHaveCSS('opacity', '1')
 })
 
 test('o "Scroll Down" aparece, some e volta', async ({ page }) => {
@@ -106,46 +117,50 @@ test('o início diz o que o Rafael faz, e "Falar comigo" leva ao contato', async
   await page.goto('/')
   await irParaSegundaTela(page)
   await expect(page.getByText('Sou desenvolvedor Back-End na Engrenagem Digital')).toBeInViewport()
-  await expect(page.getByRole('img', { name: /Um pedido sai da tela/ })).toBeInViewport()
   await page.getByRole('link', { name: 'Falar comigo' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Vamos conversar?' })).toBeInViewport()
 })
 
-test('"Mandar um pedido" faz o pedido passar pela API', async ({ page }) => {
-  await page.goto('/')
-  await irParaSegundaTela(page)
-  await page.getByRole('button', { name: 'Mandar um pedido' }).click()
-  await expect(page.getByText('Alguém clica em enviar.')).toBeVisible()
-  await expect(page.getByText('A API confere e aplica a regra.')).toBeVisible()
-})
-
-test('na descida, a página espera a segunda tela aparecer inteira', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'celular não tem rodinha')
+test('o início aparece de uma vez e fica inteiro na tela antes de a página seguir', async ({
+  page,
+}) => {
   await page.goto('/')
   await expect(page.getByRole('progressbar')).toHaveCount(0)
-  const fim = await page.evaluate(
-    () => document.querySelector('.trilho.inicio')!.getBoundingClientRect().bottom - innerHeight,
-  )
-  const y = () => page.evaluate(() => window.scrollY)
-  await page.mouse.move(400, 300)
-  // Rola bem mais do que o necessário: não pode passar da segunda tela.
-  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 300)
-  await expect.poll(async () => Math.abs((await y()) - fim)).toBeLessThanOrEqual(1)
-  await page.mouse.wheel(0, 900)
-  await expect(page.locator('.trilho.inicio')).toHaveClass(/pronta/)
-  expect(await y()).toBeLessThanOrEqual(fim + 1)
-  // Depois que tudo apareceu, segue normalmente.
-  await expect(page.locator('.trilho.inicio')).toHaveClass(/vista/)
-  for (const parte of await page.locator('#inicio .surge').all())
-    await expect(parte).toHaveCSS('opacity', '1')
-  await page.mouse.wheel(0, 400)
-  await expect.poll(y).toBeGreaterThan(fim + 300)
+  const trilho = page.locator('.trilho.inicio')
+  // Com a chuva recém-terminada e no fim do trecho parado, a tela é a mesma.
+  for (const fracao of [0.75, 0.98]) {
+    await trilho.evaluate((t: HTMLElement, f) => {
+      const curso = t.offsetHeight - t.querySelector<HTMLElement>('.cena')!.offsetHeight
+      const topo = t.getBoundingClientRect().top + window.scrollY
+      window.scrollTo({ top: topo + curso * f, behavior: 'instant' })
+    }, fracao)
+    await expect(trilho).toHaveClass(/pronta/)
+    for (const parte of ['.menu', '.frase', '.base']) {
+      await expect(page.locator(parte)).toHaveCSS('opacity', '1')
+      await expect(page.locator(parte)).toBeInViewport({ ratio: 0.99 })
+    }
+  }
+})
+
+test('a trajetória tem só trabalho, e a formação tem faculdade e certificados', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('#trajetoria').getByRole('heading', { level: 3 })).toHaveText([
+    'Engrenagem Digital',
+    'Distral Sorvetes',
+  ])
+  await expect(page.locator('#formacao').getByRole('heading', { level: 3 })).toHaveText([
+    'SENAI Fatesg',
+    'Getting Started with Generative AI',
+    'Startup Weekend Anápolis',
+  ])
 })
 
 test('o cabeçalho fica no início e não desce com a página', async ({ page }) => {
   await page.goto('/')
   await irParaSegundaTela(page)
-  for (const id of ['servicos', 'trajetoria', 'projetos', 'contato']) {
+  for (const id of ['servicos', 'trajetoria', 'formacao', 'projetos', 'contato']) {
     await page.locator(`#${id}`).evaluate((e) => e.scrollIntoView({ behavior: 'instant' }))
     await expect(page.locator('.menu')).not.toBeInViewport()
   }
@@ -161,6 +176,7 @@ test('troca para inglês, lembra da escolha e volta para português', async ({ p
     'What I do',
     'Tech stack',
     'Journey',
+    'Education',
     'Projects',
     'Let’s talk',
   ])
@@ -237,27 +253,27 @@ test('Projetos mostra os três projetos com seus links, sem violação WCAG AA',
 })
 
 for (const [item, id, titulo] of [
-  ['Serviços', 'servicos', 'O que eu faço'],
-  ['Tecnologias', 'tecnologias', 'Tecnologias'],
-  ['Trajetória', 'trajetoria', 'Trajetória'],
   ['Projetos', 'projetos', 'Projetos'],
   ['Contato', 'contato', 'Vamos conversar?'],
 ])
   test(`o menu leva até ${item}, sem violação WCAG AA`, async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('progressbar')).toHaveCount(0)
-    const link = page.getByRole('navigation').getByRole('link', { name: item, exact: true })
     await irParaSegundaTela(page)
-    await link.click()
-    await expect(page.getByRole('heading', { level: 2, name: titulo })).toBeInViewport()
-    // Mede o contraste com o conteúdo inteiro na tela, e não no meio do aparecimento.
-    for (const parte of await page.locator(`#${id} .surge`).all())
-      await expect(parte).toHaveCSS('opacity', '1')
-    const { violations } = await new AxeBuilder({ page })
-      .include(`#${id}`)
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze()
-    expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([])
+    await page.getByRole('navigation').getByRole('link', { name: item, exact: true }).click()
+    await semViolacaoEm(page, id, titulo)
+  })
+
+for (const [id, titulo] of [
+  ['servicos', 'O que eu faço'],
+  ['tecnologias', 'Tecnologias'],
+  ['trajetoria', 'Trajetória'],
+  ['formacao', 'Formação'],
+])
+  test(`a seção ${titulo} não tem violação WCAG AA`, async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('progressbar')).toHaveCount(0)
+    await page.locator(`#${id}`).evaluate((e) => e.scrollIntoView())
+    await semViolacaoEm(page, id, titulo)
   })
 
 test('a rodinha desliza até o ponto certo, e uma tecla assume o controle', async ({
@@ -355,7 +371,7 @@ test('os quadradinhos da passagem se movem, e ficam parados com movimento reduzi
 test('pelo teclado, o primeiro Tab leva ao menu', async ({ page, isMobile }) => {
   test.skip(isMobile, 'celular não navega com Tab')
   await page.goto('/')
-  const link = page.getByRole('link', { name: 'Serviços', exact: true })
+  const link = page.getByRole('navigation').getByRole('link', { name: 'Projetos', exact: true })
   // Antes de a página ser montada não há onde focar, e a tecla se perderia.
   await expect(link).toBeAttached()
   await page.keyboard.press('Tab')

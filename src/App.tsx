@@ -4,6 +4,7 @@ import { Apresentacao } from './apresentacao/Apresentacao'
 import { Carregamento } from './carregamento/Carregamento'
 import { Contato } from './contato/Contato'
 import { guardarIdioma, IdiomaAtual, lerIdioma } from './idioma'
+import { Formacao } from './formacao/Formacao'
 import { semMovimento } from './movimento'
 import { Borda } from './passagem/Borda'
 import { Projetos } from './projetos/Projetos'
@@ -38,7 +39,9 @@ export function App() {
         <Tecnologias />
         <Borda tipo="paraBranco" />
         <Trajetoria />
-        <Borda tipo="faixa" />
+        <Borda tipo="paraGelo" />
+        <Formacao />
+        <Borda tipo="geloParaBranco" />
         <Projetos />
         <Contato />
       </main>

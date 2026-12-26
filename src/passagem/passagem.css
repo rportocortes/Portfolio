@@ -1,6 +1,6 @@
 /* O trilho dá o espaço de rolagem; a cena fica presa na tela enquanto os quadrados trocam a cor. */
 .trilho {
-  --curso: 115vh;
+  --curso: 130vh;
   position: relative;
   /* Começa por cima do que vem antes, que fica preso atrás. Aqui a altura é sempre 100vh, a tela
      com a barra de endereço recolhida: com 100svh, sobraria uma faixa sem chuva embaixo. */
@@ -49,6 +49,10 @@
 .pronta .surge {
   opacity: 1;
   transition: opacity 1.3s ease-in-out calc(0.1s + var(--ordem) * 0.38s);
+}
+/* O início aparece de uma vez, junto. */
+.inicio.pronta .surge {
+  transition: opacity 0.4s;
 }
 /* Da segunda vez em diante, aparece logo. */
 .vista.pronta .surge {

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { semMovimento } from '../movimento'
-import { segurarEm } from '../rolagem'
 import { CHUVA, ENTRADA } from './ordem'
 import { pintar, type Tipo } from './pixels'
 import './passagem.css'
@@ -19,7 +18,7 @@ export function Palco({ id, tipo, children }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [parado] = useState(semMovimento)
   const [pronta, setPronta] = useState(parado)
-  /** Já apareceu inteira uma vez: nas próximas, não faz ninguém esperar. */
+  /** Já apareceu inteira uma vez: nas próximas, aparece logo. */
   const [vista, setVista] = useState(parado)
 
   useEffect(() => {
@@ -83,29 +82,6 @@ export function Palco({ id, tipo, children }: Props) {
     }
   }, [parado, tipo])
 
-  // Na primeira vez, a página espera a segunda tela aparecer antes de seguir.
-  useEffect(() => {
-    const [t, c] = [trilho.current, cena.current]
-    if (tipo !== 'inicio' || vista || !t || !c) return
-    let antes = window.scrollY
-    const segurar = () => {
-      const fim = t.getBoundingClientRect().bottom + window.scrollY - c.offsetHeight
-      const y = window.scrollY
-      // Um salto longo é escolha da pessoa: link, tecla End ou busca na página.
-      if (y - antes > window.innerHeight * 1.5) return setVista(true)
-      segurarEm(fim)
-      if (y > fim + 1) window.scrollTo({ top: fim, behavior: 'instant' })
-      antes = Math.min(y, fim)
-    }
-    segurar()
-    window.addEventListener('scroll', segurar)
-    window.addEventListener('resize', segurar)
-    return () => {
-      segurarEm(null)
-      window.removeEventListener('scroll', segurar)
-      window.removeEventListener('resize', segurar)
-    }
-  }, [tipo, vista])
   useEffect(() => {
     if (!pronta || vista) return
     const espera = setTimeout(() => setVista(true), ENTRADA)
