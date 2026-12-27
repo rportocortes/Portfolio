@@ -25,10 +25,12 @@
 }
 .sobre h2 span {
   display: block;
+  /* Da largura da palavra: as duas se enchem na mesma medida. */
+  width: fit-content;
   margin-left: -0.05em;
 }
 .sobre h2 span + span {
-  text-align: right;
+  margin-left: auto;
 }
 /* Vazias, as letras são uma sombra clara. Os quadrados do canvas enchem a forma delas. */
 .letras {

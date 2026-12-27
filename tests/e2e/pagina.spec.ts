@@ -145,18 +145,29 @@ test('o início aparece de uma vez e fica inteiro na tela antes de a página seg
   }
 })
 
-test('o cabeçalho sai da frente ao descer e volta ao subir', async ({ page }) => {
+test('o cabeçalho acompanha a página ao descer e ao subir, menos na abertura', async ({ page }) => {
   await page.goto('/')
   await irParaSegundaTela(page)
   const menu = page.locator('.menu')
   for (const id of ['projetos', 'experiencia', 'formacao', 'tecnologias', 'contato']) {
     await page.locator(`#${id}`).evaluate((e) => e.scrollIntoView({ behavior: 'instant' }))
-    await expect(menu).not.toBeInViewport()
-    await page.evaluate(() => window.scrollBy({ top: -40, behavior: 'instant' }))
-    await expect(menu).toBeInViewport({ ratio: 0.99 })
-    await expect(menu).toHaveCSS('background-color', 'rgb(10, 10, 12)')
+    for (const passo of [40, -40]) {
+      await page.evaluate((top) => window.scrollBy({ top, behavior: 'instant' }), passo)
+      await expect(menu).toBeInViewport({ ratio: 0.99 })
+      await expect(menu).toHaveCSS('opacity', '1')
+    }
+    // Sobre o conteúdo, tem fundo; no azul liso do contato, não precisa.
+    const fundo = id === 'contato' ? 'rgba(0, 0, 0, 0)' : 'rgb(10, 10, 12)'
+    await expect(menu).toHaveCSS('background-color', fundo)
+    // Tecnologias não tem item próprio: vale a última seção do menu que passou, e não a próxima.
+    if (id === 'tecnologias')
+      await expect(menu.locator('[aria-current]')).toHaveAttribute('href', '#experiencia')
   }
   await expect(menu.locator('[aria-current]')).toHaveText('Contato')
+  // Direto ao fim, de uma vez só, também fica sem fundo.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }))
+  await expect(menu).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   // De volta à abertura, o nome fica sozinho.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await expect(menu).toHaveCSS('opacity', '0')
@@ -443,7 +454,7 @@ test('as letras de Sobre mim se enchem no lugar exato, antes de a página seguir
   await em(0.49)
   await expect(sobre).not.toHaveClass(/cheia/)
   // Quase cheia: a tinta vai do começo ao fim da palavra, com no máximo 10% do corpo de folga.
-  await em(0.64)
+  await em(0.775)
   const desvio = () =>
     sobre.evaluate((e) => {
       const tela = e.querySelector('canvas')!
@@ -469,6 +480,19 @@ test('as letras de Sobre mim se enchem no lugar exato, antes de a página seguir
       )
     })
   await expect.poll(desvio).toBeLessThan(0.1)
+
+  // No meio do caminho, as duas palavras enchem juntas, na mesma medida.
+  await em(0.64)
+  const cheio = (i: number) =>
+    page
+      .locator('.sobre h2 canvas')
+      .nth(i)
+      .evaluate((c: HTMLCanvasElement) => {
+        const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height)
+        return data.filter((v, k) => k % 4 === 3 && v > 128).length / (data.length / 4)
+      })
+  await expect.poll(() => cheio(0)).toBeGreaterThan(0.05)
+  expect(await cheio(1)).toBeGreaterThan(0.05)
 
   await em(0.96)
   await expect(page.locator('.sobre .letras.cheia')).toHaveCount(3)

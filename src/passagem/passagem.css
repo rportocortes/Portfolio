@@ -16,7 +16,7 @@
   height: var(--curso);
 }
 .trilho.inicio {
-  --curso: 230vh;
+  --curso: 200vh;
 }
 .trilho.contato {
   --curso: 150vh;

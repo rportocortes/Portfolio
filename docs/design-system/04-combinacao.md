@@ -16,5 +16,5 @@ Estado em 2026-12-27. A abertura e as passagens seguem a [03](03-abertura.md). E
 
 - A chuva da abertura não muda, mas cada quadrado assenta na maré de Sobre mim: noite em cima, azul embaixo. A crista ondula atrás do título, e o texto só fica sobre o azul liso. Tudo cabe em uma tela, do celular ao computador.
 - Entre as seções, as faixas de pixels originais ondulam. Depois de Sobre mim, o azul se desfaz em branco. Entre Projetos e Experiência, que são brancas, a faixa é azul-clara.
-- O conteúdo de Sobre mim chega com os últimos quadrados da chuva, no ritmo da rolagem. Depois, com a tela presa, as letras do título e do cargo se enchem com a mesma maré quadriculada do fundo (mesma grade, crista azul que ondula, branco embaixo), e só então a página segue.
-- O cabeçalho aparece em Sobre mim, sai da frente ao descer e volta ao subir, com fundo noite. Na abertura ele não aparece. Com movimento reduzido, tudo aparece pronto e parado.
+- O conteúdo de Sobre mim chega com os últimos quadrados da chuva, no ritmo da rolagem. Depois, com a tela presa, as letras do título (as duas palavras juntas) e, no fim, as do cargo se enchem com a mesma maré quadriculada do fundo (mesma grade, crista azul que ondula, branco embaixo), e só então a página segue.
+- O cabeçalho aparece em Sobre mim, e acompanha a página até o fim, descendo ou subindo. Sobre o conteúdo tem fundo noite; em Sobre mim e no azul do contato, não. Na abertura ele não aparece. Com movimento reduzido, tudo aparece pronto e parado.

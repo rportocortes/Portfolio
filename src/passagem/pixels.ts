@@ -149,7 +149,7 @@ export function pintarLetras(
 ) {
   const cores = sobreAzul ? CLARO_BRANCO : AZUL_BRANCO
   const onda = Math.min(6, linhas * 0.25)
-  const inclina = linhas * 0.5
+  const inclina = linhas * 0.3
   const curso = linhas + CRISTA + onda + inclina + 2
   for (let c = 0; c < colunas; c++) {
     const atraso =

@@ -3,13 +3,14 @@ import { semMovimento } from '../movimento'
 import { encherLetras } from '../passagem/letras'
 import { LETRAS } from '../passagem/ordem'
 
-/** Quanto do trecho cada parte usa: as vizinhas se cruzam um pouco para não haver pausa. */
-const PARTE = 0.46
+/** Parte do trecho de cada um: as duas palavras do título juntas, e o cargo no fim delas. */
+const TITULO = { de: 0, ate: 0.72 }
+const CARGO = { de: 0.55, ate: 1 }
 
 /** O mesmo ritmo da maré do fundo. */
 const QUADRO_LENTO = 1000 / 20
 
-/** Enche as partes marcadas com `letras`, uma depois da outra, enquanto a tela está presa. */
+/** Enche as partes marcadas com `letras` enquanto a tela está presa. */
 export function useLetras(raiz: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const trilho = raiz.current?.closest<HTMLElement>('.trilho')
@@ -34,17 +35,17 @@ export function useLetras(raiz: RefObject<HTMLElement | null>) {
       ultimo = agora
       const lado = window.innerWidth <= 700 ? 8 : 12
       const origem = cena.getBoundingClientRect()
-      partes.forEach((parte, i) => {
-        const vez = (i * (1 - PARTE)) / (partes.length - 1)
+      partes.forEach((parte) => {
+        const sobreAzul = parte.matches('.cargo')
+        const { de, ate } = sobreAzul ? CARGO : TITULO
         // O arredondamento deixaria a última parte em 0,9999, sem nunca encher.
-        const cru = Math.max(0, (p - vez) / PARTE)
+        const cru = Math.max(0, (p - de) / (ate - de))
         const q = cru > 0.999 ? 1 : cru
         // Cheia, volta a ser texto comum da página.
         parte.classList.toggle('cheia', q === 1)
         const tela = parte.querySelector('canvas')
         if (!tela || q === 1) return
         // No cargo, que é menor, meio quadrado: inteiro, ele cobriria letras demais de uma vez.
-        const sobreAzul = parte.matches('.cargo')
         const menor = sobreAzul ? lado / 2 : lado
         encherLetras(parte, tela, { p: q, lado: menor, segundos: agora / 1000, origem, sobreAzul })
       })

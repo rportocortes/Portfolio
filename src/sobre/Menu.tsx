@@ -14,8 +14,8 @@ const inicioDeSobre = (sobre: HTMLElement) => {
 }
 
 /**
- * Cabeçalho que acompanha a página: aparece em Sobre mim, sai da frente quando a pessoa desce
- * e volta assim que ela sobe. Na abertura, o nome fica sozinho.
+ * Cabeçalho fixo: aparece em Sobre mim e acompanha a página até o fim, descendo ou subindo.
+ * Na abertura, o nome fica sozinho.
  */
 export function Menu() {
   const { idioma, trocar } = useIdioma()
@@ -28,25 +28,23 @@ export function Menu() {
   useEffect(() => {
     const sobre = document.getElementById('sobre')
     if (!sobre) return
-    let antes = window.scrollY
-    let subindo = false
     const olhar = () => {
       const y = window.scrollY
-      // Tremidas de poucos pixels não contam como mudança de direção.
-      if (Math.abs(y - antes) > 4) {
-        subindo = y < antes
-        antes = y
-      }
       const alto = window.innerHeight
       const comecou = y >= inicioDeSobre(sobre) - alto * 0.06
       const presa = sobre.getBoundingClientRect().bottom >= alto - 40
-      setVisivel(comecou && (presa || subindo))
-      setSolto(comecou && !presa)
-      setAtual(
-        SECOES.findLast(
-          (id) => document.getElementById(id)!.getBoundingClientRect().top < alto * 0.4,
-        ) ?? '',
-      )
+      setVisivel(comecou)
+      // Contato começa por cima da seção anterior: só vale depois que a chuva dele cai.
+      const contato = document.getElementById('contato')!.getBoundingClientRect()
+      const chuva = -contato.top / Math.max(1, contato.height - alto)
+      const noContato = semMovimento() ? contato.top < alto * 0.4 : chuva > 0.6
+      // No azul liso, o cabeçalho também dispensa o fundo.
+      setSolto(comecou && !presa && !(chuva > 0.9 && !semMovimento()))
+      const passou = (id: string) =>
+        id === 'contato'
+          ? noContato
+          : document.getElementById(id)!.getBoundingClientRect().top < alto * 0.4
+      setAtual(SECOES.findLast(passou) ?? '')
     }
     olhar()
     window.addEventListener('scroll', olhar, { passive: true })
