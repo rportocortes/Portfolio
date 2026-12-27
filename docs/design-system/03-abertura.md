@@ -25,7 +25,7 @@ A pessoa quer, ao abrir o site, o estilo da abertura do Stas Bondar: tela escura
 
 O Figma aproxima o fluido com 360 áreas sensíveis ao mouse. No site, a luz deve ser uma simulação própria em WebGL. Em toque, só a varredura; com `prefers-reduced-motion`, nome aceso e parado.
 
-O plugin em `figma-plugin/` refaz a abertura e as landings (computador e celular) da página "Portfolio" a partir do site no ar em localhost:5174: rode `extrair.mjs`, depois `imagens.py`, e execute no Figma o `code.js` gerado. O gerador do MVP está no commit 66d3ba7.
+O plugin em `figma-plugin/` acrescenta à página "Portfolio" as landings (computador e celular) e uma cópia solta de Sobre mim, a partir do site no ar, sem mudar o que já está lá: rode `extrair.mjs <pasta> <endereço>`, depois `imagens.py`, e execute no Figma o `code.js` gerado. O gerador dos quadros da abertura está no commit d149e57. O gerador do MVP está no commit 66d3ba7.
 
 ## Mudanças depois de ver em código (23/12/2026)
 

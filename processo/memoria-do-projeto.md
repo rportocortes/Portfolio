@@ -56,7 +56,9 @@ Mantenha **uma linha por memória** no índice (`MEMORY.md`), com um gancho que 
 - Tecnologias em linhas com pequenos retângulos, e nunca com nomes gigantes. Experiência e Formação são seções separadas. "Como posso ajudar" não volta.
 - As animações em pixels fazem parte da identidade: não remover para simplificar.
 
-A combinação está em `docs/design-system/04-combinacao.md`. Os scripts de `docs/design-system/figma-plugin/` leem a página de antes, e o Figma não foi atualizado.
+A combinação está em `docs/design-system/04-combinacao.md`. Em 27/12 a versão atual entrou no Figma (arquivo "Trabalhos", página "Portfolio", à direita de tudo), com os quadros "Sobre mim: sua ideia" (computador e celular).
+
+A pessoa ainda não gostou de Sobre mim e vai desenhar a própria ideia nesses quadros. Não redesenhe a seção antes de ver o desenho dela.
 
 Pendências:
 - Captura ou vídeo do MVP do AutoCare, e as tecnologias usadas nele: o painel mostra só o caminho da equipe.

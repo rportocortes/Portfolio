@@ -1,9 +1,9 @@
-// Lê o site em http://localhost:5174 e grava o que o plugin precisa: seções, textos e quadros da chuva.
-// Uso: node docs/design-system/figma-plugin/extrair.mjs <pasta de saída>
+// Lê o site no ar (npm run dev) e grava o que o plugin precisa: seções, textos e quadros da chuva.
+// Uso: node docs/design-system/figma-plugin/extrair.mjs <pasta de saída> [endereço]
 import { writeFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 
-const saida = process.argv[2]
+const [, , saida, SITE = 'http://localhost:5173'] = process.argv
 const navegador = await chromium.launch({ channel: 'chrome' })
 
 function lerSecoes() {
@@ -19,6 +19,31 @@ function lerSecoes() {
       const s = el.closest('.surge')
       return s ? Number(s.style.getPropertyValue('--ordem')) : 0
     }
+    // Quadrados e fios pontilhados da página são ::before e ::after, que não existem no DOM.
+    const desenhos = (el, r) => {
+      for (const parte of ['::before', '::after']) {
+        const e = getComputedStyle(el, parte)
+        if (['none', 'normal'].includes(e.content) || e.display === 'none') continue
+        const [w, h] = [parseFloat(e.width), parseFloat(e.height)]
+        const solto = e.position === 'absolute'
+        const x = r.left - base.left + (solto ? parseFloat(e.left) : 0)
+        const y = r.top - base.top + (solto ? parseFloat(e.top) : (r.height - h) / 2)
+        const base2 = { x, y, w, h, ordem: ordem(el) }
+        if (e.backgroundImage.includes('repeating-linear-gradient')) {
+          const cor = e.backgroundImage.match(/rgba?\([^)]+\)/)[0]
+          const vao = parseFloat(e.backgroundImage.match(/([\d.]+)px\)/)[1]) - 4
+          const d = w > h ? `M0 ${h / 2}H${w}` : `M${w / 2} 0V${h}`
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><path d="${d}" stroke="${cor}" stroke-width="4" stroke-dasharray="4 ${vao}"/></svg>`
+          itens.push({ tipo: 'svg', nome: 'Fio pontilhado', ...base2, svg })
+        } else {
+          const larg = parseFloat(e.borderLeftWidth)
+          const borda = larg ? cores(e.borderLeftColor) : null
+          const fundo = cores(e.backgroundColor)
+          if (fundo || borda)
+            itens.push({ tipo: 'caixa', nome: 'Quadrado', ...base2, fundo, borda, larg })
+        }
+      }
+    }
     const visitar = (el) => {
       const e = getComputedStyle(el)
       if (el.matches('.so-leitor, canvas, .previa') || e.display === 'none') return
@@ -28,7 +53,7 @@ function lerSecoes() {
         const copia = el.cloneNode(true)
         copia.setAttribute('width', r.width)
         copia.setAttribute('height', r.height)
-        copia.setAttribute('fill', e.color)
+        copia.setAttribute('fill', e.fill)
         itens.push({
           tipo: 'svg',
           nome: 'Arte',
@@ -57,6 +82,7 @@ function lerSecoes() {
               fundo: cores(e[`border${lado}Color`]),
             })
           }
+      desenhos(el, r)
       const textos = [...el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim())
       if (!textos.length) return [...el.children].forEach(visitar)
       // Um item por elemento de texto, com as mesmas quebras de linha da página.
@@ -93,7 +119,7 @@ function lerSecoes() {
         peso: e.fontWeight === '400' ? 'Regular' : 'Medium',
         cor: cores(e.color),
         ordem: ordem(el),
-        sublinhado: e.textDecorationLine.includes('underline'),
+        sublinhado: e.textDecorationLine.includes('underline') || !!el.closest('.link.marcado'),
       })
     }
     visitar(raiz)
@@ -116,44 +142,18 @@ function lerSecoes() {
   }
   return [
     ['.palco', 'Nome'],
-    ['.apresentacao .cena', 'Apresentação'],
+    ['#sobre .cena', 'Sobre mim'],
+    ['.projetos', 'Projetos'],
+    ['.borda.brancoComAzul'],
+    ['.experiencia', 'Experiência profissional'],
     ['.borda.paraGelo'],
-    ['.servicos', 'Como posso ajudar'],
+    ['.formacao', 'Formação'],
     ['.borda.paraNoite'],
     ['.tecnologias', 'Tecnologias'],
-    ['.borda.paraBranco'],
-    ['.trajetoria', 'Trajetória'],
-    ['.trajetoria + .borda'],
-    ['.formacao', 'Formação'],
-    ['.formacao + .borda'],
-    ['.projetos', 'Projetos'],
     ['.azulada', 'Contato'],
   ].map(([s, nome]) => {
     const el = document.querySelector(s)
     return nome ? ler(el, nome) : lerBorda(el)
-  })
-}
-
-// Linhas de Projetos e a imagem que segue o mouse em cada uma.
-function lerLinhas() {
-  const topo = document.querySelector('.projetos').getBoundingClientRect().top
-  const cor = (v) => {
-    const [r, g, b] = v.match(/[\d.]+/g).map(Number)
-    return { r: r / 255, g: g / 255, b: b / 255 }
-  }
-  const artes = document.querySelectorAll('.fita .arte')
-  return [...document.querySelectorAll('.projetos li')].map((li, i) => {
-    const r = li.getBoundingClientRect()
-    const e = getComputedStyle(artes[i])
-    const svg = artes[i].querySelector('svg').cloneNode(true)
-    svg.setAttribute('fill', e.color)
-    return {
-      nome: li.querySelector('h3').textContent,
-      y: r.top - topo,
-      h: r.height,
-      fundo: cor(e.backgroundColor),
-      svg: svg.outerHTML,
-    }
   })
 }
 
@@ -179,18 +179,18 @@ for (const [nome, w, h, lado] of [
   ['celular', 390, 844, 8],
 ]) {
   const p = await navegador.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })
-  await p.goto('http://localhost:5174')
+  await p.goto(SITE)
   await p.evaluate(() => document.fonts.ready)
   await p.waitForTimeout(800)
   // O GIF começa no meio, que é o quadro que o Figma mostra parado, e dá a volta.
   const lista = Array.from({ length: PASSOS }, (_, i) =>
     Math.min(1, ((i + 14) % PASSOS) / (PASSOS - 8)),
   )
-  // O que fica atrás de cada chuva: o fim de Projetos e o nome apagado.
-  await p.locator('.projetos').evaluate((e) => e.scrollIntoView({ block: 'end' }))
+  // O que fica atrás de cada chuva: o fim de Tecnologias e o nome apagado.
+  await p.locator('.tecnologias').evaluate((e) => e.scrollIntoView({ block: 'end' }))
   await p.screenshot({ path: `${saida}/${nome}-contato.png` })
   const v = await navegador.newPage({ viewport: { width: w, height: h } })
-  await v.goto('http://localhost:5174')
+  await v.goto(SITE)
   await v.addStyleTag({ content: '.dica { visibility: hidden }' })
   await v.waitForTimeout(9000)
   await v.screenshot({ path: `${saida}/${nome}-inicio.png` })
@@ -201,14 +201,7 @@ for (const [nome, w, h, lado] of [
     h,
     lado,
     secoes: await p.evaluate(lerSecoes),
-    linhas: await p.evaluate(lerLinhas),
     chuva: await p.evaluate(lerChuva, { w, h, lado, lista }),
-    passos: await p.evaluate(lerChuva, {
-      w,
-      h,
-      lado,
-      lista: Array.from({ length: 14 }, (_, i) => i / 13),
-    }),
   }
 }
 writeFileSync(`${saida}/dados.json`, JSON.stringify(dados))

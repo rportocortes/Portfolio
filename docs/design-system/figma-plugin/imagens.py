@@ -44,12 +44,6 @@ for nome, d in dados.items():
         g.seek(0)
         assert Image.open(g).n_frames > 25
         d['chuva'][tipo] = b64(g)
-        passos = []
-        for n in d['passos'][tipo]:
-            b = io.BytesIO()
-            quadro(n, tipo, d).save(b, 'PNG', transparency=0, optimize=True)
-            passos.append(b64(b))
-        d['passos'][tipo] = passos
         print(nome, tipo, len(d['chuva'][tipo]) // 1024, 'KB')
 codigo = open(f'{aqui}/code.js', encoding='utf8').read()
 assert codigo.count('/* DADOS */ null') == 1
