@@ -649,7 +649,7 @@
               r
                 .map(
                   (c, i) =>
-                    `<td data-l="${cab[i]}"${c[0] == '*' ? ' class="bom"' : ''}>${c.replace('*', '')}</td>`,
+                    `<td data-l="${cab[i]}"${c[0] == '*' ? ' class="bom"' : ''}>${c.replace(/^\*/, '')}</td>`,
                 )
                 .join('') +
               '</tr>',

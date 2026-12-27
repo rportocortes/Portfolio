@@ -23,8 +23,9 @@ export function Carregamento({ pronta, aoAbrir }: Props) {
     let quadro = 0
     let antes = performance.now()
     const contar = (agora: number) => {
-      // Se o navegador engasgar, a contagem continua de onde estava em vez de saltar.
-      tempo.current += Math.min(40, Math.max(0, agora - antes))
+      // Se o navegador engasgar, a contagem continua de perto de onde estava em vez de saltar.
+      // O limite não pode ser menor: em máquina lenta, a espera se multiplicaria.
+      tempo.current += Math.min(150, Math.max(0, agora - antes))
       antes = agora
       setValor(porcentagem(tempo.current, pronta))
       quadro = requestAnimationFrame(contar)

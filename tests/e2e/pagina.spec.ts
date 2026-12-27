@@ -587,3 +587,17 @@ test('recarregar volta para a abertura, de qualquer ponto da página', async ({ 
     expect(new URL(page.url()).hash).toBe('')
   }
 })
+
+test('em máquina lenta, o carregamento não se arrasta e a luz dá lugar ao nome aceso', async ({
+  page,
+}) => {
+  // Cinco quadros por segundo, como em um computador sem placa de vídeo.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (f) => window.setTimeout(() => f(performance.now()), 200)
+    window.cancelAnimationFrame = (id) => window.clearTimeout(id)
+  })
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await expect(page.locator('.palco')).not.toHaveClass(/com-luz/)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+})

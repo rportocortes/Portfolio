@@ -63,6 +63,10 @@ void main() { float l = max(texture(tinta, uv).x, 0.);
 /** Tamanho do pincel, em fração da altura ao quadrado. */
 const RAIO = 0.003
 
+/** Quadros seguidos acima de LENTO, em milissegundos, para concluir que a máquina não dá conta. */
+const QUADROS_LENTOS = 12
+const LENTO = 100
+
 /** Distância entre as duas camadas do contorno, em fração do tamanho da fonte. */
 const ESPESSURA = 0.028
 
@@ -304,6 +308,12 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
 
   const desenhar = (agora: number) => {
     quadro = 0
+    lentos = agora - antes > LENTO ? lentos + 1 : 0
+    if (lentos >= QUADROS_LENTOS) {
+      desistiu = true
+      aoPerder()
+      return
+    }
     const dt = Math.min(0.033, Math.max(0.001, (agora - antes) / 1000))
     antes = agora
     varrer(agora)
@@ -331,13 +341,15 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
       px: [1 / canvas.width, 1 / canvas.height],
     })
 
-    // Sem luz na tela, para de desenhar e não gasta bateria.
-    if (visivel && (agora - ultimoToque < 5000 || (agora >= nasceu && agora - nasceu < 1500)))
+    // Sem luz na tela, para de desenhar e não gasta bateria. Atrás do carregamento, basta um quadro.
+    if (visivel && agora >= nasceu && (agora - ultimoToque < 5000 || agora - nasceu < 1500))
       quadro = requestAnimationFrame(desenhar)
   }
   let visivel = true
+  let lentos = 0
+  let desistiu = false
   const acordar = () => {
-    if (quadro || !visivel || !largura) return
+    if (quadro || desistiu || !visivel || !largura) return
     antes = performance.now()
     quadro = requestAnimationFrame(desenhar)
   }
