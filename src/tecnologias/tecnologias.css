@@ -1,4 +1,7 @@
 .secao.tecnologias {
+  /* A chuva do contato cai por cima: sem isto, em tela alta, a seção acabaria no meio dela, e nessa
+     emenda o navegador chegou a pintar um bloco liso. */
+  min-height: 100vh;
   background: var(--noite);
   color: var(--branco);
 }

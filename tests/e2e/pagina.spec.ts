@@ -546,3 +546,23 @@ for (const idioma of ['pt', 'en'])
       )
       expect(surdos).toEqual([])
     })
+
+test('em tela alta, Tecnologias cobre a tela inteira atrás da chuva do contato', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1376, height: 1016 })
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await page.evaluate(() => {
+    const t = document.querySelector<HTMLElement>('#contato')!
+    const curso = t.offsetHeight - t.querySelector<HTMLElement>('.cena')!.offsetHeight
+    const topo = t.getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: topo + curso * 0.6, behavior: 'instant' })
+  })
+  const caixa = () =>
+    page.locator('#tecnologias').evaluate((e) => {
+      const { top, bottom } = e.getBoundingClientRect()
+      return top <= 0 && bottom >= window.innerHeight
+    })
+  await expect.poll(caixa).toBe(true)
+})
