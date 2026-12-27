@@ -193,3 +193,78 @@ for (const [largura, altura] of [
       expect(respiro).toBeGreaterThanOrEqual(12)
     }
   })
+
+for (const [largura, altura] of [
+  [320, 568],
+  [390, 844],
+  [568, 320],
+  [844, 390],
+  [768, 1024],
+  [1024, 768],
+])
+  test(`em ${largura}x${altura}, o link do menu leva à seção com o título livre do cabeçalho`, async ({
+    page,
+  }) => {
+    await abrir(page, largura, altura)
+    await irNaPassagem(page, 'inicio', 0.95)
+    for (const id of ['projetos', 'experiencia', 'contato']) {
+      const link = page.locator(`.menu nav a[href="#${id}"]`)
+      // No celular, Experiência não aparece no menu.
+      if (!(await link.isVisible())) continue
+      await link.tap()
+      await expect(link).toHaveAttribute('aria-current', 'true')
+      const folga = () =>
+        page.evaluate((s) => {
+          const titulo = document.querySelector(`#${s} h2`)!.getBoundingClientRect()
+          return titulo.top - document.querySelector('.menu')!.getBoundingClientRect().bottom
+        }, id)
+      // Espera a rolagem parar.
+      let antes = NaN
+      await expect
+        .poll(async () => {
+          const agora = await folga()
+          const parou = agora === antes
+          antes = agora
+          return parou
+        })
+        .toBe(true)
+      expect(antes).toBeGreaterThanOrEqual(12)
+    }
+    // Quem chega ao contato vê todos os canais.
+    const canais = (await page.locator('.canais').boundingBox())!
+    expect(canais.y + canais.height).toBeLessThanOrEqual(altura)
+  })
+
+for (const barra of [0, 100])
+  test(`ao sair de Sobre mim, o título nunca passa por baixo do cabeçalho sem fundo (barra de ${barra} px)`, async ({
+    page,
+  }) => {
+    // Com a barra de endereço à vista, a janela fica menor do que 100vh.
+    await page.addInitScript((b) => {
+      const alto = Object.getOwnPropertyDescriptor(window, 'innerHeight')!.get!
+      Object.defineProperty(window, 'innerHeight', { get: () => alto.call(window) - b })
+    }, barra)
+    for (const [largura, altura] of [
+      [320, 568],
+      [390, 844],
+      [844, 390],
+    ]) {
+      await abrir(page, largura, altura)
+      await irNaPassagem(page, 'inicio', 1)
+      const cobertos = await page.evaluate(async () => {
+        const menu = document.querySelector('.menu')!
+        const titulo = document.querySelector('#sobre h2')!
+        const ruins: number[] = []
+        for (let passo = 0; passo < 30; passo++) {
+          window.scrollBy({ top: 10, behavior: 'instant' })
+          // O estado do cabeçalho muda no quadro seguinte à rolagem.
+          for (let q = 0; q < 3; q++) await new Promise((ok) => requestAnimationFrame(ok))
+          const { top, bottom } = titulo.getBoundingClientRect()
+          const base = menu.getBoundingClientRect().bottom
+          if (top < base && bottom > 0 && !menu.matches('.solto')) ruins.push(passo * 10 + 10)
+        }
+        return ruins
+      })
+      expect(cobertos).toEqual([])
+    }
+  })

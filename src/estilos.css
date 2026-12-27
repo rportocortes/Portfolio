@@ -45,6 +45,12 @@ body {
   background: var(--branco);
   color: var(--noite);
 }
+/* Pelo menu, o título chega abaixo do cabeçalho fixo, e não colado nele. */
+@media (max-width: 1100px) {
+  .secao:is(#projetos, #experiencia) {
+    scroll-margin-top: 24px;
+  }
+}
 .secao h2 {
   margin: 0;
   font-size: clamp(56px, 7.2vw, 136px);
