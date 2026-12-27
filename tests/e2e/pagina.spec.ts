@@ -116,7 +116,7 @@ test('a segunda tela não tem violação de acessibilidade WCAG AA', async ({ pa
 test('o início diz o que o Rafael faz, e "Falar comigo" leva ao contato', async ({ page }) => {
   await page.goto('/')
   await irParaSegundaTela(page)
-  await expect(page.getByText('Desenvolvedor Back-End', { exact: true })).toBeInViewport()
+  await expect(page.getByText('Sou desenvolvedor Back-End na Engrenagem Digital')).toBeInViewport()
   await page.getByRole('link', { name: 'Falar comigo' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Vamos conversar?' })).toBeInViewport()
 })
@@ -135,7 +135,7 @@ test('o início aparece de uma vez e fica inteiro na tela antes de a página seg
       window.scrollTo({ top: topo + curso * f, behavior: 'instant' })
     }, fracao)
     await expect(trilho).toHaveClass(/pronta/)
-    for (const parte of ['.menu', '.frase', '.acoes']) {
+    for (const parte of ['.menu', '.sobre']) {
       await expect(page.locator(parte)).toHaveCSS('opacity', '1')
       await expect(page.locator(parte)).toBeInViewport({ ratio: 0.99 })
     }
@@ -173,7 +173,7 @@ test('troca para inglês, lembra da escolha e volta para português', async ({ p
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page).toHaveTitle('Rafael Porto | Back-End Developer')
   await expect(page.getByRole('heading', { level: 2 })).toHaveText([
-    'What I do',
+    'How I can help',
     'Tech stack',
     'Journey',
     'Education',
@@ -185,7 +185,7 @@ test('troca para inglês, lembra da escolha e volta para português', async ({ p
   await irParaSegundaTela(page)
   await page.getByRole('button', { name: 'PT, Português' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR')
-  await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('O que eu faço')
+  await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('Como posso ajudar')
 })
 
 test('a chuva só começa depois que o último projeto está inteiro na tela', async ({ page }) => {
@@ -264,7 +264,7 @@ for (const [item, id, titulo] of [
   })
 
 for (const [id, titulo] of [
-  ['servicos', 'O que eu faço'],
+  ['servicos', 'Como posso ajudar'],
   ['tecnologias', 'Tecnologias'],
   ['trajetoria', 'Trajetória'],
   ['formacao', 'Formação'],
@@ -414,7 +414,7 @@ test('as faixas entre seções ondulam, e ficam paradas com movimento reduzido',
   expect(await ver()).toBe(parada)
 })
 
-test('as frases de "O que eu faço" se enchem de azul conforme a rolagem', async ({ page }) => {
+test('os títulos de "Como posso ajudar" se enchem de azul conforme a rolagem', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('progressbar')).toHaveCount(0)
   const frase = page.locator('.servicos h3').first()

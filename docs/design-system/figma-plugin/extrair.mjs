@@ -118,7 +118,7 @@ function lerSecoes() {
     ['.palco', 'Nome'],
     ['.apresentacao .cena', 'Apresentação'],
     ['.borda.paraGelo'],
-    ['.servicos', 'O que eu faço'],
+    ['.servicos', 'Como posso ajudar'],
     ['.borda.paraNoite'],
     ['.tecnologias', 'Tecnologias'],
     ['.borda.paraBranco'],

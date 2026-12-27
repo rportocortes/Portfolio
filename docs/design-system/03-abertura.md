@@ -39,10 +39,10 @@ Estas regras valem no lugar das anteriores quando houver diferença.
 
 ## Resto da página
 
-- A segunda tela é mínima e sem animação: quem é o Rafael, em três linhas grandes, "Falar comigo" e o currículo. Não há foto.
+- A segunda tela é mínima e sem animação: um parágrafo de tamanho normal sobre o Rafael, "Falar comigo" e o currículo. Não há foto.
 - O cabeçalho fica só no início e tem o nome, Projetos, Contato e a troca de idioma. Ele não acompanha a rolagem.
 - A página existe em português e inglês (`src/textos.ts`). A escolha fica guardada no navegador. O currículo em PDF só existe em português, e o botão em inglês avisa isso.
-- Depois: O que eu faço (três frases grandes, que se enchem de azul da esquerda para a direita conforme a rolagem), Tecnologias (separadas por tipo, em fundo escuro), Trajetória (linha do tempo, só trabalho), Formação (faculdade e certificados), Projetos e Contato.
+- Depois: Como posso ajudar (três serviços lado a lado, com títulos que se enchem de azul da esquerda para a direita conforme a rolagem), Tecnologias (separadas por tipo, em fundo escuro), Trajetória (linha do tempo, só trabalho), Formação (faculdade e certificados), Projetos e Contato.
 - Entre as seções, uma faixa de pixels leva a cor de uma para a outra e ondula devagar de lado, só enquanto está na tela. Não cai como a chuva, que fica só no início e no contato.
 - Projetos é uma lista com nomes grandes. Com o mouse em cima, a imagem segue o ponteiro com os tempos e curvas medidos no site de Dennis Snellenberg, em tamanho menor. No toque, a imagem fica dentro da lista. No Figma, ela aparece no meio da linha, porque lá não dá para seguir o ponteiro.
 - No fim de Projetos, a lista para inteira na tela por um trecho de rolagem. Só então a mesma chuva cai do branco para o azul `#1F5FC8` e o Contato aparece no lugar, centralizado.

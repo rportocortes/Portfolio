@@ -7,30 +7,41 @@
 }
 .campo {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr;
   min-height: 100vh;
   min-height: 100svh;
   padding: 0 var(--margem) clamp(20px, 4.4svh, 48px);
   color: var(--noite);
 }
-.frase {
+/* O nome já apareceu enorme na abertura: aqui é texto para ler. */
+.sobre {
+  display: grid;
+  /* As mesmas três colunas da seção seguinte. */
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 48px;
+  align-items: start;
   align-self: center;
+}
+.sobre p {
   margin: 0;
-  font-size: min(7.7vw, 17svh);
+  color: var(--cinza);
+  font-size: 18px;
+  text-wrap: pretty;
+}
+.sobre p.frase {
+  grid-column: span 2;
+  max-width: 20em;
+  color: inherit;
+  font-size: clamp(26px, 2.8vw, 52px);
   font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-.frase span {
-  display: block;
-}
-.frase span:nth-child(2) {
-  color: var(--azul);
+  line-height: 1.3;
+  letter-spacing: -0.025em;
 }
 .acoes {
   display: flex;
   gap: clamp(16px, 5vw, 24px);
   align-items: center;
+  margin-top: 32px;
   white-space: nowrap;
 }
 .baixar {
@@ -42,14 +53,24 @@
 .baixar:hover {
   color: var(--azul);
 }
-/* No celular em pé, a frase corre como um parágrafo e pode ser maior. */
-@media (max-width: 700px) and (orientation: portrait) {
-  .frase {
-    font-size: 11.6vw;
-    line-height: 1.06;
+@media (max-width: 900px) and (orientation: portrait) {
+  .sobre {
+    grid-template-columns: 1fr;
+    row-gap: 32px;
   }
-  .frase span {
-    display: inline;
+  .sobre p.frase {
+    grid-column: auto;
+  }
+}
+@media (max-width: 1100px) and (orientation: landscape) {
+  .sobre {
+    grid-template-columns: 1fr auto;
+  }
+  .sobre p.frase {
+    grid-column: auto;
+  }
+  .sobre div {
+    max-width: 290px;
   }
 }
 @media (max-height: 480px) and (orientation: landscape) {

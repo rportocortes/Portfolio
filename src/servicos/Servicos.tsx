@@ -4,29 +4,30 @@ import { semMovimento } from '../movimento'
 import { pintarLeitura } from '../passagem/pixels'
 import './servicos.css'
 
-const LADO = 6
+const LADO = 4
 
-/** Três frases grandes. As letras se enchem de azul, quadrado por quadrado, conforme a leitura. */
+/** Três serviços lado a lado. As letras dos títulos se enchem de azul, quadrado por quadrado, conforme a leitura. */
 export function Servicos() {
   const { titulo, itens } = useTextos().servicos
-  const lista = useRef<HTMLOListElement>(null)
+  const secao = useRef<HTMLElement>(null)
   const [parado] = useState(semMovimento)
 
   useEffect(() => {
-    if (parado || !lista.current) return
-    const telas = [...lista.current.querySelectorAll('canvas')]
+    if (parado || !secao.current) return
+    const telas = [...secao.current.querySelectorAll('canvas')]
     let id = 0
     const desenhar = () => {
       id = 0
       const alto = window.innerHeight
       for (const c of telas) {
-        const { top, bottom, width, height } = c.getBoundingClientRect()
+        const { left, top, bottom, width, height } = c.getBoundingClientRect()
         const ctx = c.getContext('2d')
         if (!ctx || bottom < 0 || top > alto) continue
         const [w, h] = [Math.ceil(width / LADO), Math.ceil(height / LADO)]
         if (c.width !== w || c.height !== h) [c.width, c.height] = [w, h]
-        // Começa quando a frase entra na tela e termina pouco antes do meio.
-        const p = (0.92 - (top + height / 2) / alto) / 0.4
+        // Começa quando o título entra na tela. Lado a lado, um enche depois do outro.
+        const vez = (0.22 * left) / window.innerWidth
+        const p = (0.92 - vez - (top + height / 2) / alto) / 0.26
         const imagem = ctx.createImageData(w, h)
         const pontos = new Uint32Array(imagem.data.buffer)
         pintarLeitura(pontos, w, h, Math.min(1, Math.max(0, p)))
@@ -51,11 +52,13 @@ export function Servicos() {
       className={`secao servicos ${parado ? 'parado' : ''}`}
       id="servicos"
       aria-labelledby="titulo-servicos"
+      ref={secao}
     >
-      <h2 className="rotulo" id="titulo-servicos">
+      <h2 id="titulo-servicos">
         {titulo}
+        <canvas aria-hidden="true" />
       </h2>
-      <ol ref={lista}>
+      <ul>
         {itens.map(({ nome, texto }, i) => (
           <li key={i}>
             <h3>
@@ -65,7 +68,7 @@ export function Servicos() {
             <p>{texto}</p>
           </li>
         ))}
-      </ol>
+      </ul>
     </section>
   )
 }
