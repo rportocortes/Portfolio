@@ -1,5 +1,7 @@
 # Abertura do site
 
+> **Substituído em 2026-12-27** pela [direção 04](04-mare-de-pixels.md), a pedido da pessoa. Fica como registro.
+
 Estado em 2026-12-23: protótipo no Figma (arquivo "Trabalhos", página "Portfolio"), aguardando validação. Substitui, na abertura, o efeito em pixels do [MVP](02-direcao-mvp.md), se for aprovada.
 
 ## Pedido

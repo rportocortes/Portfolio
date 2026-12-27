@@ -1,183 +1,297 @@
-/* A última linha fica com folga embaixo: dá para ver o projeto inteiro antes da chuva. */
-.projetos {
-  padding-bottom: clamp(96px, 20vh, 220px);
+.secao.projetos {
+  padding-top: clamp(56px, 6vw, 120px);
 }
-.projetos ul {
-  margin: clamp(32px, 3.3vw, 60px) calc(-1 * var(--margem)) 0;
-  padding: 0;
-  border-bottom: 1px solid var(--linha);
-  list-style: none;
-}
-.projetos li {
-  position: relative;
+.projetos article {
   display: grid;
-  grid-template-columns: 1fr minmax(300px, 27vw);
-  gap: 40px;
+  grid-template-columns: 8fr 5fr;
+  gap: clamp(28px, 4.4vw, 88px);
   align-items: center;
-  padding: clamp(48px, 5vw, 96px) var(--margem);
-  border-top: 1px solid var(--linha);
+  margin-top: clamp(80px, 8.5vw, 168px);
+}
+/* O primeiro é o destaque: o painel ocupa a largura toda e a ficha se abre embaixo. */
+.projetos article:first-of-type {
+  grid-template-columns: 1fr;
+  margin-top: clamp(36px, 4vw, 80px);
+}
+/* O terceiro troca de lado, para a leitura não virar uma tabela. */
+.projetos article:last-of-type {
+  grid-template-columns: 5fr 8fr;
+}
+.projetos article:last-of-type .fluxo {
+  order: 1;
 }
 .projetos h3 {
-  font-size: clamp(44px, 6.2vw, 120px);
-  line-height: 1;
-  letter-spacing: -0.03em;
+  font-size: clamp(36px, 3.9vw, 76px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
 }
-.detalhe {
-  font-size: 18px;
-}
-.detalhe strong {
-  font-weight: 500;
-}
-.detalhe p {
-  margin-top: 4px;
-}
-.detalhe a {
-  display: inline-block;
-  padding: 12px 0;
+.ficha header p {
+  max-width: 24em;
+  margin-top: 8px;
   color: var(--azul);
   font-weight: 500;
-  line-height: 20px;
-  text-underline-offset: 4px;
 }
-/* A linha inteira é clicável. */
-.detalhe a::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-}
-.detalhe a:focus-visible {
-  outline: none;
-}
-.detalhe a:focus-visible::after {
-  outline: 3px solid var(--azul);
-  outline-offset: -6px;
-}
-.arte {
+.ficha dl {
   display: grid;
-  place-items: center;
+  gap: 20px;
+  margin: clamp(24px, 2.4vw, 44px) 0 20px;
 }
-.arte.azul {
+.ficha dt {
+  font-weight: 500;
+}
+.ficha dd {
+  max-width: 34em;
+  margin: 2px 0 0;
+  color: var(--cinza);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+.ficha .link {
+  display: inline-block;
+  color: var(--azul);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 44px;
+}
+
+/* Painel */
+.fluxo {
+  --traco: var(--azul-claro);
+  --cheio: var(--branco);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  gap: 0 32px;
+  min-width: 0;
+  min-height: clamp(420px, 40vw, 720px);
+  margin: 0;
+  padding: clamp(20px, 2.2vw, 44px);
   background: var(--azul);
   color: var(--branco);
 }
-.arte.claro {
+.fluxo.escuro {
+  --traco: #3a4152;
+  --cheio: var(--azul-claro);
+  background: var(--noite);
+}
+.fluxo.claro {
+  --traco: #5f93dd;
+  --cheio: var(--noite);
   background: var(--azul-claro);
   color: var(--noite);
 }
-.arte.escuro {
-  background: var(--noite);
-  color: var(--azul-claro);
+.fluxo figcaption {
+  max-width: 22em;
+  font-weight: 500;
 }
-.arte svg {
-  width: 68%;
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  justify-content: end;
+  margin-top: -10px;
+}
+.opcoes button {
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  line-height: 44px;
+  cursor: pointer;
+}
+/* O quadrado cheio marca a opção escolhida. */
+.opcoes button::before {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border: 2px solid var(--cheio);
+  content: '';
+}
+.opcoes button[aria-pressed='true']::before {
+  background: var(--cheio);
+}
+.fluxo :focus-visible {
+  outline-color: currentcolor;
+}
+.fluxo .arte {
+  display: grid;
+  grid-column: 1 / -1;
+  place-items: center;
+  padding: 28px 0;
+}
+.fluxo svg {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: clamp(130px, 15vw, 270px);
   fill: currentcolor;
   shape-rendering: crispedges;
 }
-.previa,
-.projetos li > .arte {
+.fluxo.escuro svg {
+  fill: var(--azul-claro);
+}
+/* O carro anda sobre a linha dos passos, em degraus de pixel. */
+.fluxo.anda .arte {
+  align-items: end;
+  justify-items: start;
+  padding-bottom: 12px;
+}
+.fluxo.anda svg {
+  position: relative;
+  left: calc(var(--feito) * 100%);
+  translate: calc(var(--feito) * -100%) 0;
+  transition:
+    left 0.6s steps(14),
+    translate 0.6s steps(14);
+}
+.fluxo ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--passos), 1fr);
+  grid-column: 1 / -1;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fluxo li {
+  position: relative;
+  padding-top: 32px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.fluxo li strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.fluxo li span {
+  display: block;
+  max-width: 15em;
+}
+/* Quadrado do passo e o traço até o próximo. */
+.fluxo li::before,
+.fluxo li::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--traco);
+  content: '';
+}
+.fluxo li.aceso::before {
+  border-color: var(--cheio);
+  background: var(--cheio);
+}
+.fluxo li:not(:last-child)::after {
+  top: 6px;
+  left: 24px;
+  width: calc(100% - 16px);
+  height: 4px;
+  border: 0;
+  background:
+    repeating-linear-gradient(90deg, var(--cheio) 0 4px, transparent 4px 8px) left / 0 100%
+      no-repeat,
+    repeating-linear-gradient(90deg, var(--traco) 0 4px, transparent 4px 8px);
+}
+.fluxo li.aceso:not(:last-child)::after {
+  background-size:
+    100% 100%,
+    auto;
+  transition: background-size 0.6s steps(12);
+}
+.fluxo li:last-child::after {
   display: none;
 }
 
-/* Com mouse: tempos e curvas medidos no site de Dennis Snellenberg. */
-@media (hover: hover) and (pointer: fine) and (min-width: 901px) {
-  .projetos {
-    --abre: 0.4s cubic-bezier(0.34, 1, 0.64, 1);
-    --fecha: 0.4s cubic-bezier(0.36, 0, 0.66, 0);
-  }
-  .projetos h3,
-  .detalhe {
-    transition:
-      translate 0.3s cubic-bezier(0.7, 0, 0.3, 1),
-      margin 0.3s cubic-bezier(0.7, 0, 0.3, 1),
-      opacity 0.3s cubic-bezier(0.7, 0, 0.3, 1);
-  }
-  .projetos li:hover :is(h3, .detalhe) {
-    opacity: 0.33;
-  }
-  .projetos li:hover h3 {
-    translate: -21px 0;
-  }
-  /* Com margem, e não translate, que prenderia a área clicável da linha a este bloco. */
-  .projetos li:hover .detalhe {
-    margin-inline: 14px -14px;
-  }
-  .previa {
-    display: block;
-  }
-  .segue {
-    position: fixed;
-    z-index: 2;
-    top: 0;
-    left: 0;
-    pointer-events: none;
-  }
-  .janela,
-  .selo,
-  .palavra {
-    position: absolute;
-    scale: 0;
-    visibility: hidden;
-    transition:
-      scale var(--fecha),
-      visibility 0s 0.4s;
-  }
-  .aberta :is(.janela, .selo, .palavra) {
-    scale: 1;
-    visibility: visible;
-    transition: scale var(--abre);
-  }
-  .janela {
-    width: clamp(180px, 20vw, 320px);
-    aspect-ratio: 1;
-    overflow: hidden;
-    translate: -50% -52%;
-  }
-  .fita {
-    height: 100%;
-    transition: translate 0.6s cubic-bezier(0.455, 0.03, 0.515, 0.955);
-  }
-  .fita .arte {
-    height: 100%;
-  }
-  .selo {
-    width: clamp(60px, 5.5vw, 80px);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--azul-medio);
-    translate: -50% -60%;
-  }
-  .palavra {
-    color: var(--branco);
-    font-weight: 500;
-    translate: -50% -70%;
-  }
-}
-/* No toque não há ponteiro para seguir: a imagem fica dentro da lista. */
-@media not all and (hover: hover) and (pointer: fine) and (min-width: 901px) {
-  .projetos li {
+@media (max-width: 1000px) {
+  .projetos article,
+  .projetos article:last-of-type {
     grid-template-columns: 1fr;
-    gap: 24px;
-    padding-block: 28px 40px;
   }
-  .projetos li > .arte {
+  .projetos article:last-of-type .fluxo {
+    order: 0;
+  }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .ficha dl {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .fluxo {
+    min-height: 0;
+  }
+}
+/* O destaque e os projetos em uma coluna: a ficha se abre em colunas embaixo do painel. */
+@media (min-width: 1001px) {
+  .projetos article:first-of-type .ficha {
     display: grid;
-    /* Com o celular deitado, a imagem não passa da altura da tela. */
-    height: min(clamp(260px, 60vw, 480px), 70svh);
+    grid-template-columns: 5fr 8fr;
+    gap: 0 40px;
   }
-  .projetos li > .arte svg {
-    width: auto;
-    max-width: 68%;
-    height: 56%;
+  .projetos article:first-of-type dl {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 8px;
   }
-}
-/* Nas telas mais estreitas, o nome mais longo não cabia em uma linha. */
-@media (max-width: 420px) {
-  .projetos h3 {
-    font-size: 10.6vw;
+  .projetos article:first-of-type .ficha .link {
+    grid-column: 2;
+    justify-self: start;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .projetos :is(h3, .detalhe, .janela, .selo, .palavra, .fita) {
-    transition: none !important;
+/* Painel estreito ao lado da ficha: as opções descem para baixo da legenda. */
+@media (min-width: 1001px) and (max-width: 1300px) {
+  .fluxo {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr auto;
+  }
+  .fluxo.anda {
+    grid-template-rows: auto 1fr auto;
+  }
+  .opcoes {
+    justify-content: start;
+    margin-top: 4px;
+  }
+}
+@media (max-width: 700px) {
+  .fluxo {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .opcoes {
+    justify-content: start;
+    margin-top: 4px;
+  }
+  .fluxo ol {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .fluxo li {
+    min-height: 68px;
+    padding: 0 0 16px 32px;
+  }
+  .fluxo li:last-child {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .fluxo li span {
+    max-width: none;
+  }
+  .fluxo li::before {
+    top: 4px;
+  }
+  .fluxo li:not(:last-child)::after {
+    top: 24px;
+    left: 6px;
+    width: 4px;
+    height: calc(100% - 24px);
+    background:
+      repeating-linear-gradient(var(--cheio) 0 4px, transparent 4px 8px) top / 100% 0 no-repeat,
+      repeating-linear-gradient(var(--traco) 0 4px, transparent 4px 8px);
   }
 }

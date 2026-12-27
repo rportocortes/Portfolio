@@ -1,58 +1,56 @@
-.secao.azulada {
+.secao.contato {
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto 1fr auto;
   min-height: 100vh;
   min-height: 100svh;
-  padding-bottom: 28px;
-  background: none;
+  padding-top: 0;
+  padding-bottom: 20px;
+  background: var(--azul);
   color: var(--branco);
-  text-align: center;
+}
+.faixa {
+  position: relative;
+  height: clamp(180px, 34svh, 360px);
+  margin: 0 calc(-1 * var(--margem));
+  overflow: hidden;
+}
+.faixa canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
 }
 .convite {
-  display: grid;
-  align-content: center;
-  justify-items: center;
+  align-self: end;
 }
-.azulada h2 {
-  font-size: clamp(52px, 9.4vw, 180px);
+.contato h2 {
+  /* As letras têm acento embaixo e a máscara não pode cortar. */
+  padding-bottom: 0.08em;
+  font-size: clamp(46px, 11.6vw, 230px);
+  letter-spacing: -0.055em;
 }
-.azulada .destaque {
-  margin-top: clamp(28px, 3vw, 56px);
+.contato .convite p {
+  max-width: 24em;
+  margin-top: clamp(16px, 1.8vw, 36px);
+  color: inherit;
+  font-size: clamp(20px, 1.9vw, 34px);
+  line-height: 1.35;
 }
 .canais {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  justify-content: center;
-  margin-top: clamp(36px, 3.6vw, 64px);
+  margin-top: clamp(28px, 2.8vw, 52px);
 }
-.azulada .botao:hover,
-.azulada .botao.cheio {
-  border-color: var(--branco);
-  background: var(--branco);
-  color: var(--azul);
-}
-.azulada .botao.cheio:hover {
-  border-color: var(--noite);
-  background: var(--noite);
-  color: var(--branco);
-}
-.azulada :focus-visible {
-  outline-color: var(--branco);
-}
-.azulada footer {
+.contato footer {
   display: flex;
   justify-content: space-between;
+  margin-top: clamp(40px, 5vw, 96px);
   font-weight: 500;
   line-height: 44px;
 }
-.azulada footer a {
-  color: inherit;
-  text-underline-offset: 6px;
-}
-@media (max-width: 359px) {
-  .azulada .destaque,
-  .canais {
-    margin-top: 24px;
+@media (max-height: 480px) and (orientation: landscape) {
+  .faixa {
+    height: 110px;
   }
 }

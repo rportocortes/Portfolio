@@ -8,6 +8,11 @@
   --linha: #d5dce8;
   --gelo: #eef4fe;
   --margem: clamp(20px, 2.8vw, 56px);
+  --respiro: clamp(88px, 10.5vw, 200px);
+  /* Movimento: uma curva e um tempo para tudo o que entra na tela. */
+  --curva: cubic-bezier(0.16, 1, 0.3, 1);
+  --entrada: 0.9s;
+  --passo: 0.09s;
 }
 *,
 *::before,
@@ -37,16 +42,17 @@ body {
 /* Seções de conteúdo: mesmo respiro e mesmo título em todas. */
 .secao {
   position: relative;
-  padding: clamp(64px, 7.8vw, 136px) var(--margem);
+  padding: var(--respiro) var(--margem);
   background: var(--branco);
   color: var(--noite);
 }
 .secao h2 {
   margin: 0;
-  font-size: clamp(56px, 7.2vw, 136px);
+  font-size: clamp(44px, 6vw, 116px);
   font-weight: 500;
-  line-height: 0.96;
-  letter-spacing: -0.035em;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
 }
 .secao h3 {
   margin: 0;
@@ -54,14 +60,6 @@ body {
   font-weight: 500;
   line-height: 1.06;
   letter-spacing: -0.025em;
-}
-/* Título pequeno, para quando o conteúdo é que precisa ser grande. */
-.secao .rotulo {
-  color: var(--cinza);
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: 0;
 }
 .secao p {
   margin: 0;
@@ -88,20 +86,89 @@ body {
   font-weight: 500;
   line-height: 20px;
   text-decoration: none;
+  /* Enche de baixo para cima, em degraus de pixel. */
+  background: linear-gradient(var(--fundo-do-botao, var(--noite)) 0 0) bottom / 100% 0 no-repeat;
+  transition:
+    background-size 0.3s steps(6),
+    color 0.15s 0.1s;
 }
 .botao:hover {
-  border-color: var(--noite);
-  background: var(--noite);
+  background-size: 100% 100%;
+  color: var(--texto-do-botao, var(--branco));
+}
+/* Sobre o azul: cheio em branco, e o contorno enche de branco. */
+.sobre-azul .botao {
+  --fundo-do-botao: var(--branco);
+  --texto-do-botao: var(--azul);
+}
+.sobre-azul .botao.cheio {
+  --fundo-do-botao: var(--noite);
+  --texto-do-botao: var(--branco);
+  border-color: var(--branco);
+  background-color: var(--branco);
+  color: var(--azul);
+}
+.sobre-azul .botao.cheio:hover {
   color: var(--branco);
 }
-.botao.cheio {
-  border-color: var(--azul);
-  background: var(--azul);
-  color: var(--branco);
+.sobre-azul :focus-visible {
+  outline-color: var(--branco);
 }
-.botao.cheio:hover {
-  border-color: var(--noite);
-  background: var(--noite);
+/* Link de texto: o traço sai pela direita e volta pela esquerda. */
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+.link > span {
+  padding-bottom: 3px;
+  background: linear-gradient(currentcolor 0 0) right bottom / 0 2px no-repeat;
+  transition: background-size 0.45s var(--curva);
+}
+.link.marcado > span,
+.link:hover > span {
+  background-position: left bottom;
+  background-size: 100% 2px;
+}
+.link.marcado:hover > span {
+  background-position: right bottom;
+  background-size: 0 2px;
+}
+/* Entradas: o texto sobe de dentro de uma máscara, e o resto aparece com um passo entre um e outro. */
+.mascara {
+  overflow: clip;
+  overflow-clip-margin: 0.06em;
+}
+.mascara > span {
+  display: inline-block;
+  translate: 0 110%;
+}
+.surge {
+  opacity: 0;
+  translate: 0 20px;
+}
+[data-visto] .mascara > span,
+.mascara[data-visto] > span,
+[data-visto] .surge,
+.surge[data-visto] {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    translate var(--entrada) var(--curva),
+    opacity var(--entrada) ease-out;
+  transition-delay: calc(var(--ordem, 0) * var(--passo));
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascara > span,
+  .surge {
+    opacity: 1;
+    translate: 0 0;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 .so-leitor {
   position: absolute;

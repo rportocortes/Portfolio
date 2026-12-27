@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Abertura } from './abertura/Abertura'
-import { Apresentacao } from './apresentacao/Apresentacao'
 import { Carregamento } from './carregamento/Carregamento'
 import { Contato } from './contato/Contato'
+import { Experiencia } from './experiencia/Experiencia'
 import { guardarIdioma, IdiomaAtual, lerIdioma } from './idioma'
-import { Formacao } from './formacao/Formacao'
 import { semMovimento } from './movimento'
-import { Borda } from './passagem/Borda'
 import { Projetos } from './projetos/Projetos'
 import { ligarRolagemSuave } from './rolagem'
-import { Servicos } from './servicos/Servicos'
+import { Sobre } from './sobre/Sobre'
 import { Tecnologias } from './tecnologias/Tecnologias'
-import { Trajetoria } from './trajetoria/Trajetoria'
 
 export function App() {
   const [pronta, setPronta] = useState(false)
@@ -32,17 +29,10 @@ export function App() {
       {comTela && <Carregamento pronta={pronta} aoAbrir={aoAbrir} />}
       <main>
         <Abertura revelada={revelada} aoFicarPronta={aoFicarPronta} />
-        <Apresentacao />
-        <Borda tipo="paraGelo" />
-        <Servicos />
-        <Borda tipo="paraNoite" />
-        <Tecnologias />
-        <Borda tipo="paraBranco" />
-        <Trajetoria />
-        <Borda tipo="paraGelo" />
-        <Formacao />
-        <Borda tipo="geloParaBranco" />
         <Projetos />
+        <Sobre />
+        <Experiencia />
+        <Tecnologias />
         <Contato />
       </main>
     </IdiomaAtual.Provider>

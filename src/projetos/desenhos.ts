@@ -1,4 +1,4 @@
-// Artes dos cartões: cada # vira um quadrado, como no Figma.
+// Artes dos projetos: cada # vira um quadrado, como no Figma.
 export const CARRO = [
   '........########........',
   '.......#...##...#.......',
@@ -52,3 +52,10 @@ export const ROBO = [
   '..####..##..##..##..###.',
   '..####................#.',
 ]
+
+/** A lista com a última tarefa marcada, para quando o fluxo chega ao fim. */
+export const LISTA_FEITA = LISTA.map((linha, i) =>
+  i > 14 ? LISTA[i - 7].slice(0, 7) + linha.slice(7) : linha,
+)
+/** O robô de olhos fechados: pisca quando o fluxo chega ao fim. */
+export const ROBO_PISCA = ROBO.map((linha, i) => (i === 4 ? ROBO[3] : linha))

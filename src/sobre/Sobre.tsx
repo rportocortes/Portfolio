@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
+import { useAparecer } from '../aparecer'
 import { useTextos } from '../idioma'
 import { semMovimento } from '../movimento'
-import { pintarLeitura } from '../passagem/pixels'
-import './servicos.css'
+import { pintarLeitura } from '../pixels/pixels'
+import './sobre.css'
 
 const LADO = 4
 
-/** Três serviços lado a lado. As letras dos títulos se enchem de azul, quadrado por quadrado, conforme a leitura. */
-export function Servicos() {
-  const { titulo, itens } = useTextos().servicos
+/** Quem é o Rafael, em duas frases grandes que se enchem de azul conforme a leitura. */
+export function Sobre() {
+  const { titulo, frases, apoio } = useTextos().sobre
   const secao = useRef<HTMLElement>(null)
+  const grupo = useAparecer<HTMLDivElement>()
   const [parado] = useState(semMovimento)
 
   useEffect(() => {
@@ -20,14 +22,12 @@ export function Servicos() {
       id = 0
       const alto = window.innerHeight
       for (const c of telas) {
-        const { left, top, bottom, width, height } = c.getBoundingClientRect()
+        const { top, bottom, width, height } = c.getBoundingClientRect()
         const ctx = c.getContext('2d')
         if (!ctx || bottom < 0 || top > alto) continue
         const [w, h] = [Math.ceil(width / LADO), Math.ceil(height / LADO)]
         if (c.width !== w || c.height !== h) [c.width, c.height] = [w, h]
-        // Começa quando o título entra na tela. Lado a lado, um enche depois do outro.
-        const vez = (0.22 * left) / window.innerWidth
-        const p = (0.92 - vez - (top + height / 2) / alto) / 0.26
+        const p = (0.86 - (top + height / 2) / alto) / 0.42
         const imagem = ctx.createImageData(w, h)
         const pontos = new Uint32Array(imagem.data.buffer)
         pintarLeitura(pontos, w, h, Math.min(1, Math.max(0, p)))
@@ -49,26 +49,21 @@ export function Servicos() {
 
   return (
     <section
-      className={`secao servicos ${parado ? 'parado' : ''}`}
-      id="servicos"
-      aria-labelledby="titulo-servicos"
+      className={`secao sobre ${parado ? 'parado' : ''}`}
+      id="sobre"
+      aria-labelledby="titulo-sobre"
       ref={secao}
     >
-      <h2 id="titulo-servicos">
-        {titulo}
-        <canvas aria-hidden="true" />
-      </h2>
-      <ul>
-        {itens.map(({ nome, texto }, i) => (
-          <li key={i}>
-            <h3>
-              {nome}
-              <canvas aria-hidden="true" />
-            </h3>
-            <p>{texto}</p>
-          </li>
+      <h2 id="titulo-sobre">{titulo}</h2>
+      <div ref={grupo}>
+        {frases.map((frase, i) => (
+          <p className="leitura" key={i}>
+            {frase}
+            <canvas aria-hidden="true" />
+          </p>
         ))}
-      </ul>
+        <p className="apoio surge">{apoio}</p>
+      </div>
     </section>
   )
 }

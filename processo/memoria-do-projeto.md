@@ -50,6 +50,9 @@ Mantenha **uma linha por memória** no índice (`MEMORY.md`), com um gancho que 
 
 2026-12-23: a pessoa decidiu recomeçar o portfolio do zero. A base está em `feat/portfolio-zero`, só com a estrutura de engenharia e uma página mínima. Não integre na `main` antes de o site novo existir: o merge publica.
 
+2026-12-27: a pessoa não gostou da apresentação e pediu para redesenhar a página. A direção nova está em `docs/design-system/04-mare-de-pixels.md` e substitui a 03. Os scripts de `docs/design-system/figma-plugin/` ainda leem a página antiga, e o Figma não foi atualizado.
+
 Pendências:
+- Captura ou vídeo do MVP do AutoCare, e as tecnologias usadas nele: o painel mostra só o caminho da equipe.
 - Requisitos, referências visuais e telas do portfolio novo.
 - Cargo e data na Engrenagem Digital divergem entre o portfolio anterior (Desenvolvedor, 2026) e o currículo em PDF (Assistente de Integrações e Automações, 2025). Confirme antes de escrever o texto.
