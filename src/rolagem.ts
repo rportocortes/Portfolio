@@ -55,11 +55,23 @@ export function ligarRolagemSuave() {
   }
 }
 
+const limparEndereco = () => history.replaceState(null, '', location.pathname + location.search)
+
+/**
+ * Depois que o menu leva à seção, tira o "#projetos" do endereço. Com ele, o Firefox desceria de
+ * novo até a seção ao recarregar.
+ */
+export function manterEnderecoLimpo() {
+  window.addEventListener('hashchange', () => {
+    if (location.hash) limparEndereco()
+  })
+}
+
 /** Recarregar recomeça da abertura, mesmo com uma seção no endereço. O botão Voltar não muda. */
 export function recomecarAoRecarregar() {
   const [entrada] = performance.getEntriesByType?.('navigation') ?? []
   if ((entrada as PerformanceNavigationTiming | undefined)?.type !== 'reload') return
   history.scrollRestoration = 'manual'
-  history.replaceState(null, '', location.pathname + location.search)
+  limparEndereco()
   window.scrollTo({ top: 0, behavior: 'instant' })
 }

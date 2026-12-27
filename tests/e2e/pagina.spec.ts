@@ -98,7 +98,10 @@ test('a primeira tela é só o nome, que não sai do lugar; a segunda aparece po
   await expect(page.locator('.menu')).toBeInViewport({ ratio: 0.99 })
   await expect(page.locator('.acoes')).toBeInViewport({ ratio: 0.99 })
   await expect(page.locator('.dica')).toHaveCSS('opacity', '0')
-  expect(await titulo.boundingBox()).toEqual(antes)
+  // Até o centésimo de pixel: abaixo disso é só arredondamento do navegador.
+  const depois = await titulo.boundingBox()
+  for (const lado of ['x', 'y', 'width', 'height'] as const)
+    expect(depois![lado]).toBeCloseTo(antes![lado], 2)
   expect(await noCentro('#sobre')).toBe(true)
 
   await page.evaluate(() => window.scrollTo(0, 0))
@@ -570,13 +573,15 @@ test('em tela alta, Tecnologias cobre a tela inteira atrás da chuva do contato'
 test('recarregar volta para a abertura, de qualquer ponto da página', async ({ page }) => {
   const y = () => page.evaluate(() => window.scrollY)
   await page.goto('/')
-  // Só com a rolagem, e depois com a seção no endereço, como fica ao usar o menu.
+  // Só com a rolagem, e depois pelo menu.
   for (const peloMenu of [false, true]) {
     await expect(page.getByRole('progressbar')).toHaveCount(0)
     await page.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }))
     if (peloMenu) {
       await page.locator('.menu a[href="#projetos"]').click()
-      await expect(page).toHaveURL(/#projetos$/)
+      await expect(page.locator('#projetos')).toBeInViewport()
+      // A seção não fica no endereço: o Firefox desceria até ela ao recarregar.
+      await expect.poll(() => new URL(page.url()).hash).toBe('')
     }
     await expect.poll(y).toBeGreaterThan(1000)
     await page.reload()
