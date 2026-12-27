@@ -32,6 +32,7 @@ export function App() {
       <main id="inicio">
         <Abertura revelada={revelada} aoFicarPronta={aoFicarPronta} />
         <Sobre />
+        <Borda tipo="azulParaBranco" />
         <Projetos />
         <Borda tipo="brancoComAzul" />
         <Experiencia />

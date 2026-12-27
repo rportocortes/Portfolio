@@ -2,9 +2,10 @@ import { expect, it } from 'vitest'
 import {
   BORDAS,
   CORES,
+  CRISTA,
   pintar,
   pintarBorda,
-  pintarLeitura,
+  pintarMare,
   type Tipo,
   type TipoBorda,
 } from './pixels'
@@ -57,15 +58,20 @@ it.each(Object.keys(BORDAS) as TipoBorda[])('faixa %s: ondula sem abrir emenda',
   expect(mudou(5, 9)).toBeGreaterThan(0.05)
 })
 
-it('a leitura enche da esquerda para a direita', () => {
-  const cheios = (p: number) => {
-    const pontos = new Uint32Array(COLUNAS * 8)
-    pintarLeitura(pontos, COLUNAS, 8, p)
+it('a chuva do início assenta na maré: noite em cima, azul liso embaixo', () => {
+  const mare = (segundos: number) => {
+    const pontos = new Uint32Array(COLUNAS * LINHAS)
+    pintarMare(pontos, { colunas: COLUNAS, linhas: LINHAS, nivel: 40, subida: 12, segundos })
     return pontos
   }
-  expect(trocados(cheios(0))).toBe(0)
-  expect(trocados(cheios(1))).toBe(COLUNAS * 8)
-  const meio = cheios(0.5)
-  expect(meio[0]).not.toBe(0)
-  expect(meio[COLUNAS - 1]).toBe(0)
+  for (const s of [0, 7, 3600]) {
+    const m = mare(s)
+    expect(new Set(m.slice(0, COLUNAS)).size).toBe(1)
+    // Abaixo da crista fica o texto: precisa ser sempre azul liso.
+    expect(new Set(m.slice((40 + CRISTA) * COLUNAS))).toEqual(new Set([CORES.contato.at(-1)]))
+    const chuva = new Uint32Array(COLUNAS * LINHAS)
+    pintar(chuva, COLUNAS, LINHAS, 1, s, 'inicio', m)
+    expect(chuva).toEqual(m)
+  }
+  expect(mare(1)).not.toEqual(mare(4))
 })

@@ -42,6 +42,8 @@ export function pintar(
   p: number,
   segundos: number,
   tipo: Tipo,
+  /** Desenho em que a chuva assenta, no lugar da última cor. */
+  destino?: Uint32Array,
 ) {
   const cores = CORES[tipo]
   const ultima = cores.length - 1
@@ -52,7 +54,8 @@ export function pintar(
       const t = (frente - vez - (0.5 * (l + 0.5)) / linhas) / FAIXA
       const nivel =
         t <= 0 ? 0 : t >= 1 ? ultima : Math.floor(t * ultima + BAYER[(l % 4) * 4 + (c % 4)])
-      pontos[l * colunas + c] = cores[Math.min(ultima, nivel)]
+      const i = l * colunas + c
+      pontos[i] = destino && nivel >= ultima ? destino[i] : cores[Math.min(ultima, nivel)]
     }
   }
 }
@@ -62,6 +65,7 @@ const BRANCO = cor(255, 255, 255)
 const GELO = cor(238, 244, 254)
 /** Cores de cima para baixo na passagem entre duas seções. */
 export const BORDAS = {
+  azulParaBranco: [AZUL, MEDIO, CLARO, BRANCO],
   brancoComAzul: [BRANCO, CLARO, BRANCO],
   paraGelo: [BRANCO, CLARO, GELO],
   paraNoite: [GELO, CLARO, MEDIO, AZUL, NOITE],
@@ -95,11 +99,34 @@ export function pintarBorda(
   }
 }
 
-/** Enche de azul da esquerda para a direita, na direção da leitura. Em 0 nada, em 1 tudo. */
-export function pintarLeitura(pontos: Uint32Array, colunas: number, linhas: number, p: number) {
+/** Linhas que a crista ocupa: abaixo de `nivel + CRISTA` é sempre azul liso. */
+export const CRISTA = 5
+const NOITE_AZUL = [NOITE, cor(20, 46, 96), AZUL, MEDIO, AZUL]
+
+type Mare = {
+  colunas: number
+  linhas: number
+  /** Linha em que o azul começa. Acima é noite. */
+  nivel: number
+  /** Quantas linhas a maré sobe a mais do lado esquerdo. */
+  subida: number
+  segundos: number
+}
+
+/** Pinta a maré de Sobre mim: noite em cima, azul embaixo, com uma crista que ondula devagar. */
+export function pintarMare(
+  pontos: Uint32Array,
+  { colunas, linhas, nivel, subida, segundos }: Mare,
+) {
   for (let c = 0; c < colunas; c++) {
-    const t = (p * 1.3 - c / colunas) / 0.3
-    for (let l = 0; l < linhas; l++)
-      pontos[l * colunas + c] = t > BAYER[(l % 4) * 4 + (c % 4)] ? AZUL : 0
+    // As ondas só sobem a partir do nível: o que está embaixo dele fica sempre azul.
+    const onda = 6 * ruido(c * 0.06 + segundos * 0.2, segundos * 0.12)
+    const degrau = subida * suave(Math.max(0, 1 - (2 * c) / colunas))
+    const topo = nivel - onda - degrau + 2 * sorte(c, 9) - 2
+    for (let l = 0; l < linhas; l++) {
+      const t = (l - topo) / CRISTA
+      const n = t <= 0 ? 0 : Math.min(4, Math.floor(t * 4 + BAYER[(l % 4) * 4 + (c % 4)]))
+      pontos[l * colunas + c] = NOITE_AZUL[n]
+    }
   }
 }

@@ -66,7 +66,7 @@ test('com movimento reduzido, o nome fica aceso e parado', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(59, 128, 232)')
   await expect(page.locator('.palco')).not.toHaveClass(/com-luz/)
   await expect(page.locator('.abertura canvas')).toBeHidden()
-  await expect(page.locator('.leitura').first()).toHaveCSS('opacity', '1')
+  await expect(page.locator('.sobre')).toHaveCSS('opacity', '1')
 })
 
 test('o "Scroll Down" aparece, some e volta', async ({ page }) => {
@@ -119,7 +119,7 @@ test('a segunda tela não tem violação de acessibilidade WCAG AA', async ({ pa
 test('Sobre mim diz o que o Rafael faz, e "Ver projetos" leva aos projetos', async ({ page }) => {
   await page.goto('/')
   await irParaSegundaTela(page)
-  await expect(page.getByText('Sou desenvolvedor Back-End.')).toBeInViewport()
+  await expect(page.getByText('Desenvolvedor Back-End')).toBeInViewport()
   await page.getByRole('link', { name: 'Ver projetos' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Projetos' })).toBeInViewport()
 })
@@ -256,7 +256,11 @@ test('os quadradinhos da passagem se movem, e ficam parados com movimento reduzi
   await page.reload()
   await page.evaluate(() => window.scrollTo(0, window.innerHeight))
   await expect(page.locator('.menu')).toHaveCSS('opacity', '1')
-  await expect(canvas).toBeHidden()
+  // A maré continua atrás do título, parada.
+  await expect(canvas).toBeVisible()
+  const parada = await ver()
+  await page.waitForTimeout(500)
+  expect(await ver()).toBe(parada)
 })
 
 test('pelo teclado, o primeiro Tab leva ao menu', async ({ page, isMobile }) => {
@@ -393,29 +397,22 @@ test('a chuva do contato só começa depois que Tecnologias está inteira na tel
   }
 })
 
-test('depois da chuva, as frases de Sobre mim se enchem de azul com a rolagem', async ({
+test('a chuva assenta na maré, que ondula atrás do título gigante de Sobre mim', async ({
   page,
 }) => {
   await page.goto('/')
-  await expect(page.getByRole('progressbar')).toHaveCount(0)
-  const cheio = (i: number) =>
-    page
-      .locator('.leitura canvas')
-      .nth(i)
-      .evaluate((c: HTMLCanvasElement) => {
-        const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height)
-        return data.filter((v, n) => n % 4 === 3 && v).length / (data.length / 4)
-      })
-  const irAte = (fracao: number) =>
-    page.locator('#sobre').evaluate((t: HTMLElement, f) => {
-      const curso = t.offsetHeight - t.querySelector<HTMLElement>('.cena')!.offsetHeight
-      window.scrollTo({ top: curso * f, behavior: 'instant' })
-    }, fracao)
-  await irAte(0.7)
-  await expect.poll(() => cheio(0)).toBe(0)
-  await irAte(0.83)
-  await expect.poll(() => cheio(0)).toBe(1)
-  await expect.poll(() => cheio(1)).toBe(0)
-  await irAte(0.96)
-  await expect.poll(() => cheio(1)).toBe(1)
+  await irParaSegundaTela(page)
+  const titulo = page.getByRole('heading', { level: 2, name: 'Sobre mim' })
+  await expect(titulo).toHaveCSS('color', 'rgb(255, 255, 255)')
+  const cores = () =>
+    page.locator('#sobre .cena > canvas').evaluate((c: HTMLCanvasElement) => {
+      const ctx = c.getContext('2d')!
+      const cor = (y: number) => [...ctx.getImageData(2, y, 1, 1).data].join()
+      return [cor(0), cor(c.height - 1)]
+    })
+  await expect.poll(cores).toEqual(['10,10,12,255', '31,95,200,255'])
+  const ver = () =>
+    page.locator('#sobre .cena > canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  const antes = await ver()
+  await expect.poll(ver).not.toBe(antes)
 })

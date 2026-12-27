@@ -1,113 +1,124 @@
 .campo {
   display: grid;
   grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100vh;
   min-height: 100svh;
   padding: 0 var(--margem) clamp(20px, 4.4svh, 48px);
-  color: var(--noite);
+  color: var(--branco);
 }
-.campo :focus-visible {
-  outline-color: var(--azul);
-}
-/* Título e apoio à esquerda, as frases à direita: a tela inteira é a composição. */
 .sobre {
+  --corpo: min(24.5vw, 36svh);
   display: grid;
-  grid-template-columns: 5fr 8fr;
   grid-template-rows: 1fr auto;
-  gap: 24px 40px;
-  padding-top: clamp(24px, 9svh, 112px);
 }
-.sobre :is(h2, p) {
+/* As duas palavras em degrau, de uma margem à outra. */
+.sobre h2 {
+  align-self: end;
+  margin: 0;
+  font-size: var(--corpo);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.sobre h2 span {
+  display: block;
+  margin-left: -0.05em;
+}
+.sobre h2 span + span {
+  text-align: right;
+}
+/* Só fica sobre o azul liso, abaixo da crista da maré. */
+.texto {
+  display: grid;
+  grid-template-columns: 5fr 5fr auto;
+  gap: 20px 48px;
+  align-items: end;
+  margin-top: clamp(44px, 7svh, 80px);
+}
+.texto p {
   margin: 0;
 }
-.sobre h2 {
-  font-size: clamp(24px, 2vw, 36px);
+.cargo {
+  max-width: 7.5em;
+  font-size: clamp(32px, 3.9vw, 76px);
   font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
 }
-.frases {
+.resumo {
   display: grid;
   gap: 0.6em;
-  align-content: start;
-  font-size: min(4.3vw, 8.4svh, 92px);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.04em;
-}
-/* O fundo branco próprio mantém a mistura do azul dentro da frase, mesmo enquanto ela aparece. */
-.leitura {
-  position: relative;
-  isolation: isolate;
-  background: var(--branco);
-  text-wrap: pretty;
-}
-/* Com "lighten", o azul só aparece onde está escuro: dentro das letras. */
-.leitura canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  mix-blend-mode: lighten;
-  pointer-events: none;
-}
-.parado .leitura {
-  color: var(--azul);
-}
-.apoio {
-  align-self: end;
-  max-width: 17em;
-  color: var(--cinza);
-  font-size: 18px;
+  max-width: 28em;
+  font-size: clamp(16px, 1.25vw, 24px);
+  line-height: 1.45;
   text-wrap: pretty;
 }
 .acoes {
   display: flex;
   gap: 12px;
-  align-self: end;
   white-space: nowrap;
 }
 
-/* Em pé: uma coluna, com as frases ocupando a altura que sobra. */
+@media (max-width: 1100px) {
+  .texto {
+    grid-template-columns: 1fr auto;
+  }
+  .cargo {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+}
+/* Em pé: "Sobre" vai de uma margem à outra, e o título fica no meio da altura que sobra. */
 @media (orientation: portrait) {
   .sobre {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr auto auto;
-    gap: clamp(12px, 2.4svh, 32px);
-    padding-top: clamp(16px, 5svh, 80px);
+    --corpo: min((100vw - 2 * var(--margem)) / 2.7, 26svh);
   }
-  .frases {
-    font-size: min(9.6vw, 4.9svh);
+  .sobre h2 {
+    align-self: center;
   }
-  .apoio {
-    max-width: none;
-    font-size: 17px;
+  .cargo {
+    font-size: min(7.6vw, 64px);
   }
 }
 @media (max-width: 700px) and (orientation: portrait) {
+  .texto {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
   .acoes .botao {
     flex: 1;
     padding-inline: 8px;
     text-align: center;
   }
 }
+/* Celular deitado: o título fica em uma linha para o resto caber na mesma tela. */
 @media (max-height: 480px) and (orientation: landscape) {
-  .menu {
-    padding-top: 4px;
-  }
   .sobre {
-    gap: 16px 32px;
-    padding-top: 8px;
+    --corpo: min(17.2vw, 38svh);
+  }
+  .menu {
+    padding-top: 0;
   }
   .campo {
     padding-bottom: 12px;
   }
-  .frases {
-    font-size: min(4.3vw, 7svh);
+  .sobre h2 {
+    display: flex;
+    justify-content: space-between;
   }
-  .apoio {
-    font-size: 16px;
+  .texto {
+    gap: 6px 32px;
+    margin-top: 36px;
+  }
+  .cargo {
+    font-size: 24px;
+  }
+  .resumo {
+    gap: 0;
+    font-size: 15px;
+    line-height: 1.35;
   }
   .acoes .botao {
     padding: 12px 16px;

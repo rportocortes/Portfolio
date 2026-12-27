@@ -121,10 +121,9 @@ const pt = {
   },
   sobre: {
     titulo: 'Sobre mim',
-    frases: [
-      'Sou desenvolvedor Back-End. Crio APIs, integro sistemas e automatizo processos com software e IA.',
-      'Programo com agentes de IA todos os dias, com testes e revisão.',
-    ],
+    cargo: 'Desenvolvedor Back-End',
+    resumo:
+      'Crio APIs, integro sistemas e automatizo processos com software e IA. Programo com agentes de IA todos os dias, com testes e revisão.',
     apoio: 'Trabalho na Engrenagem Digital e moro em Anápolis, Goiás.',
     projetos: 'Ver projetos',
     curriculo: 'Baixar currículo',
@@ -273,10 +272,9 @@ const en: typeof pt = {
   },
   sobre: {
     titulo: 'About me',
-    frases: [
-      'I’m a Back-End developer. I build APIs, integrate systems and automate processes with software and AI.',
-      'I code with AI agents every day, with tests and review.',
-    ],
+    cargo: 'Back-End Developer',
+    resumo:
+      'I build APIs, integrate systems and automate processes with software and AI. I code with AI agents every day, with tests and review.',
     apoio: 'I work at Engrenagem Digital and live in Anápolis, Brazil.',
     projetos: 'View projects',
     curriculo: 'Résumé (Portuguese)',

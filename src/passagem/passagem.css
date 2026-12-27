@@ -21,9 +21,6 @@
   z-index: 3;
 }
 .pronta .cena {
-  background: var(--branco);
-}
-.contato.pronta .cena {
   background: var(--azul);
 }
 .cena {
@@ -66,7 +63,7 @@
 .pronta .cena {
   pointer-events: auto;
 }
-/* Sem movimento: uma tela depois da outra, com a cor já pronta. */
+/* Sem movimento: uma tela depois da outra, com a cor já pronta e a maré parada. */
 .trilho.parado {
   margin-top: 0;
   scroll-margin-top: 0;
@@ -77,7 +74,7 @@
 .parado .cena {
   position: relative;
 }
-.parado .cena > canvas {
+.parado.contato .cena > canvas {
   display: none;
 }
 .parado .cena .surge {

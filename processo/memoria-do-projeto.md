@@ -60,7 +60,7 @@ A combinação está em `docs/design-system/04-combinacao.md`. Em 27/12 a versã
 
 O redesenho do commit 7a85cf7 também está lá, a pedido da pessoa, nos quadros "Redesenho 27/12" e "Redesenho, Sobre mim: sua ideia". Ela pediu essa versão no Figma, e não a troca no site.
 
-A pessoa ainda não gostou de Sobre mim e vai desenhar a própria ideia nesses quadros. Não redesenhe a seção antes de ver o desenho dela.
+Sobre mim: a pessoa viu os quadros e escolheu o desenho da abertura do redesenho, com "Sobre mim" gigante no lugar do nome, logo depois da chuva. Já está no site e falta ela aprovar. Os quadros do Figma não têm essa versão.
 
 Pendências:
 - Captura ou vídeo do MVP do AutoCare, e as tecnologias usadas nele: o painel mostra só o caminho da equipe.

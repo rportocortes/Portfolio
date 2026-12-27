@@ -24,13 +24,13 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--cinza);
+  color: inherit;
   font: inherit;
   text-align: right;
   cursor: pointer;
 }
 .menu :is(a, button):hover {
-  color: var(--azul);
+  color: var(--azul-claro);
 }
 /* No celular não cabem três destinos ao lado do nome. */
 @media (max-width: 600px) {
