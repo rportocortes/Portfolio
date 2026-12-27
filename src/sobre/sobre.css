@@ -1,16 +1,17 @@
 .campo {
   display: grid;
-  grid-template-rows: auto 1fr;
   grid-template-columns: minmax(0, 1fr);
   min-height: 100vh;
   min-height: 100svh;
-  padding: 0 var(--margem) clamp(20px, 4.4svh, 48px);
+  padding: 60px var(--margem) clamp(20px, 4.4svh, 48px);
   color: var(--branco);
+  overflow-x: clip;
 }
 .sobre {
   --corpo: min(24.5vw, 36svh);
   display: grid;
   grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
 }
 /* As duas palavras em degrau, de uma margem à outra. */
 .sobre h2 {
@@ -24,10 +25,44 @@
 }
 .sobre h2 span {
   display: block;
+  /* Da largura da palavra: as duas se enchem na mesma medida. */
+  width: fit-content;
   margin-left: -0.05em;
 }
 .sobre h2 span + span {
-  text-align: right;
+  margin-left: auto;
+}
+/* Vazias, as letras são uma sombra clara. Os quadrados do canvas enchem a forma delas. */
+.letras {
+  position: relative;
+}
+.letras canvas {
+  position: absolute;
+  /* Sobra para os traços que passam da linha. */
+  inset: -0.2em -0.1em;
+  width: calc(100% + 0.2em);
+  height: calc(100% + 0.4em);
+  pointer-events: none;
+}
+.letras.cheia canvas {
+  display: none;
+}
+.sobre h2 .letras:not(.cheia) {
+  color: rgb(255 255 255 / 0.14);
+}
+/* O cargo é informação: já chega legível, em azul-claro. */
+.cargo.letras:not(.cheia) {
+  color: var(--azul-claro);
+}
+/* As palavras chegam cada uma do seu lado, e o texto sobe com elas. */
+.trilho:not(.parado) .sobre h2 span {
+  translate: calc((1 - var(--chegada, 0)) * -7vw);
+}
+.trilho:not(.parado) .sobre h2 span + span {
+  translate: calc((1 - var(--chegada, 0)) * 7vw);
+}
+.trilho:not(.parado) .texto {
+  translate: 0 calc((1 - var(--chegada, 0)) * 48px);
 }
 /* Só fica sobre o azul liso, abaixo da crista da maré. */
 .texto {
@@ -84,8 +119,11 @@
 }
 @media (max-width: 700px) and (orientation: portrait) {
   .texto {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+  }
+  .acoes {
+    flex-wrap: wrap;
   }
   .acoes .botao {
     flex: 1;
@@ -98,10 +136,8 @@
   .sobre {
     --corpo: min(17.2vw, 38svh);
   }
-  .menu {
-    padding-top: 0;
-  }
   .campo {
+    padding-top: 44px;
     padding-bottom: 12px;
   }
   .sobre h2 {
@@ -122,5 +158,42 @@
   }
   .acoes .botao {
     padding: 12px 16px;
+  }
+}
+/* Os menores celulares deitados: o texto usa a largura toda, e os botões ficam ao lado do cargo. */
+@media (max-width: 640px) and (max-height: 380px) and (orientation: landscape) {
+  .sobre {
+    --corpo: min(15vw, 30svh);
+  }
+  .texto {
+    margin-top: 26px;
+  }
+  .cargo {
+    grid-column: 1;
+    align-self: center;
+    font-size: 20px;
+  }
+  .acoes {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .acoes .botao {
+    padding: 11px 12px;
+    font-size: 14px;
+  }
+  .resumo {
+    grid-column: 1 / -1;
+    max-width: none;
+    font-size: 14px;
+  }
+}
+/* Em inglês o texto dos botões é maior: menores, eles ainda cabem lado a lado. */
+@media (max-width: 359px) and (orientation: portrait) {
+  .acoes {
+    gap: 8px;
+  }
+  .acoes .botao {
+    padding-inline: 6px;
+    font-size: 14px;
   }
 }

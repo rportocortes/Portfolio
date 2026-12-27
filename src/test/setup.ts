@@ -22,3 +22,12 @@ window.scrollTo = vi.fn()
 Element.prototype.scrollIntoView = vi.fn()
 
 afterEach(cleanup)
+
+// O jsdom não tem ResizeObserver, e os navegadores que o site atende têm.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    disconnect() {}
+  },
+)

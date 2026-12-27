@@ -1,19 +1,86 @@
+import { useEffect, useState } from 'react'
 import { useIdioma, useTextos } from '../idioma'
+import { semMovimento } from '../movimento'
+import { CHUVA } from '../passagem/ordem'
+import './menu.css'
 
-/** Cabeçalho mínimo, só em Sobre mim: o nome, os destinos e a troca de idioma. */
+const SECOES = ['projetos', 'experiencia', 'contato'] as const
+
+/** Ponto da rolagem em que Sobre mim já tomou a tela. */
+const inicioDeSobre = (sobre: HTMLElement) => {
+  const { top, height } = sobre.getBoundingClientRect()
+  const curso = semMovimento() ? 0 : height - window.innerHeight
+  return top + window.scrollY + curso * CHUVA.inicio.fim
+}
+
+/**
+ * Cabeçalho fixo: aparece em Sobre mim e acompanha a página até o fim, descendo ou subindo.
+ * Na abertura, o nome fica sozinho.
+ */
 export function Menu() {
   const { idioma, trocar } = useIdioma()
   const { menu } = useTextos()
   const outro = idioma === 'pt' ? 'en' : 'pt'
+  const [visivel, setVisivel] = useState(false)
+  const [solto, setSolto] = useState(false)
+  const [atual, setAtual] = useState('')
+
+  useEffect(() => {
+    const sobre = document.getElementById('sobre')
+    if (!sobre) return
+    const olhar = () => {
+      const y = window.scrollY
+      const alto = window.innerHeight
+      const comecou = y >= inicioDeSobre(sobre) - alto * 0.06
+      const presa = sobre.getBoundingClientRect().bottom >= alto - 40
+      setVisivel(comecou)
+      // Contato começa por cima da seção anterior: só vale depois que a chuva dele cai.
+      const contato = document.getElementById('contato')!.getBoundingClientRect()
+      const chuva = -contato.top / Math.max(1, contato.height - alto)
+      const noContato = semMovimento() ? contato.top < alto * 0.4 : chuva > 0.6
+      // No azul liso, o cabeçalho também dispensa o fundo.
+      setSolto(comecou && !presa && !(chuva > 0.9 && !semMovimento()))
+      const passou = (id: string) =>
+        id === 'contato'
+          ? noContato
+          : document.getElementById(id)!.getBoundingClientRect().top < alto * 0.4
+      setAtual(SECOES.findLast(passou) ?? '')
+    }
+    olhar()
+    window.addEventListener('scroll', olhar, { passive: true })
+    window.addEventListener('resize', olhar)
+    return () => {
+      window.removeEventListener('scroll', olhar)
+      window.removeEventListener('resize', olhar)
+    }
+  }, [])
+
+  /** Pelo teclado, na abertura, a página vai até Sobre mim, onde o cabeçalho mora. */
+  const aoFocar = () => {
+    const sobre = document.getElementById('sobre')
+    if (sobre && window.scrollY < inicioDeSobre(sobre))
+      window.scrollTo({ top: inicioDeSobre(sobre) + 1, behavior: 'instant' })
+  }
+
   return (
-    <header className="menu surge">
-      <span>Rafael Porto</span>
+    <header
+      className={`menu ${visivel ? 'visivel' : ''} ${solto ? 'solto' : ''}`}
+      onFocus={aoFocar}
+    >
+      <a className="marca" href="#inicio">
+        Rafael Porto
+      </a>
       <nav aria-label={menu.nome}>
-        <a href="#projetos">{menu.projetos}</a>
-        <a className="extra" href="#experiencia">
-          {menu.experiencia}
-        </a>
-        <a href="#contato">{menu.contato}</a>
+        {SECOES.map((id) => (
+          <a
+            key={id}
+            className={id === 'experiencia' ? 'extra' : undefined}
+            href={`#${id}`}
+            aria-current={id === atual ? 'true' : undefined}
+          >
+            {menu[id]}
+          </a>
+        ))}
       </nav>
       <button
         type="button"

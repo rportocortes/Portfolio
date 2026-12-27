@@ -15,6 +15,9 @@
   display: block;
   height: var(--curso);
 }
+.trilho.inicio {
+  --curso: 200vh;
+}
 .trilho.contato {
   --curso: 150vh;
   /* Por cima da imagem que segue o mouse em Projetos. */
@@ -48,9 +51,10 @@
   opacity: 1;
   transition: opacity 1.3s ease-in-out calc(0.1s + var(--ordem) * 0.38s);
 }
-/* O início aparece de uma vez, junto. */
-.inicio.pronta .cena .surge {
-  transition: opacity 0.4s;
+/* Sobre mim chega com os últimos quadrados da chuva, no ritmo da rolagem. */
+.inicio:not(.parado) .cena .surge {
+  opacity: var(--chegada, 0);
+  transition: none;
 }
 /* Da segunda vez em diante, aparece logo. */
 .vista.pronta .cena .surge {

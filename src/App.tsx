@@ -9,6 +9,7 @@ import { semMovimento } from './movimento'
 import { Borda } from './passagem/Borda'
 import { Projetos } from './projetos/Projetos'
 import { ligarRolagemSuave } from './rolagem'
+import { Menu } from './sobre/Menu'
 import { Sobre } from './sobre/Sobre'
 import { Tecnologias } from './tecnologias/Tecnologias'
 
@@ -29,6 +30,7 @@ export function App() {
   return (
     <IdiomaAtual.Provider value={contexto}>
       {comTela && <Carregamento pronta={pronta} aoAbrir={aoAbrir} />}
+      <Menu />
       <main id="inicio">
         <Abertura revelada={revelada} aoFicarPronta={aoFicarPronta} />
         <Sobre />

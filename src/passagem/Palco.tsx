@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { semMovimento } from '../movimento'
-import { CHUVA, ENTRADA } from './ordem'
+import { CHEGADA, CHUVA, ENTRADA } from './ordem'
 import { pintar, pintarMare, type Tipo } from './pixels'
 import './passagem.css'
 
@@ -67,6 +67,9 @@ export function Palco({ id, tipo, children }: Props) {
       }
       ultimo = agora
       setPronta(p > 0.97)
+      // O conteúdo chega com os últimos quadrados, no ritmo da rolagem.
+      const x = Math.min(1, Math.max(0, (p - CHEGADA) / (0.97 - CHEGADA)))
+      t.style.setProperty('--chegada', String(x * x * (3 - 2 * x)))
       const lado = tela.clientWidth <= 700 ? 8 : 12
       const [w, h] = [Math.ceil(tela.clientWidth / lado), Math.ceil(tela.clientHeight / lado)]
       if (!imagem || imagem.width !== w || imagem.height !== h) {

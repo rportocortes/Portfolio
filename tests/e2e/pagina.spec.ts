@@ -130,8 +130,8 @@ test('o início aparece de uma vez e fica inteiro na tela antes de a página seg
   await page.goto('/')
   await expect(page.getByRole('progressbar')).toHaveCount(0)
   const trilho = page.locator('.trilho.inicio')
-  // Com a chuva recém-terminada e no fim do trecho parado, a tela é a mesma.
-  for (const fracao of [0.75, 0.98]) {
+  // Com a chuva recém-terminada, com as letras pela metade e no fim, tudo está à vista.
+  for (const fracao of [0.52, 0.75, 0.98]) {
     await trilho.evaluate((t: HTMLElement, f) => {
       const curso = t.offsetHeight - t.querySelector<HTMLElement>('.cena')!.offsetHeight
       const topo = t.getBoundingClientRect().top + window.scrollY
@@ -145,13 +145,32 @@ test('o início aparece de uma vez e fica inteiro na tela antes de a página seg
   }
 })
 
-test('o cabeçalho fica no início e não desce com a página', async ({ page }) => {
+test('o cabeçalho acompanha a página ao descer e ao subir, menos na abertura', async ({ page }) => {
   await page.goto('/')
   await irParaSegundaTela(page)
+  const menu = page.locator('.menu')
   for (const id of ['projetos', 'experiencia', 'formacao', 'tecnologias', 'contato']) {
     await page.locator(`#${id}`).evaluate((e) => e.scrollIntoView({ behavior: 'instant' }))
-    await expect(page.locator('.menu')).not.toBeInViewport()
+    for (const passo of [40, -40]) {
+      await page.evaluate((top) => window.scrollBy({ top, behavior: 'instant' }), passo)
+      await expect(menu).toBeInViewport({ ratio: 0.99 })
+      await expect(menu).toHaveCSS('opacity', '1')
+    }
+    // Sobre o conteúdo, tem fundo; no azul liso do contato, não precisa.
+    const fundo = id === 'contato' ? 'rgba(0, 0, 0, 0)' : 'rgb(10, 10, 12)'
+    await expect(menu).toHaveCSS('background-color', fundo)
+    // Tecnologias não tem item próprio: vale a última seção do menu que passou, e não a próxima.
+    if (id === 'tecnologias')
+      await expect(menu.locator('[aria-current]')).toHaveAttribute('href', '#experiencia')
   }
+  await expect(menu.locator('[aria-current]')).toHaveText('Contato')
+  // Direto ao fim, de uma vez só, também fica sem fundo.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }))
+  await expect(menu).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  // De volta à abertura, o nome fica sozinho.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await expect(menu).toHaveCSS('opacity', '0')
 })
 
 test('troca para inglês, lembra da escolha e volta para português', async ({ page }) => {
@@ -269,6 +288,8 @@ test('pelo teclado, o primeiro Tab leva ao menu', async ({ page, isMobile }) => 
   const link = page.getByRole('navigation').getByRole('link', { name: 'Projetos', exact: true })
   // Antes de a página ser montada não há onde focar, e a tecla se perderia.
   await expect(link).toBeAttached()
+  await page.keyboard.press('Tab')
+  await expect(page.locator('.menu .marca')).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(link).toBeFocused()
   await expect(link).toBeInViewport()
@@ -415,4 +436,133 @@ test('a chuva assenta na maré, que ondula atrás do título gigante de Sobre mi
     page.locator('#sobre .cena > canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
   const antes = await ver()
   await expect.poll(ver).not.toBe(antes)
+})
+
+test('as letras de Sobre mim se enchem no lugar exato, antes de a página seguir', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  const trilho = page.locator('.trilho.inicio')
+  const em = (fracao: number) =>
+    trilho.evaluate((t: HTMLElement, f) => {
+      const curso = t.offsetHeight - t.querySelector<HTMLElement>('.cena')!.offsetHeight
+      window.scrollTo({ top: curso * f, behavior: 'instant' })
+    }, fracao)
+  const sobre = page.locator('.sobre h2 .letras').first()
+
+  await em(0.49)
+  await expect(sobre).not.toHaveClass(/cheia/)
+  // Quase cheia: a tinta vai do começo ao fim da palavra, com no máximo 10% do corpo de folga.
+  await em(0.775)
+  const desvio = () =>
+    sobre.evaluate((e) => {
+      const tela = e.querySelector('canvas')!
+      const { data } = tela.getContext('2d')!.getImageData(0, 0, tela.width, tela.height)
+      let [de, ate] = [tela.width, 0]
+      for (let i = 3; i < data.length; i += 4)
+        if (data[i] > 128) {
+          const x = ((i - 3) / 4) % tela.width
+          de = Math.min(de, x)
+          ate = Math.max(ate, x)
+        }
+      const base = tela.getBoundingClientRect()
+      const escala = base.width / tela.width
+      const faixa = document.createRange()
+      faixa.selectNodeContents(e.firstChild!)
+      const palavra = faixa.getBoundingClientRect()
+      const corpo = parseFloat(getComputedStyle(e).fontSize)
+      return (
+        Math.max(
+          Math.abs(base.left + de * escala - palavra.left),
+          Math.abs(base.left + ate * escala - palavra.right),
+        ) / corpo
+      )
+    })
+  await expect.poll(desvio).toBeLessThan(0.1)
+
+  // No meio do caminho, as duas palavras enchem juntas, na mesma medida.
+  await em(0.64)
+  const cheio = (i: number) =>
+    page
+      .locator('.sobre h2 canvas')
+      .nth(i)
+      .evaluate((c: HTMLCanvasElement) => {
+        const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height)
+        return data.filter((v, k) => k % 4 === 3 && v > 128).length / (data.length / 4)
+      })
+  await expect.poll(() => cheio(0)).toBeGreaterThan(0.05)
+  expect(await cheio(1)).toBeGreaterThan(0.05)
+
+  await em(0.96)
+  await expect(page.locator('.sobre .letras.cheia')).toHaveCount(3)
+  await expect(page.getByText('Desenvolvedor Back-End')).toHaveCSS('color', 'rgb(255, 255, 255)')
+})
+
+test('com movimento reduzido, as letras já vêm cheias', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.locator('.sobre .letras.cheia')).toHaveCount(3)
+})
+
+for (const idioma of ['pt', 'en'])
+  for (const [width, height] of [
+    [320, 568],
+    [360, 740],
+    [568, 320],
+    [667, 375],
+    [844, 390],
+    [768, 1024],
+  ])
+    test(`Sobre mim cabe em ${width}x${height} e o menu responde (${idioma})`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.addInitScript((i) => localStorage.setItem('idioma', i), idioma)
+      await page.goto('/')
+      await irParaSegundaTela(page)
+      const fora = await page.locator('.sobre :is(p, a, h2 span)').evaluateAll((partes) =>
+        partes
+          .filter((e) => {
+            const r = e.getBoundingClientRect()
+            return (
+              r.left < -innerWidth * 0.02 || r.right > innerWidth + 0.5 || r.bottom > innerHeight
+            )
+          })
+          .map((e) => e.textContent),
+      )
+      expect(fora).toEqual([])
+      // O centro e a base de cada item do menu recebem o toque.
+      const surdos = await page.locator('.menu :is(a, button)').evaluateAll((itens) =>
+        itens
+          .filter((e) => {
+            const r = e.getBoundingClientRect()
+            return (
+              r.width > 0 &&
+              [0.5, 0.95].some(
+                (y) => document.elementFromPoint(r.x + r.width / 2, r.y + r.height * y) !== e,
+              )
+            )
+          })
+          .map((e) => e.textContent),
+      )
+      expect(surdos).toEqual([])
+    })
+
+test('em tela alta, Tecnologias cobre a tela inteira atrás da chuva do contato', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1376, height: 1016 })
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await page.evaluate(() => {
+    const t = document.querySelector<HTMLElement>('#contato')!
+    const curso = t.offsetHeight - t.querySelector<HTMLElement>('.cena')!.offsetHeight
+    const topo = t.getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: topo + curso * 0.6, behavior: 'instant' })
+  })
+  const caixa = () =>
+    page.locator('#tecnologias').evaluate((e) => {
+      const { top, bottom } = e.getBoundingClientRect()
+      return top <= 0 && bottom >= window.innerHeight
+    })
+  await expect.poll(caixa).toBe(true)
 })
