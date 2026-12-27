@@ -31,8 +31,17 @@ jobs:
       - run: npm run test:build
 
   e2e:
-    name: Navegadores e acessibilidade
+    name: Navegadores e acessibilidade (${{ matrix.projeto }})
     runs-on: ubuntu-latest
+    # Um navegador por máquina: juntos e em fila, não cabem no tempo.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { projeto: chromium, motor: chromium }
+          - { projeto: firefox, motor: firefox }
+          - { projeto: webkit, motor: webkit }
+          - { projeto: celular, motor: webkit }
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -41,12 +50,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:e2e
+      - run: npx playwright install --with-deps ${{ matrix.motor }}
+      - run: npm run test:e2e -- --project=${{ matrix.projeto }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.projeto }}
           path: playwright-report
           retention-days: 7
 
