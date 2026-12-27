@@ -480,3 +480,45 @@ test('com movimento reduzido, as letras já vêm cheias', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.sobre .letras.cheia')).toHaveCount(3)
 })
+
+for (const idioma of ['pt', 'en'])
+  for (const [width, height] of [
+    [320, 568],
+    [360, 740],
+    [568, 320],
+    [667, 375],
+    [844, 390],
+    [768, 1024],
+  ])
+    test(`Sobre mim cabe em ${width}x${height} e o menu responde (${idioma})`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.addInitScript((i) => localStorage.setItem('idioma', i), idioma)
+      await page.goto('/')
+      await irParaSegundaTela(page)
+      const fora = await page.locator('.sobre :is(p, a, h2 span)').evaluateAll((partes) =>
+        partes
+          .filter((e) => {
+            const r = e.getBoundingClientRect()
+            return (
+              r.left < -innerWidth * 0.02 || r.right > innerWidth + 0.5 || r.bottom > innerHeight
+            )
+          })
+          .map((e) => e.textContent),
+      )
+      expect(fora).toEqual([])
+      // O centro e a base de cada item do menu recebem o toque.
+      const surdos = await page.locator('.menu :is(a, button)').evaluateAll((itens) =>
+        itens
+          .filter((e) => {
+            const r = e.getBoundingClientRect()
+            return (
+              r.width > 0 &&
+              [0.5, 0.95].some(
+                (y) => document.elementFromPoint(r.x + r.width / 2, r.y + r.height * y) !== e,
+              )
+            )
+          })
+          .map((e) => e.textContent),
+      )
+      expect(surdos).toEqual([])
+    })
