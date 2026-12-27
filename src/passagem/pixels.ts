@@ -130,3 +130,13 @@ export function pintarMare(
     }
   }
 }
+
+/** Enche de branco de baixo para cima e da esquerda para a direita. Em 0 nada, em 1 tudo. */
+export function pintarLetras(pontos: Uint32Array, colunas: number, linhas: number, p: number) {
+  for (let c = 0; c < colunas; c++)
+    for (let l = 0; l < linhas; l++) {
+      const vez = 0.7 * (c / colunas) + 0.3 * (1 - (l + 1) / linhas)
+      const t = (p * 1.3 - vez) / 0.3
+      pontos[l * colunas + c] = t > BAYER[(l % 4) * 4 + (c % 4)] ? BRANCO : 0
+    }
+}

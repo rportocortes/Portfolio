@@ -5,6 +5,7 @@ import {
   CRISTA,
   pintar,
   pintarBorda,
+  pintarLetras,
   pintarMare,
   type Tipo,
   type TipoBorda,
@@ -74,4 +75,17 @@ it('a chuva do início assenta na maré: noite em cima, azul liso embaixo', () =
     expect(chuva).toEqual(m)
   }
   expect(mare(1)).not.toEqual(mare(4))
+})
+
+it('as letras enchem da esquerda para a direita, de nada até tudo', () => {
+  const cheias = (p: number) => {
+    const pontos = new Uint32Array(COLUNAS * 20)
+    pintarLetras(pontos, COLUNAS, 20, p)
+    return pontos
+  }
+  expect(trocados(cheias(0))).toBe(0)
+  expect(trocados(cheias(1))).toBe(COLUNAS * 20)
+  const meio = cheias(0.5)
+  expect(meio[0]).not.toBe(0)
+  expect(meio[COLUNAS - 1]).toBe(0)
 })

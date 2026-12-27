@@ -1,11 +1,11 @@
 .campo {
   display: grid;
-  grid-template-rows: auto 1fr;
   grid-template-columns: minmax(0, 1fr);
   min-height: 100vh;
   min-height: 100svh;
-  padding: 0 var(--margem) clamp(20px, 4.4svh, 48px);
+  padding: 60px var(--margem) clamp(20px, 4.4svh, 48px);
   color: var(--branco);
+  overflow-x: clip;
 }
 .sobre {
   --corpo: min(24.5vw, 36svh);
@@ -28,6 +28,38 @@
 }
 .sobre h2 span + span {
   text-align: right;
+}
+/* Vazias, as letras são uma sombra clara. Os quadrados do canvas enchem a forma delas. */
+.letras {
+  position: relative;
+}
+.letras canvas {
+  position: absolute;
+  /* Sobra para os traços que passam da linha. */
+  inset: -0.2em -0.1em;
+  width: calc(100% + 0.2em);
+  height: calc(100% + 0.4em);
+  pointer-events: none;
+}
+.letras.cheia canvas {
+  display: none;
+}
+.sobre h2 .letras:not(.cheia) {
+  color: rgb(255 255 255 / 0.14);
+}
+/* O cargo é informação: já chega legível, em azul-claro. */
+.cargo.letras:not(.cheia) {
+  color: var(--azul-claro);
+}
+/* As palavras chegam cada uma do seu lado, e o texto sobe com elas. */
+.trilho:not(.parado) .sobre h2 span {
+  translate: calc((1 - var(--chegada, 0)) * -7vw);
+}
+.trilho:not(.parado) .sobre h2 span + span {
+  translate: calc((1 - var(--chegada, 0)) * 7vw);
+}
+.trilho:not(.parado) .texto {
+  translate: 0 calc((1 - var(--chegada, 0)) * 48px);
 }
 /* Só fica sobre o azul liso, abaixo da crista da maré. */
 .texto {
@@ -98,10 +130,8 @@
   .sobre {
     --corpo: min(17.2vw, 38svh);
   }
-  .menu {
-    padding-top: 0;
-  }
   .campo {
+    padding-top: 44px;
     padding-bottom: 12px;
   }
   .sobre h2 {

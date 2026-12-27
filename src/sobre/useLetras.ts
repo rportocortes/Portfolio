@@ -1,0 +1,60 @@
+import { useEffect, type RefObject } from 'react'
+import { semMovimento } from '../movimento'
+import { encherLetras } from '../passagem/letras'
+import { LETRAS } from '../passagem/ordem'
+
+/** Quanto do trecho cada parte usa: as vizinhas se cruzam um pouco para não haver pausa. */
+const PARTE = 0.42
+
+/** Enche as partes marcadas com `letras`, uma depois da outra, enquanto a tela está presa. */
+export function useLetras(raiz: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const trilho = raiz.current?.closest<HTMLElement>('.trilho')
+    const cena = raiz.current?.closest<HTMLElement>('.cena')
+    if (!raiz.current || !trilho || !cena) return
+    const partes = [...raiz.current.querySelectorAll<HTMLElement>('.letras')]
+    const parado = semMovimento()
+    let id = 0
+    let antes = -1
+    const desenhar = () => {
+      id = 0
+      const { top, height } = trilho.getBoundingClientRect()
+      const fracao = -top / (height - cena.offsetHeight)
+      const p = parado
+        ? 1
+        : Math.min(1, Math.max(0, (fracao - LETRAS.comeco) / (LETRAS.fim - LETRAS.comeco)))
+      if (p === antes) return
+      antes = p
+      const lado = window.innerWidth <= 700 ? 4 : 6
+      partes.forEach((parte, i) => {
+        const vez = (i * (1 - PARTE)) / (partes.length - 1)
+        // O arredondamento deixaria a última parte em 0,9999, sem nunca encher.
+        const cru = Math.max(0, (p - vez) / PARTE)
+        const q = cru > 0.999 ? 1 : cru
+        // Cheia, volta a ser texto comum da página.
+        parte.classList.toggle('cheia', q === 1)
+        const tela = parte.querySelector('canvas')
+        if (tela && q < 1) encherLetras(parte, tela, q, lado)
+      })
+    }
+    const pedir = () => {
+      if (!id) id = requestAnimationFrame(desenhar)
+    }
+    const refazer = () => {
+      antes = -1
+      pedir()
+    }
+    pedir()
+    window.addEventListener('scroll', pedir, { passive: true })
+    window.addEventListener('resize', refazer)
+    // A fonte e a troca de idioma mudam o desenho das letras.
+    const tamanho = new ResizeObserver(refazer)
+    for (const parte of partes) tamanho.observe(parte)
+    return () => {
+      cancelAnimationFrame(id)
+      tamanho.disconnect()
+      window.removeEventListener('scroll', pedir)
+      window.removeEventListener('resize', refazer)
+    }
+  }, [raiz])
+}
