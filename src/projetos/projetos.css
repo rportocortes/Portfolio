@@ -26,7 +26,8 @@
   order: 1;
 }
 .projetos h3 {
-  font-size: clamp(36px, 3.9vw, 76px);
+  /* 10.9vw: "IvyAIDevelopment" cabe entre as margens na tela de 320 px. */
+  font-size: clamp(min(36px, 10.9vw), 3.9vw, 76px);
   line-height: 1.08;
   letter-spacing: -0.04em;
 }

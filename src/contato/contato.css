@@ -29,6 +29,8 @@
 .azulada footer {
   display: flex;
   justify-content: space-between;
+  /* Em tela baixa não sobra espaço, e os links encostavam nos botões. */
+  padding-top: 16px;
   font-weight: 500;
   line-height: 44px;
 }

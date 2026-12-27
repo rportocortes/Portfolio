@@ -52,6 +52,12 @@ body {
   line-height: 0.96;
   letter-spacing: -0.035em;
 }
+/* Nas telas mais estreitas, "Tecnologias" passava da margem. */
+@media (max-width: 359px) {
+  .secao h2 {
+    font-size: 52px;
+  }
+}
 .secao h3 {
   margin: 0;
   font-size: clamp(32px, 3.33vw, 60px);

@@ -148,3 +148,48 @@ for (const [largura, altura] of [
     })
     expect(sobra).toBeLessThanOrEqual(1)
   })
+
+for (const [largura, altura] of [
+  [320, 568],
+  [360, 740],
+  [390, 844],
+  [430, 932],
+  [568, 320],
+  [667, 375],
+  [844, 390],
+  [768, 1024],
+  [820, 1180],
+  [1024, 768],
+  [1024, 1366],
+])
+  test(`em ${largura}x${altura}, em português e inglês, os textos das seções respeitam a margem e o rodapé não encosta nos contatos`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await abrir(page, largura, altura)
+    await page.evaluate(() => document.fonts.ready)
+    for (const idioma of ['pt-BR', 'en']) {
+      // Pelo DOM: aqui importa o tamanho dos textos, e não o toque no botão.
+      if (idioma === 'en') await page.locator('.menu button').dispatchEvent('click')
+      await expect(page.locator('html')).toHaveAttribute('lang', idioma)
+      const { fora, respiro } = await page.evaluate(() => {
+        const faixa = document.createRange()
+        const direita = (e: Element) => {
+          faixa.selectNodeContents(e)
+          return faixa.getBoundingClientRect().right
+        }
+        const fora = [...document.querySelectorAll('.secao')].flatMap((secao) => {
+          const margem = parseFloat(getComputedStyle(secao).paddingRight)
+          const limite = secao.getBoundingClientRect().right - margem + 0.5
+          return [...secao.querySelectorAll('h2, h3, p, dt, dd, li, a, button')]
+            .filter((e) => direita(e) > limite)
+            .map((e) => e.textContent)
+        })
+        const canais = document.querySelector('.canais')!.getBoundingClientRect().bottom
+        const rodape = document.querySelector('footer a')!.getBoundingClientRect().top
+        return { fora, respiro: rodape - canais }
+      })
+      expect(fora).toEqual([])
+      expect(respiro).toBeGreaterThanOrEqual(12)
+    }
+  })
