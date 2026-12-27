@@ -566,3 +566,24 @@ test('em tela alta, Tecnologias cobre a tela inteira atrás da chuva do contato'
     })
   await expect.poll(caixa).toBe(true)
 })
+
+test('recarregar volta para a abertura, de qualquer ponto da página', async ({ page }) => {
+  const y = () => page.evaluate(() => window.scrollY)
+  await page.goto('/')
+  // Só com a rolagem, e depois com a seção no endereço, como fica ao usar o menu.
+  for (const peloMenu of [false, true]) {
+    await expect(page.getByRole('progressbar')).toHaveCount(0)
+    await page.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }))
+    if (peloMenu) {
+      await page.locator('.menu a[href="#projetos"]').click()
+      await expect(page).toHaveURL(/#projetos$/)
+    }
+    await expect.poll(y).toBeGreaterThan(1000)
+    await page.reload()
+    await expect(page.getByRole('progressbar')).toHaveCount(0)
+    // Dá tempo de o navegador tentar devolver a rolagem antiga.
+    await page.waitForTimeout(400)
+    expect(await y()).toBe(0)
+    expect(new URL(page.url()).hash).toBe('')
+  }
+})

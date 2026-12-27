@@ -54,3 +54,12 @@ export function ligarRolagemSuave() {
     for (const nome of outros) window.removeEventListener(nome, parar)
   }
 }
+
+/** Recarregar recomeça da abertura, mesmo com uma seção no endereço. O botão Voltar não muda. */
+export function recomecarAoRecarregar() {
+  const [entrada] = performance.getEntriesByType?.('navigation') ?? []
+  if ((entrada as PerformanceNavigationTiming | undefined)?.type !== 'reload') return
+  history.scrollRestoration = 'manual'
+  history.replaceState(null, '', location.pathname + location.search)
+  window.scrollTo({ top: 0, behavior: 'instant' })
+}
