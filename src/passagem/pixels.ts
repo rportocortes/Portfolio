@@ -131,12 +131,36 @@ export function pintarMare(
   }
 }
 
-/** Enche de branco de baixo para cima e da esquerda para a direita. Em 0 nada, em 1 tudo. */
-export function pintarLetras(pontos: Uint32Array, colunas: number, linhas: number, p: number) {
-  for (let c = 0; c < colunas; c++)
+const AZUL_BRANCO = [0, AZUL, MEDIO, CLARO, BRANCO]
+/** Sobre o azul liso, a crista azul apagaria as letras: vai direto do azul-claro ao branco. */
+const CLARO_BRANCO = [0, 0, CLARO, CLARO, BRANCO]
+
+/**
+ * A mesma maré de Sobre mim, subindo por dentro das letras: crista azul que ondula, branco embaixo.
+ * Sobe primeiro do lado esquerdo. Em `p` 0 não há nada, em 1 está tudo branco.
+ */
+export function pintarLetras(
+  pontos: Uint32Array,
+  colunas: number,
+  linhas: number,
+  p: number,
+  segundos: number,
+  sobreAzul = false,
+) {
+  const cores = sobreAzul ? CLARO_BRANCO : AZUL_BRANCO
+  const onda = Math.min(6, linhas * 0.25)
+  const inclina = linhas * 0.5
+  const curso = linhas + CRISTA + onda + inclina + 2
+  for (let c = 0; c < colunas; c++) {
+    const atraso =
+      onda * ruido(c * 0.06 + segundos * 0.2, segundos * 0.12) +
+      inclina * (c / colunas) +
+      2 * sorte(c, 9)
+    const topo = linhas - p * curso + atraso
     for (let l = 0; l < linhas; l++) {
-      const vez = 0.7 * (c / colunas) + 0.3 * (1 - (l + 1) / linhas)
-      const t = (p * 1.3 - vez) / 0.3
-      pontos[l * colunas + c] = t > BAYER[(l % 4) * 4 + (c % 4)] ? BRANCO : 0
+      const t = (l - topo) / CRISTA
+      const n = t <= 0 ? 0 : Math.min(4, Math.floor(t * 4 + BAYER[(l % 4) * 4 + (c % 4)]))
+      pontos[l * colunas + c] = cores[n]
     }
+  }
 }

@@ -32,8 +32,24 @@ function criarMolde(alvo: HTMLElement, tela: HTMLCanvasElement, chave: string): 
   return { chave, forma, grade: document.createElement('canvas') }
 }
 
-/** Enche de branco, quadrado por quadrado, a parte `p` (0 a 1) das letras do elemento. */
-export function encherLetras(alvo: HTMLElement, tela: HTMLCanvasElement, p: number, lado: number) {
+type Enchimento = {
+  /** Quanto já encheu, de 0 a 1. */
+  p: number
+  /** Lado de cada quadrado, em pixels. */
+  lado: number
+  segundos: number
+  /** Canto da cena: os quadrados caem na mesma grade do fundo. */
+  origem: DOMRect
+  /** As letras estão sobre o azul liso. */
+  sobreAzul: boolean
+}
+
+/** Enche as letras do elemento com a maré, quadrado por quadrado. */
+export function encherLetras(
+  alvo: HTMLElement,
+  tela: HTMLCanvasElement,
+  { p, lado, segundos, origem, sobreAzul }: Enchimento,
+) {
   const ctx = tela.getContext('2d')
   if (!ctx) return
   const escala = Math.min(2, window.devicePixelRatio || 1)
@@ -48,18 +64,21 @@ export function encherLetras(alvo: HTMLElement, tela: HTMLCanvasElement, p: numb
     moldes.set(tela, molde)
   }
   const { forma, grade } = molde
-  const [colunas, linhas] = [Math.ceil(w / lado), Math.ceil(h / lado)]
+  const canto = tela.getBoundingClientRect()
+  const resto = (v: number) => ((v % lado) + lado) % lado
+  const [dx, dy] = [resto(canto.left - origem.left), resto(canto.top - origem.top)]
+  const [colunas, linhas] = [Math.ceil(w / lado) + 1, Math.ceil(h / lado) + 1]
   if (grade.width !== colunas || grade.height !== linhas)
     [grade.width, grade.height] = [colunas, linhas]
   const pontos = grade.getContext('2d')!
   const imagem = pontos.createImageData(colunas, linhas)
-  pintarLetras(new Uint32Array(imagem.data.buffer), colunas, linhas, p)
+  pintarLetras(new Uint32Array(imagem.data.buffer), colunas, linhas, p, segundos, sobreAzul)
   pontos.putImageData(imagem, 0, 0)
 
   ctx.globalCompositeOperation = 'source-over'
   ctx.clearRect(0, 0, tela.width, tela.height)
   ctx.imageSmoothingEnabled = false
-  ctx.drawImage(grade, 0, 0, colunas * lado * escala, linhas * lado * escala)
+  ctx.drawImage(grade, -dx * escala, -dy * escala, colunas * lado * escala, linhas * lado * escala)
   ctx.globalCompositeOperation = 'destination-in'
   ctx.drawImage(forma, 0, 0)
 }

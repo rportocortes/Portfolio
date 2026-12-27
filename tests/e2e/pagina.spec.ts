@@ -443,7 +443,7 @@ test('as letras de Sobre mim se enchem no lugar exato, antes de a página seguir
   await em(0.49)
   await expect(sobre).not.toHaveClass(/cheia/)
   // Quase cheia: a tinta vai do começo ao fim da palavra, com no máximo 10% do corpo de folga.
-  await em(0.672)
+  await em(0.64)
   const desvio = () =>
     sobre.evaluate((e) => {
       const tela = e.querySelector('canvas')!
