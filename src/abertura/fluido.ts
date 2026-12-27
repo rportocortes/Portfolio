@@ -288,6 +288,7 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
   let mouse: [number, number] | null = null
   const fila: [[number, number], [number, number]][] = []
   // A entrada só começa quando a tela de carregamento sai da frente.
+  let revelada = false
   let nasceu = Infinity
   let varredura: [number, number] | null = null
 
@@ -316,6 +317,8 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
     }
     const dt = Math.min(0.033, Math.max(0.001, (agora - antes) / 1000))
     antes = agora
+    // Vale o relógio dos quadros: performance.now() pode estar à frente dele, e a entrada não começaria.
+    if (revelada && nasceu === Infinity) nasceu = agora
     varrer(agora)
     if (!tracado && desenho) {
       const t = Math.min(1, (agora - nasceu) / 1000)
@@ -388,7 +391,7 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
   naTela.observe(secao)
 
   const entrar = () => {
-    nasceu = Math.min(nasceu, performance.now())
+    revelada = true
     acordar()
   }
   const desligar = () => {

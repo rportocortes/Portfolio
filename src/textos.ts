@@ -17,6 +17,7 @@ const pt = {
   titulo: 'Rafael Porto | Desenvolvedor Back-End',
   descricao:
     'Rafael Porto, desenvolvedor Back-End em Anápolis. APIs, integrações entre sistemas e automações com IA.',
+  carregando: 'Carregando',
   menu: {
     nome: 'Principal',
     projetos: 'Projetos',
@@ -174,6 +175,7 @@ const en: typeof pt = {
   titulo: 'Rafael Porto | Back-End Developer',
   descricao:
     'Rafael Porto, Back-End developer in Anápolis, Brazil. APIs, system integrations and AI automations.',
+  carregando: 'Loading',
   menu: { nome: 'Main', projetos: 'Projects', experiencia: 'Experience', contato: 'Contact' },
   projetos: {
     titulo: 'Projects',

@@ -10,7 +10,7 @@
   font-weight: 500;
   line-height: 44px;
 }
-.menu:not(.visivel, :focus-within) {
+.menu:not(.visivel, :has(:focus-visible)) {
   opacity: 0;
   translate: 0 -100%;
   pointer-events: none;

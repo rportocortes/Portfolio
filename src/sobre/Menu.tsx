@@ -51,7 +51,7 @@ export function Menu() {
         id === 'contato'
           ? noContato
           : document.getElementById(id)!.getBoundingClientRect().top < alto * 0.4
-      setAtual(SECOES.findLast(passou) ?? '')
+      setAtual([...SECOES].reverse().find(passou) ?? '')
     }
     olhar()
     window.addEventListener('scroll', olhar, { passive: true })

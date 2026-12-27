@@ -67,6 +67,18 @@ export function manterEnderecoLimpo() {
   })
 }
 
+/** Link direto: a seção só existe depois que a página é montada, e a fonte ainda muda as alturas. */
+export function irParaSecaoDoEndereco() {
+  const id = location.hash.slice(1)
+  if (!id) return
+  const ir = () => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  ir()
+  void document.fonts?.ready.then(() => {
+    ir()
+    limparEndereco()
+  })
+}
+
 /** Recarregar recomeça da abertura, mesmo com uma seção no endereço. O botão Voltar não muda. */
 export function recomecarAoRecarregar() {
   const [entrada] = performance.getEntriesByType?.('navigation') ?? []
@@ -74,4 +86,7 @@ export function recomecarAoRecarregar() {
   history.scrollRestoration = 'manual'
   limparEndereco()
   window.scrollTo({ top: 0, behavior: 'instant' })
+  // Passada a hora em que o navegador devolveria a rolagem antiga, o Voltar funciona como sempre.
+  const devolver = () => setTimeout(() => (history.scrollRestoration = 'auto'), 300)
+  window.addEventListener('load', devolver, { once: true })
 }

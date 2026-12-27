@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTextos } from '../idioma'
 import './carregamento.css'
 import { porcentagem, rodas } from './porcentagem'
 
@@ -13,6 +14,7 @@ type Props = {
 
 /** Tela só com a porcentagem, no canto, que sobe como uma cortina e revela a abertura. */
 export function Carregamento({ pronta, aoAbrir }: Props) {
+  const { carregando } = useTextos()
   const [valor, setValor] = useState(0)
   const [fim, setFim] = useState(false)
   const tempo = useRef(0)
@@ -50,7 +52,7 @@ export function Carregamento({ pronta, aoAbrir }: Props) {
     <div className={subindo ? 'carregamento subindo' : 'carregamento'}>
       <p
         role="progressbar"
-        aria-label="Carregando"
+        aria-label={carregando}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.floor(valor)}

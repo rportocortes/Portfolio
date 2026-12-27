@@ -1,6 +1,6 @@
 # Portfolio de Rafael Porto
 
-Site em construção, recomeçado do zero em dezembro de 2026. A versão no ar é a [anterior](https://rafael-porto-dev.vercel.app/).
+[Ver o site](https://rafael-porto-dev.vercel.app/). Refeito do zero em dezembro de 2026, em português e inglês.
 
 Feito com React, TypeScript e Vite.
 

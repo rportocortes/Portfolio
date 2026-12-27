@@ -28,7 +28,7 @@ export function Contato() {
                 key={href}
                 className={i === 0 ? 'botao cheio' : 'botao'}
                 href={href}
-                target="_blank"
+                target={href.startsWith('https:') ? '_blank' : undefined}
                 rel="noreferrer"
               >
                 {nome}

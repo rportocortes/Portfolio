@@ -36,7 +36,11 @@ test('abre sem erros no console', async ({ page }) => {
     if (m.type() === 'error') erros.push(m.text())
   })
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }))
+  await expect(page.locator('#contato h2')).toHaveCSS('opacity', '1')
+  await page.getByRole('button', { name: 'EN, English' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   expect(erros).toEqual([])
 })
 
@@ -255,9 +259,12 @@ test('a rodinha desliza até o ponto certo, e uma tecla assume o controle', asyn
 test('os canais de contato e o currículo têm destino', async ({ page, request }) => {
   await page.goto('/')
   const destino = (name: string) => page.getByRole('link', { name, exact: true })
-  await expect(destino('Chamar no WhatsApp')).toHaveAttribute('href', /^https:\/\/wa\.me\/\d{13}$/)
-  await expect(destino('E-mail')).toHaveAttribute('href', /^mailto:[^@]+@gmail\.com$/)
-  await expect(destino('LinkedIn')).toHaveAttribute('href', /linkedin\.com\/in\/rafael-porto/)
+  await expect(destino('Chamar no WhatsApp')).toHaveAttribute('href', 'https://wa.me/5562994586396')
+  await expect(destino('E-mail')).toHaveAttribute('href', 'mailto:rafaelporto2217@gmail.com')
+  await expect(destino('LinkedIn')).toHaveAttribute(
+    'href',
+    'https://www.linkedin.com/in/rafael-porto-543bba397',
+  )
   await expect(destino('GitHub')).toHaveAttribute('href', 'https://github.com/rportocortes')
   const curriculo = await request.get((await destino('Baixar currículo').getAttribute('href'))!)
   expect(curriculo.headers()['content-type']).toContain('application/pdf')
@@ -605,4 +612,67 @@ test('em máquina lenta, o carregamento não se arrasta e a luz dá lugar ao nom
   await expect(page.getByRole('progressbar')).toHaveCount(0)
   await expect(page.locator('.palco')).not.toHaveClass(/com-luz/)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+})
+
+test('o nome é desenhado na abertura, mesmo quando o quadro chega com horário atrasado', async ({
+  page,
+}) => {
+  // O navegador pode entregar ao quadro um horário anterior ao momento em que ele foi pedido.
+  await page.addInitScript(() => {
+    const pedir = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (f) => pedir((agora) => f(agora - 30))
+  })
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  const claros = async () => {
+    const foto = await page.getByRole('heading', { level: 1 }).screenshot()
+    return page.evaluate(async (dados) => {
+      const imagem = new Image()
+      imagem.src = `data:image/png;base64,${dados}`
+      await imagem.decode()
+      const tela = document.createElement('canvas')
+      ;[tela.width, tela.height] = [imagem.width, imagem.height]
+      const ctx = tela.getContext('2d')!
+      ctx.drawImage(imagem, 0, 0)
+      const { data } = ctx.getImageData(0, 0, tela.width, tela.height)
+      let n = 0
+      // Mais claro que o fundo e que o véu de fumaça: é traço ou luz do nome.
+      for (let i = 2; i < data.length; i += 4) if (data[i] > 26) n++
+      return n
+    }, foto.toString('base64'))
+  }
+  // Depois da passada de luz sobra só o contorno.
+  await page.waitForTimeout(2500)
+  await page.addStyleTag({ content: '.dica { visibility: hidden }' })
+  expect(await claros()).toBeGreaterThan(500)
+})
+
+test('um link direto abre na seção', async ({ page }) => {
+  await page.goto('/#projetos')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await expect
+    .poll(() => page.locator('#projetos').evaluate((e) => Math.abs(e.getBoundingClientRect().top)))
+    .toBeLessThan(40)
+})
+
+test('trocar o idioma com o mouse não prende o cabeçalho na abertura', async ({ page }) => {
+  await page.goto('/')
+  await irParaSegundaTela(page)
+  await page.getByRole('button', { name: 'EN, English' }).click()
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await expect(page.locator('.menu')).toHaveCSS('opacity', '0')
+})
+
+test('depois de recarregar, Voltar devolve a posição', async ({ page }) => {
+  await page.goto('/')
+  await irParaSegundaTela(page)
+  await page.reload()
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await page.evaluate(() => window.scrollTo({ top: 4000, behavior: 'instant' }))
+  await page.waitForTimeout(300)
+  await page.locator('.menu a[href="#projetos"]').click()
+  const y = () => page.evaluate(() => Math.round(window.scrollY))
+  await expect.poll(y).toBeLessThan(3900)
+  await page.goBack()
+  await expect.poll(y).toBe(4000)
 })

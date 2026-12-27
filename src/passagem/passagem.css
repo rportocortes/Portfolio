@@ -20,7 +20,7 @@
 }
 .trilho.contato {
   --curso: 150vh;
-  /* Por cima da imagem que segue o mouse em Projetos. */
+  /* Por cima da seção que fica presa atrás. */
   z-index: 3;
 }
 .pronta .cena {
