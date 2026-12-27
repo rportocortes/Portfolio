@@ -181,16 +181,6 @@ for (const [nome, w, h, lado] of [
   const p = await navegador.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })
   await p.goto('http://localhost:5174')
   await p.evaluate(() => document.fonts.ready)
-  // No computador, a cena de cada serviço troca com a rolagem: no Figma, cada uma fica na sua linha.
-  if (nome === 'desktop')
-    await p.addStyleTag({
-      content: `
-        .servicos .painel { display: none }
-        .servicos ol { grid-column: 1 / -1 }
-        .servicos li { grid-template-columns: 1fr 1fr; column-gap: 64px; margin-bottom: 48px }
-        .servicos li .cena-servico { display: grid !important; grid-row: 1 / 3; grid-column: 2; height: 540px }
-        .servicos li h3 { align-self: end; color: var(--noite) !important; transition: none !important }`,
-    })
   await p.waitForTimeout(800)
   // O GIF começa no meio, que é o quadro que o Figma mostra parado, e dá a volta.
   const lista = Array.from({ length: PASSOS }, (_, i) =>

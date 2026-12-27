@@ -33,7 +33,7 @@ for (const [largura, altura] of [
     await abrir(page, largura, altura)
     const largas = await page
       .locator(
-        '.abertura h1, .trajetoria *, .formacao *, .campo *, .projetos ul, .projetos li, .projetos li *',
+        '.abertura h1, .servicos *, .trajetoria *, .formacao *, .campo *, .projetos ul, .projetos li, .projetos li *',
       )
       .evaluateAll((partes, w) => {
         const passam = partes.filter((e) => e.getBoundingClientRect().right > w + 0.5)
@@ -132,7 +132,7 @@ for (const [largura, altura] of [
   [768, 1024],
   [1440, 900],
 ])
-  test(`em ${largura}x${altura}, o nome respeita a margem e a frase tem no máximo três linhas`, async ({
+  test(`em ${largura}x${altura}, o nome respeita a margem e a frase não se espalha`, async ({
     page,
   }) => {
     await abrir(page, largura, altura)
@@ -149,5 +149,6 @@ for (const [largura, altura] of [
       }
     })
     expect(medida.sobra).toBeLessThanOrEqual(1)
-    expect(Math.round(medida.linhas)).toBeLessThanOrEqual(3)
+    // No celular em pé, a frase corre como um parágrafo grande.
+    expect(Math.round(medida.linhas)).toBeLessThanOrEqual(largura <= 700 ? 6 : 3)
   })

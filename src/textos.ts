@@ -13,9 +13,7 @@ const pt = {
   },
   inicio: {
     rotulo: 'Início',
-    frase: ['Você vê a tela.', 'Eu faço o resto funcionar.'],
-    resumo:
-      'Sou desenvolvedor Back-End na Engrenagem Digital. Crio APIs, integrações e automações com IA.',
+    frase: ['Oi, eu sou o Rafael.', 'Desenvolvedor Back-End', 'na Engrenagem Digital.'],
     falar: 'Falar comigo',
     curriculo: 'Baixar currículo',
   },
@@ -23,19 +21,17 @@ const pt = {
     titulo: 'O que eu faço',
     itens: [
       {
-        nome: 'APIs e Back-End',
-        texto:
-          'Construo a parte que recebe o pedido, aplica a regra do negócio, guarda o dado e devolve a resposta certa.',
+        nome: 'Crio APIs.',
+        texto: 'Elas recebem o pedido, aplicam a regra do negócio e devolvem a resposta certa.',
       },
       {
-        nome: 'Integrações',
-        texto:
-          'Ligo os sistemas que a empresa já usa, para a informação andar sozinha e ninguém precisar digitar duas vezes.',
+        nome: 'Conecto sistemas.',
+        texto: 'A informação passa de um para o outro sozinha, e ninguém digita duas vezes.',
       },
       {
-        nome: 'Automações com IA',
+        nome: 'Automatizo com IA.',
         texto:
-          'Crio fluxos e agentes que assumem tarefas repetitivas, e acompanho para que continuem funcionando.',
+          'Fluxos e agentes assumem as tarefas repetitivas, e eu acompanho para que continuem funcionando.',
       },
     ],
   },
@@ -117,9 +113,7 @@ const en: typeof pt = {
   },
   inicio: {
     rotulo: 'Intro',
-    frase: ['You see the screen.', 'I make the rest of it work.'],
-    resumo:
-      'I’m a Back-End developer at Engrenagem Digital. I build APIs, integrations and AI automations.',
+    frase: ['Hi, I’m Rafael.', 'Back-End developer', 'at Engrenagem Digital.'],
     falar: 'Get in touch',
     curriculo: 'Résumé (Portuguese)',
   },
@@ -127,19 +121,17 @@ const en: typeof pt = {
     titulo: 'What I do',
     itens: [
       {
-        nome: 'APIs and Back-End',
-        texto:
-          'I build the part that takes the request, applies the business rule, stores the data and returns the right answer.',
+        nome: 'I build APIs.',
+        texto: 'They take the request, apply the business rule and return the right answer.',
       },
       {
-        nome: 'Integrations',
-        texto:
-          'I connect the systems a company already uses, so information moves on its own and nobody types it twice.',
+        nome: 'I connect systems.',
+        texto: 'Information moves from one to the other on its own, and nobody types it twice.',
       },
       {
-        nome: 'AI automations',
+        nome: 'I automate with AI.',
         texto:
-          'I create workflows and agents that take over repetitive tasks, and I keep an eye on them so they keep working.',
+          'Workflows and agents take over repetitive tasks, and I keep an eye on them so they keep working.',
       },
     ],
   },

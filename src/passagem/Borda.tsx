@@ -4,8 +4,10 @@ import { pintarBorda, type TipoBorda } from './pixels'
 
 const LADO = 12
 const LINHAS = 16
+/** Intervalo entre quadros: poucos por segundo bastam para um movimento lento. */
+const INTERVALO = 1000 / 12
 
-/** Passagem entre duas seções: as colunas de pixels crescem conforme a página rola. */
+/** Passagem entre duas seções: os quadrados ondulam devagar, só enquanto estão na tela. */
 export function Borda({ tipo }: { tipo: TipoBorda }) {
   const tela = useRef<HTMLCanvasElement>(null)
 
@@ -13,30 +15,37 @@ export function Borda({ tipo }: { tipo: TipoBorda }) {
     const c = tela.current
     const ctx = c?.getContext('2d')
     if (!c || !ctx) return
-    const parado = semMovimento()
     let id = 0
-    const desenhar = () => {
-      id = 0
-      const { top, height } = c.getBoundingClientRect()
-      const s = parado ? 0.5 : 1 - (top + height) / (window.innerHeight + height)
-      if (s < -0.1 || s > 1.1) return
+    let ultimo = -INTERVALO
+    const pintar = (agora: number) => {
       const colunas = Math.ceil(c.clientWidth / LADO)
       if (c.width !== colunas) c.width = colunas
       const imagem = ctx.createImageData(colunas, LINHAS)
-      const pontos = new Uint32Array(imagem.data.buffer)
-      pintarBorda(pontos, colunas, LINHAS, Math.min(1, Math.max(0, s)), tipo)
+      pintarBorda(new Uint32Array(imagem.data.buffer), colunas, LINHAS, agora / 1000, tipo)
       ctx.putImageData(imagem, 0, 0)
     }
-    const pedir = () => {
-      if (!id) id = requestAnimationFrame(desenhar)
+    const andar = (agora: number) => {
+      if (agora - ultimo >= INTERVALO) {
+        ultimo = agora
+        pintar(agora)
+      }
+      id = requestAnimationFrame(andar)
     }
-    pedir()
-    if (!parado) window.addEventListener('scroll', pedir, { passive: true })
-    window.addEventListener('resize', pedir)
+    const redimensionar = () => pintar(performance.now())
+    redimensionar()
+    window.addEventListener('resize', redimensionar)
+    const olho =
+      semMovimento() || !('IntersectionObserver' in window)
+        ? null
+        : new IntersectionObserver(([v]) => {
+            cancelAnimationFrame(id)
+            if (v.isIntersecting) id = requestAnimationFrame(andar)
+          })
+    olho?.observe(c)
     return () => {
       cancelAnimationFrame(id)
-      window.removeEventListener('scroll', pedir)
-      window.removeEventListener('resize', pedir)
+      olho?.disconnect()
+      window.removeEventListener('resize', redimensionar)
     }
   }, [tipo])
 

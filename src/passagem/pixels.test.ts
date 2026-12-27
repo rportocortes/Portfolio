@@ -1,5 +1,13 @@
 import { expect, it } from 'vitest'
-import { CORES, pintar, type Tipo } from './pixels'
+import {
+  BORDAS,
+  CORES,
+  pintar,
+  pintarBorda,
+  pintarLeitura,
+  type Tipo,
+  type TipoBorda,
+} from './pixels'
 
 const [COLUNAS, LINHAS] = [160, 80]
 function quadro(p: number, segundos: number, tipo: Tipo = 'inicio') {
@@ -28,4 +36,36 @@ it('avança com a rolagem e cai de cima para baixo', () => {
 
 it('continua viva com a rolagem parada', () => {
   expect(quadro(0.5, 1)).not.toEqual(quadro(0.5, 1.5))
+})
+
+it.each(Object.keys(BORDAS) as TipoBorda[])('faixa %s: ondula sem abrir emenda', (tipo) => {
+  const faixa = (segundos: number) => {
+    const pontos = new Uint32Array(COLUNAS * 16)
+    pintarBorda(pontos, COLUNAS, 16, segundos, tipo)
+    return pontos
+  }
+  for (const s of [0, 7, 90, 3600]) {
+    expect(new Set(faixa(s).slice(0, COLUNAS))).toEqual(new Set([BORDAS[tipo][0]]))
+    expect(new Set(faixa(s).slice(-COLUNAS))).toEqual(new Set([BORDAS[tipo].at(-1)]))
+  }
+  // Leve: em um décimo de segundo quase nada muda, mas em alguns segundos a onda andou.
+  const mudou = (a: number, b: number) => {
+    const depois = faixa(b)
+    return faixa(a).filter((v, i) => v !== depois[i]).length / depois.length
+  }
+  expect(mudou(5, 5.1)).toBeLessThan(0.05)
+  expect(mudou(5, 9)).toBeGreaterThan(0.05)
+})
+
+it('a leitura enche da esquerda para a direita', () => {
+  const cheios = (p: number) => {
+    const pontos = new Uint32Array(COLUNAS * 8)
+    pintarLeitura(pontos, COLUNAS, 8, p)
+    return pontos
+  }
+  expect(trocados(cheios(0))).toBe(0)
+  expect(trocados(cheios(1))).toBe(COLUNAS * 8)
+  const meio = cheios(0.5)
+  expect(meio[0]).not.toBe(0)
+  expect(meio[COLUNAS - 1]).toBe(0)
 })

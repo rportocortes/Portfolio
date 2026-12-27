@@ -116,7 +116,7 @@ test('a segunda tela não tem violação de acessibilidade WCAG AA', async ({ pa
 test('o início diz o que o Rafael faz, e "Falar comigo" leva ao contato', async ({ page }) => {
   await page.goto('/')
   await irParaSegundaTela(page)
-  await expect(page.getByText('Sou desenvolvedor Back-End na Engrenagem Digital')).toBeInViewport()
+  await expect(page.getByText('Desenvolvedor Back-End', { exact: true })).toBeInViewport()
   await page.getByRole('link', { name: 'Falar comigo' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Vamos conversar?' })).toBeInViewport()
 })
@@ -135,7 +135,7 @@ test('o início aparece de uma vez e fica inteiro na tela antes de a página seg
       window.scrollTo({ top: topo + curso * f, behavior: 'instant' })
     }, fracao)
     await expect(trilho).toHaveClass(/pronta/)
-    for (const parte of ['.menu', '.frase', '.base']) {
+    for (const parte of ['.menu', '.frase', '.acoes']) {
       await expect(page.locator(parte)).toHaveCSS('opacity', '1')
       await expect(page.locator(parte)).toBeInViewport({ ratio: 0.99 })
     }
@@ -394,4 +394,43 @@ test('com movimento reduzido, não há tela de carregamento', async ({ page }) =
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(page.getByRole('progressbar')).toHaveCount(0)
+})
+
+test('as faixas entre seções ondulam, e ficam paradas com movimento reduzido', async ({ page }) => {
+  const faixa = page.locator('.borda').first()
+  const ver = () => faixa.evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  const irAte = () => faixa.evaluate((e) => e.scrollIntoView({ block: 'center' }))
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await irAte()
+  const antes = await ver()
+  await expect.poll(ver).not.toBe(antes)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await irAte()
+  const parada = await ver()
+  await page.waitForTimeout(1000)
+  expect(await ver()).toBe(parada)
+})
+
+test('as frases de "O que eu faço" se enchem de azul conforme a rolagem', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  const frase = page.locator('.servicos h3').first()
+  const cheio = () =>
+    frase.locator('canvas').evaluate((c: HTMLCanvasElement) => {
+      const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height)
+      return data.filter((v, i) => i % 4 === 3 && v).length / (data.length / 4)
+    })
+  const em = (altura: number) =>
+    frase.evaluate((e, a) => {
+      const { top, height } = e.getBoundingClientRect()
+      const y = top + height / 2 + window.scrollY - innerHeight * a
+      window.scrollTo({ top: y, behavior: 'instant' })
+    }, altura)
+  await em(0.95)
+  await expect.poll(cheio).toBe(0)
+  await em(0.4)
+  await expect.poll(cheio).toBe(1)
 })

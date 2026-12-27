@@ -1,167 +1,48 @@
 .secao.servicos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 64px;
   background: var(--gelo);
 }
-.servicos h2 {
-  grid-column: 1 / -1;
-}
 .servicos ol {
-  margin: 0;
+  display: grid;
+  gap: clamp(56px, 8vw, 150px);
+  margin: clamp(40px, 5vw, 96px) 0 0;
   padding: 0;
   list-style: none;
 }
 .servicos li {
   display: grid;
-  align-content: center;
-  min-height: min(62vh, 560px);
+  grid-template-columns: 1fr 25vw;
+  gap: 16px 4vw;
+  align-items: last baseline;
 }
 .servicos h3 {
-  font-size: clamp(40px, 5vw, 96px);
-  line-height: 1;
-  letter-spacing: -0.03em;
+  position: relative;
+  justify-self: start;
+  font-size: 7.2vw;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+/* Com "lighten", o azul só aparece onde está escuro: dentro das letras. */
+.servicos h3 canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+.servicos.parado h3 {
+  color: var(--azul);
 }
 .servicos li p {
-  max-width: 520px;
-  margin-top: 20px;
-  font-size: clamp(18px, 1.5vw, 26px);
+  font-size: clamp(18px, 1.4vw, 24px);
   line-height: 1.45;
 }
-.cena-servico {
-  display: grid;
-  place-items: center;
-  padding: 9%;
-}
-.cena-servico.azul {
-  background: var(--azul);
-}
-.cena-servico.claro {
-  background: var(--azul-claro);
-}
-.cena-servico.escuro {
-  background: var(--noite);
-}
-.cena-servico svg {
-  display: block;
-  width: 100%;
-}
-@media (min-width: 901px) {
-  /* O serviço da vez fica azul. Os outros continuam legíveis. */
-  .servicos h3 {
-    color: var(--cinza);
-    transition: color 0.4s;
-  }
-  .servicos li.atual h3 {
-    color: var(--azul);
-  }
-  .servicos li .cena-servico {
-    display: none;
-  }
-  .painel {
-    position: sticky;
-    top: calc(50vh - min(31vh, 280px));
-    overflow: hidden;
-    height: min(62vh, 560px);
-  }
-  /* A próxima cena sobe por cima da anterior, em degraus. */
-  .painel .cena-servico {
-    position: absolute;
-    inset: 0;
-    clip-path: inset(100% 0 0);
-    transition: clip-path 0.6s steps(12);
-  }
-  .painel .cena-servico.na-frente {
-    clip-path: inset(0);
-  }
-}
-/* Tudo anda de quadrado em quadrado. */
-.vai {
-  animation: anda-4 2.4s steps(4) infinite;
-}
-.volta {
-  animation: anda-4 2.4s steps(4) 1.2s infinite;
-}
-.passa {
-  animation: anda-1 0.9s steps(1) infinite;
-}
-.passa.volta-2 {
-  animation-delay: 0.45s;
-}
-.luz {
-  animation: pisca 1.2s steps(1) infinite;
-}
-.olho {
-  transform-origin: 0 6px;
-  animation: olhos 3.2s steps(1) infinite;
-}
-.feita {
-  opacity: 0;
-  animation: feita 2.4s steps(1) infinite;
-}
-.volta {
-  --passo: -4px;
-}
-@keyframes anda-4 {
-  50%,
-  100% {
-    transform: translateX(var(--passo, 4px));
-  }
-}
-@keyframes anda-1 {
-  50% {
-    transform: translateX(1px);
-  }
-}
-@keyframes pisca {
-  50% {
-    opacity: 0.25;
-  }
-}
-@keyframes olhos {
-  92% {
-    transform: scaleY(0.5);
-  }
-}
-@keyframes feita {
-  15%,
-  80% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .servicos svg * {
-    animation: none;
-  }
-  .feita {
-    opacity: 1;
-  }
-}
 @media (max-width: 900px) {
-  .secao.servicos {
+  .servicos li {
     grid-template-columns: 1fr;
   }
-  .painel {
-    display: none;
-  }
-  .servicos li {
-    min-height: 0;
-    margin-top: 48px;
-  }
   .servicos h3 {
-    margin-top: 24px;
-    font-size: 34px;
-  }
-  .servicos li p {
-    margin-top: 12px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .servicos h3,
-  .painel .cena-servico {
-    transition: none;
+    font-size: min(10vw, 72px);
   }
 }

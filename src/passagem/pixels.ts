@@ -69,24 +69,36 @@ export const BORDAS = {
 }
 export type TipoBorda = keyof typeof BORDAS
 
-/** Pinta a passagem entre seções. A primeira linha é sempre a cor de cima e a última, a de baixo. */
+/**
+ * Pinta a passagem entre seções: uma maré lenta, que ondula de lado e nunca cai como a chuva.
+ * A primeira linha é sempre a cor de cima e a última, a de baixo.
+ */
 export function pintarBorda(
   pontos: Uint32Array,
   colunas: number,
   linhas: number,
-  rolagem: number,
+  segundos: number,
   tipo: TipoBorda,
 ) {
   const cores = BORDAS[tipo]
   const ultima = cores.length - 1
   for (let c = 0; c < colunas; c++) {
-    const sobra = 0.6 * sorte(c, 9) + 0.4 * ruido(c * 0.11, 2)
-    const comeco = 0.08 + 0.5 * sobra * (1.15 - rolagem)
+    const onda = ruido(c * 0.055 + segundos * 0.22, segundos * 0.1)
     for (let l = 0; l < linhas; l++) {
-      const t = (l / (linhas - 1) - comeco) / 0.36
+      const brilho = 0.1 * Math.sin(segundos * 1.1 + sorte(c, l) * 6.28)
+      const t = (l / (linhas - 1) - 0.08 - 0.4 * onda) / 0.44 + brilho
       const nivel =
         t <= 0 ? 0 : t >= 1 ? ultima : Math.floor(t * ultima + BAYER[(l % 4) * 4 + (c % 4)])
       pontos[l * colunas + c] = cores[Math.min(ultima, nivel)]
     }
+  }
+}
+
+/** Enche de azul da esquerda para a direita, na direção da leitura. Em 0 nada, em 1 tudo. */
+export function pintarLeitura(pontos: Uint32Array, colunas: number, linhas: number, p: number) {
+  for (let c = 0; c < colunas; c++) {
+    const t = (p * 1.3 - c / colunas) / 0.3
+    for (let l = 0; l < linhas; l++)
+      pontos[l * colunas + c] = t > BAYER[(l % 4) * 4 + (c % 4)] ? AZUL : 0
   }
 }
