@@ -7,11 +7,11 @@ const DIGITOS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
 type Props = {
   /** A página já pode ser mostrada. */
   pronta: boolean
-  /** A contagem terminou: o azul começa a escoar. */
+  /** A cortina começou a subir. */
   aoAbrir: () => void
 }
 
-/** Só a porcentagem sobre o azul. No fim, o azul da abertura, que está atrás, assume o lugar. */
+/** Tela só com a porcentagem, no canto, que sobe como uma cortina e revela a abertura. */
 export function Carregamento({ pronta, aoAbrir }: Props) {
   const [valor, setValor] = useState(0)
   const [fim, setFim] = useState(false)
@@ -35,9 +35,13 @@ export function Carregamento({ pronta, aoAbrir }: Props) {
 
   useEffect(() => {
     if (!subindo) return
-    aoAbrir()
-    const sair = setTimeout(() => setFim(true), 300)
-    return () => clearTimeout(sair)
+    // O nome começa a se desenhar quando a cortina já descobriu parte da tela.
+    const abrir = setTimeout(aoAbrir, 450)
+    const sair = setTimeout(() => setFim(true), 1200)
+    return () => {
+      clearTimeout(abrir)
+      clearTimeout(sair)
+    }
   }, [subindo, aoAbrir])
 
   if (fim) return null

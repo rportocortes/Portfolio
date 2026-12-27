@@ -23,13 +23,6 @@ const pt = {
     experiencia: 'Experiência',
     contato: 'Contato',
   },
-  inicio: {
-    rotulo: 'Início',
-    cargo: 'Desenvolvedor Back-End',
-    resumo: 'Desenvolvo APIs, integro sistemas e automatizo processos com software e IA.',
-    projetos: 'Ver projetos',
-    curriculo: 'Baixar currículo',
-  },
   projetos: {
     titulo: 'Projetos',
     problema: 'Problema',
@@ -129,14 +122,15 @@ const pt = {
   sobre: {
     titulo: 'Sobre mim',
     frases: [
-      'Trabalho na parte do sistema que ninguém vê: a regra do negócio, o banco de dados e a conversa entre um sistema e outro.',
+      'Sou desenvolvedor Back-End. Crio APIs, integro sistemas e automatizo processos com software e IA.',
       'Programo com agentes de IA todos os dias, com testes e revisão.',
     ],
-    apoio:
-      'Moro em Anápolis, Goiás. No Startup Weekend, aprendi que não basta achar que um problema existe: é preciso ouvir, testar, errar e ajustar.',
+    apoio: 'Trabalho na Engrenagem Digital e moro em Anápolis, Goiás.',
+    projetos: 'Ver projetos',
+    curriculo: 'Baixar currículo',
   },
   experiencia: {
-    titulo: 'Experiência e formação',
+    titulo: 'Experiência profissional',
     atual: {
       quando: 'Mar 2026 – hoje',
       papel: 'Assistente de Desenvolvimento de Software',
@@ -146,23 +140,26 @@ const pt = {
         ['Automações e IA', 'Crio, testo e mantenho fluxos no n8n e soluções com IA.'],
       ],
     },
-    curso: {
-      quando: 'Set 2025 – dez 2027',
-      papel: 'Análise e Desenvolvimento de Sistemas, em andamento',
-    },
-    certificados: [
-      ['Startup Weekend Anápolis', '1º lugar com a equipe AutoCare'],
-      ['Getting Started with Generative AI', 'Fundamentos de IA generativa'],
-    ],
-    rotuloCertificados: 'Certificados',
-    antes: 'Antes',
-    anterior: 'Auxiliar de Produção e Logística na Distral Sorvetes, dez 2024 – jun 2025',
+    anterior: { quando: 'Dez 2024 – jun 2025', papel: 'Auxiliar de Produção e Logística' },
+  },
+  formacao: {
+    titulo: 'Formação',
+    faculdade: 'Faculdade',
+    curso: 'Análise e Desenvolvimento de Sistemas',
+    quando: 'Set 2025 – dez 2027, em andamento',
+    certificados: 'Certificados',
+    premio: '1º lugar com a equipe AutoCare',
+    ia: 'Fundamentos de IA generativa',
   },
   tecnologias: {
     titulo: 'Tecnologias',
-    principais: ['Linguagem', 'Servidor', 'Linguagem', 'Banco de dados'],
-    grupos: ['Também uso', 'Bancos de dados', 'Inteligência artificial', 'Ferramentas', 'Práticas'],
-    apis: 'APIs REST',
+    grupos: [
+      'Linguagens e Back-End',
+      'Bancos de dados',
+      'Inteligência artificial',
+      'Ferramentas',
+      'Práticas',
+    ],
     agentes: 'Arquitetura de agentes',
   },
   contato: {
@@ -179,13 +176,6 @@ const en: typeof pt = {
   descricao:
     'Rafael Porto, Back-End developer in Anápolis, Brazil. APIs, system integrations and AI automations.',
   menu: { nome: 'Main', projetos: 'Projects', experiencia: 'Experience', contato: 'Contact' },
-  inicio: {
-    rotulo: 'Intro',
-    cargo: 'Back-End Developer',
-    resumo: 'I build APIs, integrate systems and automate processes with software and AI.',
-    projetos: 'View projects',
-    curriculo: 'Résumé (Portuguese)',
-  },
   projetos: {
     titulo: 'Projects',
     problema: 'Problem',
@@ -284,14 +274,15 @@ const en: typeof pt = {
   sobre: {
     titulo: 'About me',
     frases: [
-      'I work on the part of the system nobody sees: the business rules, the database and the conversation between one system and another.',
+      'I’m a Back-End developer. I build APIs, integrate systems and automate processes with software and AI.',
       'I code with AI agents every day, with tests and review.',
     ],
-    apoio:
-      'I live in Anápolis, Brazil. At Startup Weekend I learned that believing a problem exists is not enough: you have to listen, test, fail and adjust.',
+    apoio: 'I work at Engrenagem Digital and live in Anápolis, Brazil.',
+    projetos: 'View projects',
+    curriculo: 'Résumé (Portuguese)',
   },
   experiencia: {
-    titulo: 'Experience and education',
+    titulo: 'Work experience',
     atual: {
       quando: 'Mar 2026 – present',
       papel: 'Software Development Assistant',
@@ -301,23 +292,26 @@ const en: typeof pt = {
         ['Automation and AI', 'I create, test and maintain n8n workflows and AI solutions.'],
       ],
     },
-    curso: {
-      quando: 'Sep 2025 – Dec 2027',
-      papel: 'Systems Analysis and Development, in progress',
-    },
-    certificados: [
-      ['Startup Weekend Anápolis', '1st place with the AutoCare team'],
-      ['Getting Started with Generative AI', 'Generative AI fundamentals'],
-    ],
-    rotuloCertificados: 'Certificates',
-    antes: 'Before',
-    anterior: 'Production and Logistics Assistant at Distral Sorvetes, Dec 2024 – Jun 2025',
+    anterior: { quando: 'Dec 2024 – Jun 2025', papel: 'Production and Logistics Assistant' },
+  },
+  formacao: {
+    titulo: 'Education',
+    faculdade: 'College',
+    curso: 'Systems Analysis and Development',
+    quando: 'Sep 2025 – Dec 2027, in progress',
+    certificados: 'Certificates',
+    premio: '1st place with the AutoCare team',
+    ia: 'Generative AI fundamentals',
   },
   tecnologias: {
     titulo: 'Tech stack',
-    principais: ['Language', 'Runtime', 'Language', 'Database'],
-    grupos: ['I also use', 'Databases', 'Artificial intelligence', 'Tools', 'Practices'],
-    apis: 'REST APIs',
+    grupos: [
+      'Languages and Back-End',
+      'Databases',
+      'Artificial intelligence',
+      'Tools',
+      'Practices',
+    ],
     agentes: 'Agent architecture',
   },
   contato: {

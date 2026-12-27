@@ -1,101 +1,69 @@
-import { Fragment, useEffect, useRef } from 'react'
-import { ordem } from '../aparecer'
-import { useTextos } from '../idioma'
-import { ligarMare } from '../pixels/mare'
+import { useEffect, useRef, useState } from 'react'
 import './abertura.css'
-import { Menu } from './Menu'
+import { Dica } from './Dica'
+import { ligarFluido } from './fluido'
+import { semMovimento } from '../movimento'
 
 type Props = {
-  /** A tela de carregamento terminou: o azul escoa e o texto entra. */
+  /** A tela de carregamento já saiu da frente: a entrada pode começar. */
   revelada: boolean
   aoFicarPronta: () => void
 }
 
-/** Primeira tela inteira: o nome sobre a maré de pixels, e quem é o Rafael dentro do azul. */
 export function Abertura({ revelada, aoFicarPronta }: Props) {
-  const { rotulo, cargo, resumo, projetos, curriculo } = useTextos().inicio
+  const fluido = useRef<ReturnType<typeof ligarFluido>>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const luz = useRef<HTMLCanvasElement>(null)
   const titulo = useRef<HTMLHeadingElement>(null)
-  const mare = useRef<ReturnType<typeof ligarMare>>(null)
+  // Sem a luz (movimento reduzido ou sem WebGL), o nome fica aceso e parado.
+  const [luz, setLuz] = useState(false)
+  // A primeira tela é só o nome e a dica, que para quando a pessoa começa a rolar.
+  const [rolou, setRolou] = useState(false)
 
   useEffect(() => {
+    if (semMovimento()) return
     let ativo = true
-    const secao = canvas.current!.parentElement!
-    const medir = (rolagem: number) => {
-      const s = secao.getBoundingClientRect()
-      const h1 = titulo.current!
-      const base = h1.getBoundingClientRect().bottom - s.top
-      const corpo = parseFloat(getComputedStyle(h1).fontSize)
-      const emDegrau = s.width > 900 && s.width > window.innerHeight && window.innerHeight > 480
-      return {
-        // Os pés das letras ficam dentro da água.
-        nivel: base - corpo * 0.16 - rolagem * corpo * 0.5,
-        // Em telas largas, a maré ocupa o espaço ao lado de "Porto".
-        subida: emDegrau ? corpo * 0.5 : 0,
-        praia: s.height - 96 - rolagem * 40,
-      }
-    }
-    mare.current = ligarMare(canvas.current!, { medir, luz: luz.current!, cheia: true })
-    // A página só se mostra com a fonte dela, para o nome não trocar de forma na frente da pessoa.
+
+    const rolar = () => setRolou(window.scrollY > window.innerHeight * 0.1)
+    rolar()
+    window.addEventListener('scroll', rolar, { passive: true })
+
+    // As letras da luz são desenhadas com a fonte da página, então ela precisa ter chegado.
     const fonte = document.fonts?.load('500 100px "Geist Variable"', 'Rafael Porto')
     void Promise.resolve(fonte)
       .catch(() => undefined)
-      .then(() => ativo && aoFicarPronta())
+      .then(() => {
+        if (!ativo || !canvas.current || !titulo.current) return
+        fluido.current = ligarFluido(canvas.current, titulo.current, () => setLuz(false))
+        setLuz(fluido.current !== null)
+        aoFicarPronta()
+      })
     return () => {
       ativo = false
-      mare.current?.desligar()
+      window.removeEventListener('scroll', rolar)
+      fluido.current?.desligar()
+      fluido.current = null
     }
   }, [aoFicarPronta])
 
   useEffect(() => {
-    if (revelada) mare.current?.escoar()
-  }, [revelada])
+    if (revelada) fluido.current?.entrar()
+  }, [revelada, luz])
 
+  const classes = ['palco', luz && 'com-luz', rolou && 'rolou'].filter(Boolean).join(' ')
   return (
-    <section
-      className="abertura sobre-azul"
-      id="inicio"
-      aria-label={rotulo}
-      data-visto={revelada ? '' : undefined}
-    >
-      <canvas className="mare" ref={canvas} aria-hidden="true" />
-      <div className="tela">
-        <Menu />
-        <h1 ref={titulo}>
-          <span className="mascara" style={ordem(1)}>
-            <span>Rafael</span>
-          </span>{' '}
-          <span className="mascara" style={ordem(2)}>
-            <span>Porto</span>
-          </span>
-        </h1>
-        <div className="texto">
-          <p className="cargo mascara" style={ordem(4)}>
+    <section className="abertura">
+      <div className={classes}>
+        <canvas ref={canvas} aria-hidden="true" />
+        <div className="nome">
+          <Dica ativa={revelada && !rolou} />{' '}
+          <h1 ref={titulo}>
+            <span>Rafael</span>{' '}
             <span>
-              {/* Cada palavra inteira: sem isso, "Back-End" quebrava no hífen. */}
-              {cargo.split(' ').map((palavra, i) => (
-                <Fragment key={i}>
-                  {i > 0 && ' '}
-                  <span>{palavra}</span>
-                </Fragment>
-              ))}
+              Po<span className="folga">r</span>to
             </span>
-          </p>
-          <p className="resumo surge" style={ordem(5)}>
-            {resumo}
-          </p>
-          <div className="acoes surge" style={ordem(6)}>
-            <a className="botao cheio" href="#projetos">
-              {projetos}
-            </a>
-            <a className="botao" href="/Rafael-Porto-CV.pdf" download>
-              {curriculo}
-            </a>
-          </div>
+          </h1>
         </div>
       </div>
-      <canvas className="luz" ref={luz} aria-hidden="true" />
     </section>
   )
 }

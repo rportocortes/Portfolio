@@ -8,7 +8,6 @@
   --linha: #d5dce8;
   --gelo: #eef4fe;
   --margem: clamp(20px, 2.8vw, 56px);
-  --respiro: clamp(88px, 10.5vw, 200px);
   /* Movimento: uma curva e um tempo para tudo o que entra na tela. */
   --curva: cubic-bezier(0.16, 1, 0.3, 1);
   --entrada: 0.9s;
@@ -42,17 +41,16 @@ body {
 /* Seções de conteúdo: mesmo respiro e mesmo título em todas. */
 .secao {
   position: relative;
-  padding: var(--respiro) var(--margem);
+  padding: clamp(64px, 7.8vw, 136px) var(--margem);
   background: var(--branco);
   color: var(--noite);
 }
 .secao h2 {
   margin: 0;
-  font-size: clamp(44px, 6vw, 116px);
+  font-size: clamp(56px, 7.2vw, 136px);
   font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
 }
 .secao h3 {
   margin: 0;
@@ -95,6 +93,11 @@ body {
 .botao:hover {
   background-size: 100% 100%;
   color: var(--texto-do-botao, var(--branco));
+}
+.botao.cheio {
+  border-color: var(--azul);
+  background-color: var(--azul);
+  color: var(--branco);
 }
 /* Sobre o azul: cheio em branco, e o contorno enche de branco. */
 .sobre-azul .botao {

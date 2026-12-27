@@ -1,5 +1,10 @@
 .secao.projetos {
-  padding-top: clamp(56px, 6vw, 120px);
+  padding-block: clamp(56px, 6vw, 120px) clamp(88px, 10.5vw, 200px);
+}
+.projetos h2 {
+  font-size: clamp(44px, 6vw, 116px);
+  line-height: 1;
+  letter-spacing: -0.045em;
 }
 .projetos article {
   display: grid;

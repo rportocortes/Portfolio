@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Abertura } from './abertura/Abertura'
 import { Carregamento } from './carregamento/Carregamento'
 import { Contato } from './contato/Contato'
+import { Formacao } from './formacao/Formacao'
 import { Experiencia } from './experiencia/Experiencia'
 import { guardarIdioma, IdiomaAtual, lerIdioma } from './idioma'
 import { semMovimento } from './movimento'
+import { Borda } from './passagem/Borda'
 import { Projetos } from './projetos/Projetos'
 import { ligarRolagemSuave } from './rolagem'
 import { Sobre } from './sobre/Sobre'
@@ -27,11 +29,15 @@ export function App() {
   return (
     <IdiomaAtual.Provider value={contexto}>
       {comTela && <Carregamento pronta={pronta} aoAbrir={aoAbrir} />}
-      <main>
+      <main id="inicio">
         <Abertura revelada={revelada} aoFicarPronta={aoFicarPronta} />
-        <Projetos />
         <Sobre />
+        <Projetos />
+        <Borda tipo="brancoComAzul" />
         <Experiencia />
+        <Borda tipo="paraGelo" />
+        <Formacao />
+        <Borda tipo="paraNoite" />
         <Tecnologias />
         <Contato />
       </main>

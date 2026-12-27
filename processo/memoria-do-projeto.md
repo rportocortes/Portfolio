@@ -50,7 +50,13 @@ Mantenha **uma linha por memória** no índice (`MEMORY.md`), com um gancho que 
 
 2026-12-23: a pessoa decidiu recomeçar o portfolio do zero. A base está em `feat/portfolio-zero`, só com a estrutura de engenharia e uma página mínima. Não integre na `main` antes de o site novo existir: o merge publica.
 
-2026-12-27: a pessoa não gostou da apresentação e pediu para redesenhar a página. A direção nova está em `docs/design-system/04-mare-de-pixels.md` e substitui a 03. Os scripts de `docs/design-system/figma-plugin/` ainda leem a página antiga, e o Figma não foi atualizado.
+2026-12-27: o redesenho completo (commit 7a85cf7) foi recusado em parte. A pessoa quer evoluir a versão anterior, e não trocar por outra. Ficou decidido:
+- A abertura original (nome aceso pela luz e chuva de pixels, que a pessoa chama de "fogo pixelado") é o principal diferencial. Não simplificar nem trocar por outro conceito.
+- A seção Projetos está aprovada como está. Não redesenhar.
+- Tecnologias em linhas com pequenos retângulos, e nunca com nomes gigantes. Experiência e Formação são seções separadas. "Como posso ajudar" não volta.
+- As animações em pixels fazem parte da identidade: não remover para simplificar.
+
+A combinação está em `docs/design-system/04-combinacao.md`. Os scripts de `docs/design-system/figma-plugin/` leem a página de antes, e o Figma não foi atualizado.
 
 Pendências:
 - Captura ou vídeo do MVP do AutoCare, e as tecnologias usadas nele: o painel mostra só o caminho da equipe.

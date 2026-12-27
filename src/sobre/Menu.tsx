@@ -1,23 +1,19 @@
-import { ordem } from '../aparecer'
 import { useIdioma, useTextos } from '../idioma'
 
-/** Cabeçalho da abertura: três destinos e a troca de idioma. O nome já está logo embaixo, enorme. */
+/** Cabeçalho mínimo, só em Sobre mim: o nome, os destinos e a troca de idioma. */
 export function Menu() {
   const { idioma, trocar } = useIdioma()
   const { menu } = useTextos()
   const outro = idioma === 'pt' ? 'en' : 'pt'
   return (
-    <header className="menu surge" style={ordem(3)}>
+    <header className="menu surge">
+      <span>Rafael Porto</span>
       <nav aria-label={menu.nome}>
-        <a className="link" href="#projetos">
-          <span>{menu.projetos}</span>
+        <a href="#projetos">{menu.projetos}</a>
+        <a className="extra" href="#experiencia">
+          {menu.experiencia}
         </a>
-        <a className="link" href="#experiencia">
-          <span>{menu.experiencia}</span>
-        </a>
-        <a className="link" href="#contato">
-          <span>{menu.contato}</span>
-        </a>
+        <a href="#contato">{menu.contato}</a>
       </nav>
       <button
         type="button"
