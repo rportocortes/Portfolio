@@ -39,7 +39,7 @@ test('abre sem erros no console', async ({ page }) => {
   await expect(page.getByRole('progressbar')).toHaveCount(0)
   await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: 'instant' }))
   await expect(page.locator('#contato h2')).toHaveCSS('opacity', '1')
-  await page.getByRole('button', { name: 'EN, English' }).click()
+  await page.getByRole('button', { name: 'PT, mudar para inglês' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   expect(erros).toEqual([])
 })
@@ -183,7 +183,11 @@ test('o cabeçalho acompanha a página ao descer e ao subir, menos na abertura',
 test('troca para inglês, lembra da escolha e volta para português', async ({ page }) => {
   await page.goto('/')
   await irParaSegundaTela(page)
-  await page.getByRole('button', { name: 'EN, English' }).click()
+  // O botão mostra o idioma em que a página está.
+  const botao = page.locator('.menu button')
+  await expect(botao).toHaveText('PT')
+  await page.getByRole('button', { name: 'PT, mudar para inglês' }).click()
+  await expect(botao).toHaveText('EN')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page).toHaveTitle('Rafael Porto | Back-End Developer')
   await expect(page.getByRole('heading', { level: 2 })).toHaveText([
@@ -197,7 +201,7 @@ test('troca para inglês, lembra da escolha e volta para português', async ({ p
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await irParaSegundaTela(page)
-  await page.getByRole('button', { name: 'PT, Português' }).click()
+  await page.getByRole('button', { name: 'EN, switch to Portuguese' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR')
   await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('Sobre mim')
 })
@@ -658,7 +662,7 @@ test('um link direto abre na seção', async ({ page }) => {
 test('trocar o idioma com o mouse não prende o cabeçalho na abertura', async ({ page }) => {
   await page.goto('/')
   await irParaSegundaTela(page)
-  await page.getByRole('button', { name: 'EN, English' }).click()
+  await page.getByRole('button', { name: 'PT, mudar para inglês' }).click()
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await expect(page.locator('.menu')).toHaveCSS('opacity', '0')
 })
