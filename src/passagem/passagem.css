@@ -1,0 +1,100 @@
+/* O trilho dá o espaço de rolagem; a cena fica presa na tela enquanto os quadrados trocam a cor. */
+.trilho {
+  --curso: 130vh;
+  position: relative;
+  /* Um link leva até o fim da passagem, onde o conteúdo já está na tela. */
+  scroll-margin-top: calc(-1 * var(--curso));
+  /* Começa por cima do que vem antes, que fica preso atrás. Aqui a altura é sempre 100vh, a tela
+     com a barra de endereço recolhida: com 100svh, sobraria uma faixa sem chuva embaixo. */
+  margin-top: -100vh;
+  /* Enquanto está invisível, o mouse passa direto para o que está atrás. */
+  pointer-events: none;
+}
+.trilho::after {
+  content: '';
+  display: block;
+  height: var(--curso);
+}
+.trilho.inicio {
+  --curso: 200vh;
+}
+.trilho.contato {
+  --curso: 150vh;
+  /* Por cima da seção que fica presa atrás. */
+  z-index: 3;
+}
+.pronta .cena {
+  background: var(--azul);
+}
+.cena {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  isolation: isolate;
+}
+.cena > canvas {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  image-rendering: pixelated;
+}
+/* Depois da chuva, cada parte aparece devagar no próprio lugar, uma após a outra. */
+.cena .surge {
+  opacity: 0;
+  translate: 0 0;
+  /* Na volta, some logo: a chuva já está passando por cima. */
+  transition: opacity 0.25s ease-out;
+}
+.pronta .cena .surge {
+  opacity: 1;
+  transition: opacity 1.3s ease-in-out calc(0.1s + var(--ordem) * 0.38s);
+}
+/* Sobre mim chega com os últimos quadrados da chuva, no ritmo da rolagem. */
+.inicio:not(.parado) .cena .surge {
+  opacity: var(--chegada, 0);
+  transition: none;
+}
+/* Da segunda vez em diante, aparece logo. */
+.vista.pronta .cena .surge {
+  transition: opacity 0.4s;
+}
+/* Pelo teclado não há espera: o item focado precisa estar visível. */
+.pronta .cena:has(:focus-visible) .surge {
+  transition: opacity 0.2s;
+}
+.pronta .cena {
+  pointer-events: auto;
+}
+/* Sem movimento: uma tela depois da outra, com a cor já pronta e a maré parada. */
+.trilho.parado {
+  margin-top: 0;
+  scroll-margin-top: 0;
+}
+.trilho.parado::after {
+  display: none;
+}
+.parado .cena {
+  position: relative;
+}
+.parado.contato .cena > canvas {
+  display: none;
+}
+.parado .cena .surge {
+  transition: none;
+}
+
+.borda {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 192px;
+  background: var(--branco);
+  image-rendering: pixelated;
+}
+@media (max-width: 700px) {
+  .borda {
+    height: 128px;
+  }
+}

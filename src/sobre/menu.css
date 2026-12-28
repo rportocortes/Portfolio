@@ -1,0 +1,84 @@
+.menu {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  gap: clamp(16px, 2.2vw, 36px);
+  align-items: center;
+  padding: 8px var(--margem);
+  color: var(--branco);
+  font-weight: 500;
+  line-height: 44px;
+}
+.menu:not(.visivel, :has(:focus-visible)) {
+  opacity: 0;
+  translate: 0 -100%;
+  pointer-events: none;
+}
+.menu {
+  transition:
+    translate 0.45s var(--curva),
+    opacity 0.3s;
+}
+/* Fora de Sobre mim passa por cima do conteúdo e precisa de fundo. */
+.menu.solto {
+  background: var(--noite);
+}
+.menu .marca {
+  margin-right: auto;
+  white-space: nowrap;
+}
+.menu nav {
+  display: flex;
+  gap: inherit;
+}
+.menu a {
+  color: inherit;
+  text-decoration: none;
+}
+/* Uma fileira de quadrados corre embaixo do item, em degraus, e fica no da seção atual. */
+.menu nav a {
+  background: repeating-linear-gradient(90deg, var(--azul-claro) 0 4px, transparent 4px 8px) 0
+    calc(100% - 7px) / 0 4px no-repeat;
+  transition: background-size 0.25s steps(6);
+}
+.menu nav a:is(:hover, [aria-current]) {
+  background-size: 100% 4px;
+}
+.menu button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+.menu :is(.marca, button):hover {
+  color: var(--azul-claro);
+}
+/* No celular não cabem três destinos ao lado do nome. */
+@media (max-width: 600px) {
+  .menu .extra {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .menu {
+    gap: 10px;
+    font-size: 15px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .menu {
+    padding-block: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menu nav a {
+    transition: none;
+  }
+}

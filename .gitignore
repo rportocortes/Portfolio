@@ -11,6 +11,13 @@ node_modules
 dist
 dist-ssr
 *.local
+playwright-report
+test-results
+.lighthouseci
+
+# Claude Code: worktrees das tarefas e ajustes so desta maquina
+.claude/worktrees/
+.claude/settings.local.json
 
 # Editor directories and files
 .vscode/*

@@ -1,0 +1,90 @@
+/* Fica presa na tela e o nome não se move: a segunda tela sobe por cima dela. */
+.abertura {
+  position: sticky;
+  top: 0;
+  /* 100vh é a tela com a barra de endereço recolhida: a passagem começa logo depois dela. */
+  min-height: 100vh;
+  background: var(--noite);
+  color: var(--branco);
+}
+.palco {
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.abertura canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.com-luz canvas {
+  visibility: visible;
+}
+/* O nome fica no centro exato da tela e não se move. */
+.nome {
+  position: absolute;
+  top: 50%;
+  right: var(--margem);
+  left: var(--margem);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.dica {
+  position: absolute;
+  right: 0;
+  /* Encosta no alto do último "o": o topo das minúsculas fica 28% da fonte abaixo do topo da linha. */
+  bottom: calc(100% - 17.3vw * 0.28 + 4px);
+  margin: 0;
+  color: var(--azul-medio);
+  font-size: clamp(18px, 1.5vw, 24px);
+  font-weight: 500;
+  line-height: 1.2;
+  transition: opacity 0.3s ease-out;
+}
+.dica .linha {
+  display: block;
+}
+.dica .linha + .linha {
+  margin-left: 1.1em;
+}
+.rolou .dica {
+  opacity: 0;
+}
+.abertura h1 {
+  margin: 0 0 0 -0.078em;
+  color: var(--azul-medio);
+  font-size: 17.3vw;
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+/* O "r" e o "t" se encostavam com o espaçamento apertado do nome. */
+.folga {
+  letter-spacing: -0.01em;
+}
+/* Com a luz ligada, quem desenha as letras é o canvas; o texto continua aqui para leitura e seleção. */
+.com-luz h1 {
+  -webkit-text-fill-color: transparent;
+}
+
+/* Deitado, o nome fica em uma linha: em duas, não caberia na altura. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .abertura h1 {
+    font-size: 30vw;
+    line-height: 0.88;
+  }
+  /* No celular, fica à direita do último "o", onde há espaço. */
+  .dica {
+    bottom: 11vw;
+    font-size: 17px;
+  }
+  .abertura h1 > span {
+    display: block;
+  }
+}

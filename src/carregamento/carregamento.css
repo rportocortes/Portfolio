@@ -1,0 +1,70 @@
+.carregamento {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--azul);
+  color: var(--branco);
+}
+/* A borda curva da cortina: aparece na subida e se achata no fim. */
+.carregamento::after {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: -10%;
+  width: 120%;
+  height: 18vh;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: inherit;
+  content: '';
+  transform: scaleY(0);
+  transform-origin: top;
+}
+/* Contador no canto de cima, à direita. */
+.carregamento p {
+  position: absolute;
+  top: var(--margem);
+  right: var(--margem);
+  display: flex;
+  margin: 0;
+  font-size: clamp(96px, 16vw, 260px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+  animation: surgir 0.3s ease-out;
+}
+/* Cada dígito é uma fita de 0 a 9 vista por uma janela da altura de um número. */
+.roda {
+  height: 0.84em;
+  overflow-y: clip;
+}
+.roda span {
+  display: block;
+}
+.subindo {
+  pointer-events: none;
+  transform: translateY(calc(-100% - 18vh));
+  transition: transform 0.9s 0.15s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.subindo::after {
+  animation: curvar 0.9s 0.15s ease-in-out both;
+}
+.subindo p {
+  opacity: 0;
+  transition: opacity 0.25s 0.15s ease-out;
+}
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes curvar {
+  from {
+    transform: scaleY(0);
+  }
+  45% {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.2);
+  }
+}

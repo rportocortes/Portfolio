@@ -1,0 +1,96 @@
+.experiencia {
+  display: grid;
+  grid-template-columns: 5fr 8fr;
+  gap: 40px;
+  align-items: start;
+}
+.experiencia h2 {
+  position: sticky;
+  top: 112px;
+  /* "profissional" precisa caber na coluna da esquerda. */
+  font-size: clamp(44px, 5.4vw, 104px);
+}
+.experiencia ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.experiencia li {
+  position: relative;
+  padding: 0 0 clamp(48px, 5vw, 88px) 56px;
+  font-size: 18px;
+}
+/* O fio pontilhado liga um quadrado ao outro. */
+.experiencia li::before {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--azul);
+  background: var(--branco);
+  content: '';
+}
+.experiencia li.atual::before {
+  background: var(--azul);
+}
+.experiencia li:not(:last-child)::after {
+  position: absolute;
+  top: 30px;
+  bottom: 2px;
+  left: 6px;
+  width: 4px;
+  background: repeating-linear-gradient(var(--azul-claro) 0 4px, transparent 4px 12px);
+  content: '';
+}
+.experiencia li:last-child {
+  padding-bottom: 0;
+}
+.quando {
+  display: block;
+  color: var(--azul);
+  font-weight: 500;
+}
+.experiencia h3 {
+  margin: 8px 0 12px;
+}
+.experiencia strong {
+  font-weight: 500;
+}
+.experiencia .atual h3 {
+  font-size: clamp(36px, 3.9vw, 76px);
+  letter-spacing: -0.04em;
+}
+.experiencia dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px 32px;
+  margin: clamp(24px, 2.4vw, 44px) 0 0;
+}
+.experiencia dt {
+  font-weight: 500;
+}
+.experiencia dd {
+  margin: 4px 0 0;
+  color: var(--cinza);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+
+@media (max-width: 900px) {
+  .experiencia {
+    grid-template-columns: 1fr;
+  }
+  .experiencia h2 {
+    position: static;
+  }
+  .experiencia li {
+    padding-left: 40px;
+  }
+}
+@media (max-width: 700px) {
+  .experiencia dl {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

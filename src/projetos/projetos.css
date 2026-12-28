@@ -1,0 +1,303 @@
+.secao.projetos {
+  padding-block: clamp(56px, 6vw, 120px) clamp(88px, 10.5vw, 200px);
+}
+.projetos h2 {
+  font-size: clamp(44px, 6vw, 116px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.projetos article {
+  display: grid;
+  grid-template-columns: 8fr 5fr;
+  gap: clamp(28px, 4.4vw, 88px);
+  align-items: center;
+  margin-top: clamp(80px, 8.5vw, 168px);
+}
+/* O primeiro é o destaque: o painel ocupa a largura toda e a ficha se abre embaixo. */
+.projetos article:first-of-type {
+  grid-template-columns: 1fr;
+  margin-top: clamp(36px, 4vw, 80px);
+}
+/* O terceiro troca de lado, para a leitura não virar uma tabela. */
+.projetos article:last-of-type {
+  grid-template-columns: 5fr 8fr;
+}
+.projetos article:last-of-type .fluxo {
+  order: 1;
+}
+.projetos h3 {
+  /* 10.9vw: "IvyAIDevelopment" cabe entre as margens na tela de 320 px. */
+  font-size: clamp(min(36px, 10.9vw), 3.9vw, 76px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+.ficha header p {
+  max-width: 24em;
+  margin-top: 8px;
+  color: var(--azul);
+  font-weight: 500;
+}
+.ficha dl {
+  display: grid;
+  gap: 20px;
+  margin: clamp(24px, 2.4vw, 44px) 0 20px;
+}
+.ficha dt {
+  font-weight: 500;
+}
+.ficha dd {
+  max-width: 34em;
+  margin: 2px 0 0;
+  color: var(--cinza);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+.ficha .link {
+  display: inline-block;
+  color: var(--azul);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 44px;
+}
+
+/* Painel */
+.fluxo {
+  --traco: var(--azul-claro);
+  --cheio: var(--branco);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  gap: 0 32px;
+  min-width: 0;
+  min-height: clamp(420px, 40vw, 720px);
+  margin: 0;
+  padding: clamp(20px, 2.2vw, 44px);
+  background: var(--azul);
+  color: var(--branco);
+}
+.fluxo.escuro {
+  --traco: #3a4152;
+  --cheio: var(--azul-claro);
+  background: var(--noite);
+}
+.fluxo.claro {
+  --traco: #5f93dd;
+  --cheio: var(--noite);
+  background: var(--azul-claro);
+  color: var(--noite);
+}
+.fluxo figcaption {
+  max-width: 22em;
+  font-weight: 500;
+}
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  justify-content: end;
+  margin-top: -10px;
+}
+.opcoes button {
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  line-height: 44px;
+  cursor: pointer;
+}
+/* O quadrado cheio marca a opção escolhida. */
+.opcoes button::before {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border: 2px solid var(--cheio);
+  content: '';
+}
+.opcoes button[aria-pressed='true']::before {
+  background: var(--cheio);
+}
+.fluxo :focus-visible {
+  outline-color: currentcolor;
+}
+.fluxo .arte {
+  display: grid;
+  grid-column: 1 / -1;
+  place-items: center;
+  padding: 28px 0;
+}
+.fluxo svg {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: clamp(130px, 15vw, 270px);
+  fill: currentcolor;
+  shape-rendering: crispedges;
+}
+.fluxo.escuro svg {
+  fill: var(--azul-claro);
+}
+/* O carro anda sobre a linha dos passos, em degraus de pixel. */
+.fluxo.anda .arte {
+  align-items: end;
+  justify-items: start;
+  padding-bottom: 12px;
+}
+.fluxo.anda svg {
+  position: relative;
+  left: calc(var(--feito) * 100%);
+  translate: calc(var(--feito) * -100%) 0;
+  transition:
+    left 0.6s steps(14),
+    translate 0.6s steps(14);
+}
+.fluxo ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--passos), 1fr);
+  grid-column: 1 / -1;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fluxo li {
+  position: relative;
+  padding-top: 32px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.fluxo li strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.fluxo li span {
+  display: block;
+  max-width: 15em;
+}
+/* Quadrado do passo e o traço até o próximo. */
+.fluxo li::before,
+.fluxo li::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--traco);
+  content: '';
+}
+.fluxo li.aceso::before {
+  border-color: var(--cheio);
+  background: var(--cheio);
+}
+.fluxo li:not(:last-child)::after {
+  top: 6px;
+  left: 24px;
+  width: calc(100% - 16px);
+  height: 4px;
+  border: 0;
+  background:
+    repeating-linear-gradient(90deg, var(--cheio) 0 4px, transparent 4px 8px) left / 0 100%
+      no-repeat,
+    repeating-linear-gradient(90deg, var(--traco) 0 4px, transparent 4px 8px);
+}
+.fluxo li.aceso:not(:last-child)::after {
+  background-size:
+    100% 100%,
+    auto;
+  transition: background-size 0.6s steps(12);
+}
+.fluxo li:last-child::after {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .projetos article,
+  .projetos article:last-of-type {
+    grid-template-columns: 1fr;
+  }
+  .projetos article:last-of-type .fluxo {
+    order: 0;
+  }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .ficha dl {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .fluxo {
+    min-height: 0;
+  }
+}
+/* O destaque e os projetos em uma coluna: a ficha se abre em colunas embaixo do painel. */
+@media (min-width: 1001px) {
+  .projetos article:first-of-type .ficha {
+    display: grid;
+    grid-template-columns: 5fr 8fr;
+    gap: 0 40px;
+  }
+  .projetos article:first-of-type dl {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 8px;
+  }
+  .projetos article:first-of-type .ficha .link {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+/* Painel estreito ao lado da ficha: as opções descem para baixo da legenda. */
+@media (min-width: 1001px) and (max-width: 1300px) {
+  .fluxo {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr auto;
+  }
+  .fluxo.anda {
+    grid-template-rows: auto 1fr auto;
+  }
+  .opcoes {
+    justify-content: start;
+    margin-top: 4px;
+  }
+}
+@media (max-width: 700px) {
+  .fluxo {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .opcoes {
+    justify-content: start;
+    margin-top: 4px;
+  }
+  .fluxo ol {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .fluxo li {
+    min-height: 68px;
+    padding: 0 0 16px 32px;
+  }
+  .fluxo li:last-child {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .fluxo li span {
+    max-width: none;
+  }
+  .fluxo li::before {
+    top: 4px;
+  }
+  .fluxo li:not(:last-child)::after {
+    top: 24px;
+    left: 6px;
+    width: 4px;
+    height: calc(100% - 24px);
+    background:
+      repeating-linear-gradient(var(--cheio) 0 4px, transparent 4px 8px) top / 100% 0 no-repeat,
+      repeating-linear-gradient(var(--traco) 0 4px, transparent 4px 8px);
+  }
+}

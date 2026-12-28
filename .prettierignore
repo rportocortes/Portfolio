@@ -1,0 +1,14 @@
+dist
+playwright-report
+test-results
+.lighthouseci
+package-lock.json
+
+# Arquivos do método: iguais aos modelos, para comparar nas atualizações
+.claude
+processo
+CLAUDE.md
+.github/pull_request_template.md
+.github/ISSUE_TEMPLATE/tarefa.yml
+.github/ISSUE_TEMPLATE/config.yml
+.github/workflows/politica.yml
