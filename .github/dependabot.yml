@@ -7,6 +7,13 @@ updates:
     groups:
       dependencias:
         update-types: [minor, patch]
+    ignore:
+      # Tirar quando o typescript-eslint aceitar o TypeScript 7.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # Tirar, ou subir junto, quando o projeto e o CI trocarem o Node 24.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
