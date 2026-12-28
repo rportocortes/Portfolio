@@ -108,18 +108,22 @@ type Mare = {
   nivel: number
   /** Quantas linhas a maré sobe a mais do lado esquerdo. */
   subida: number
+  /** Até que parte da largura ela fica alta, antes de descer. Sem isso, desce desde a borda. */
+  patamar?: number
   segundos: number
 }
 
 /** Pinta a maré de Sobre mim: noite em cima, azul embaixo, com uma crista que ondula devagar. */
 export function pintarMare(
   pontos: Uint32Array,
-  { colunas, linhas, nivel, subida, segundos }: Mare,
+  { colunas, linhas, nivel, subida, patamar, segundos }: Mare,
 ) {
   for (let c = 0; c < colunas; c++) {
     // As ondas só sobem a partir do nível: o que está embaixo dele fica sempre azul.
     const onda = 6 * ruido(c * 0.06 + segundos * 0.2, segundos * 0.12)
-    const degrau = subida * suave(Math.max(0, 1 - (2 * c) / colunas))
+    const x = c / colunas
+    const altura = patamar === undefined ? 1 - 2 * x : Math.min(1, 1 - (x - patamar) / 0.14)
+    const degrau = subida * suave(Math.max(0, altura))
     const topo = nivel - onda - degrau + 2 * sorte(c, 9) - 2
     for (let l = 0; l < linhas; l++) {
       const t = (l - topo) / CRISTA

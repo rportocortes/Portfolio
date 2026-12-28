@@ -23,6 +23,7 @@ const pt = {
     projetos: 'Projetos',
     experiencia: 'Experiência',
     contato: 'Contato',
+    trocar: 'PT, mudar para inglês',
   },
   projetos: {
     titulo: 'Projetos',
@@ -176,7 +177,13 @@ const en: typeof pt = {
   descricao:
     'Rafael Porto, Back-End developer in Anápolis, Brazil. APIs, system integrations and AI automations.',
   carregando: 'Loading',
-  menu: { nome: 'Main', projetos: 'Projects', experiencia: 'Experience', contato: 'Contact' },
+  menu: {
+    nome: 'Main',
+    projetos: 'Projects',
+    experiencia: 'Experience',
+    contato: 'Contact',
+    trocar: 'EN, switch to Portuguese',
+  },
   projetos: {
     titulo: 'Projects',
     problema: 'Problem',

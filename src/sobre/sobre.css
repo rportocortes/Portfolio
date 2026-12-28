@@ -8,14 +8,15 @@
   overflow-x: clip;
 }
 .sobre {
-  --corpo: min(24.5vw, 36svh);
+  /* De margem a margem. O limite de altura mantém as duas linhas inteiras na tela. */
+  --corpo: min(22.5vw, 50svh);
   display: grid;
   grid-template-rows: 1fr auto;
   grid-template-columns: minmax(0, 1fr);
 }
 /* As duas palavras em degrau, de uma margem à outra. */
 .sobre h2 {
-  align-self: end;
+  align-self: start;
   margin: 0;
   font-size: var(--corpo);
   font-weight: 500;
@@ -105,6 +106,34 @@
     max-width: none;
   }
 }
+/* Janela larga e baixa: não sobra altura embaixo do título, e o texto fica ao lado de "mim". */
+@media (min-height: 481px) and (min-aspect-ratio: 9/5),
+  (min-height: 481px) and (max-width: 1279px) and (min-aspect-ratio: 5/3),
+  (min-height: 481px) and (max-width: 1100px) and (min-aspect-ratio: 7/5) {
+  .sobre h2,
+  .texto {
+    grid-area: 1 / 1 / -1 / -1;
+  }
+  .texto {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(10px, 1.9svh, 20px);
+    align-self: end;
+    /* "mim" mede 1,9 vezes o corpo. */
+    width: calc(100% - 1.95 * var(--corpo) - 32px);
+    margin-top: 0;
+  }
+  .cargo {
+    grid-column: auto;
+    max-width: none;
+    font-size: clamp(26px, min(3.3vw, 6svh), 60px);
+  }
+  .resumo {
+    gap: 0.3em;
+    max-width: 38em;
+    font-size: clamp(16px, min(1.25vw, 2.6svh), 24px);
+    line-height: 1.4;
+  }
+}
 /* Em pé: "Sobre" vai de uma margem à outra, e o título fica no meio da altura que sobra. */
 @media (orientation: portrait) {
   .sobre {
@@ -141,6 +170,7 @@
     padding-bottom: 12px;
   }
   .sobre h2 {
+    align-self: end;
     display: flex;
     justify-content: space-between;
   }

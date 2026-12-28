@@ -90,13 +90,8 @@ export function Menu() {
           </a>
         ))}
       </nav>
-      <button
-        type="button"
-        lang={outro}
-        aria-label={outro === 'en' ? 'EN, English' : 'PT, Português'}
-        onClick={() => trocar(outro)}
-      >
-        {outro.toUpperCase()}
+      <button type="button" aria-label={menu.trocar} onClick={() => trocar(outro)}>
+        {idioma.toUpperCase()}
       </button>
     </header>
   )

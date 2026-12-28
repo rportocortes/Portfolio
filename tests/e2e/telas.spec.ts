@@ -276,3 +276,55 @@ for (const barra of [0, 100])
       expect(cobertos).toEqual([])
     }
   })
+
+for (const idioma of ['pt', 'en'])
+  for (const [largura, altura] of [
+    [1024, 600],
+    [1278, 579],
+    [1366, 650],
+    [1440, 789],
+    [1440, 900],
+    [1920, 950],
+  ])
+    test(`em ${largura}x${altura}, Sobre mim tem o título grande e tudo na mesma tela (${idioma})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.addInitScript((i) => localStorage.setItem('idioma', i), idioma)
+      await abrir(page, largura, altura)
+      await page.evaluate(() => document.fonts.ready)
+      const medir = () =>
+        page.evaluate(() => {
+          const campo = document.querySelector('.campo')!.getBoundingClientRect()
+          const h2 = document.querySelector('#sobre h2')!
+          const segunda = h2.querySelectorAll('span')[1].getBoundingClientRect()
+          const partes = [...document.querySelectorAll('#sobre :is(.cargo, .resumo p, .acoes a)')]
+          const tela = document.querySelector<HTMLCanvasElement>('#sobre .cena > canvas')!
+          const lado = tela.clientWidth / tela.width
+          const ctx = tela.getContext('2d')!
+          const caixas = partes.map((e) => e.getBoundingClientRect())
+          return {
+            corpo: parseFloat(getComputedStyle(h2).fontSize) / window.innerWidth,
+            topo: h2.getBoundingClientRect().top - campo.top,
+            altura: campo.height,
+            // Nenhum texto encosta na segunda palavra do título.
+            batidas: caixas.filter((r) => r.right > segunda.left && r.top < segunda.bottom).length,
+            // Atrás do alto de cada texto o fundo já é o azul liso.
+            fundos: caixas.flatMap((r) =>
+              [r.left, r.right - 1].map((x) => {
+                const y = Math.floor((r.top - campo.top) / lado)
+                return [...ctx.getImageData(Math.floor(x / lado), y, 1, 1).data].join()
+              }),
+            ),
+          }
+        })
+      await expect
+        .poll(async () => (await medir()).fundos.every((f) => f === '31,95,200,255'))
+        .toBe(true)
+      const m = await medir()
+      expect(m.corpo).toBeGreaterThan(0.22)
+      expect(m.topo).toBeLessThan(70)
+      expect(m.altura).toBeLessThanOrEqual(altura + 0.5)
+      expect(m.batidas).toBe(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(largura)
+    })

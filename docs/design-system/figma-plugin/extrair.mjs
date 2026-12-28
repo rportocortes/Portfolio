@@ -153,7 +153,12 @@ function lerSecoes() {
     ['.azulada', 'Contato'],
   ].map(([s, nome]) => {
     const el = document.querySelector(s)
-    return nome ? ler(el, nome) : lerBorda(el)
+    if (!nome) return lerBorda(el)
+    const secao = ler(el, nome)
+    // A maré fica atrás do título de Sobre mim.
+    if (s.startsWith('#sobre'))
+      secao.itens.unshift({ ...lerBorda(el.querySelector('canvas')).itens[0], nome: 'Maré' })
+    return secao
   })
 }
 

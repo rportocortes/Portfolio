@@ -60,7 +60,9 @@ A combinação está em `docs/design-system/04-combinacao.md`. Em 27/12 a versã
 
 O redesenho do commit 7a85cf7 também está lá, a pedido da pessoa, nos quadros "Redesenho 27/12" e "Redesenho, Sobre mim: sua ideia". Ela pediu essa versão no Figma, e não a troca no site.
 
-Sobre mim: a pessoa viu os quadros e escolheu o desenho da abertura do redesenho, com "Sobre mim" gigante no lugar do nome, logo depois da chuva. Já está no site e falta ela aprovar. Os quadros do Figma não têm essa versão.
+Sobre mim: a pessoa viu os quadros e escolheu o desenho da abertura do redesenho, com "Sobre mim" gigante no lugar do nome, logo depois da chuva. Já está no site.
+
+2026-12-28: a pessoa pediu o título de Sobre mim do tamanho e na posição do nome no redesenho, também em janelas largas e baixas (#39). Título, cargo, texto e botões ficam sempre na mesma tela: em janela baixa, o texto vai para o lado de "mim", dentro do azul. No Figma, os quadros da página "Portfolio" ficam em seções: "1. Site atual", "2. Abertura e chuva", "3. Cores e tipografia" e "4. Referências". Quadro novo entra em uma delas.
 
 Pendências:
 - Captura ou vídeo do MVP do AutoCare, e as tecnologias usadas nele: o painel mostra só o caminho da equipe.
