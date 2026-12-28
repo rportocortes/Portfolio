@@ -65,4 +65,6 @@ Sobre mim: a pessoa viu os quadros e escolheu o desenho da abertura do redesenho
 Pendências:
 - Captura ou vídeo do MVP do AutoCare, e as tecnologias usadas nele: o painel mostra só o caminho da equipe.
 - Requisitos, referências visuais e telas do portfolio novo.
-- Cargo e data na Engrenagem Digital divergem entre o portfolio anterior (Desenvolvedor, 2026) e o currículo em PDF (Assistente de Integrações e Automações, 2025). Confirme antes de escrever o texto.
+- As pendências do site estão nas issues abertas do repositório (#22 a #32). Cada tarefa nova começa por uma issue.
+
+2026-12-27: a pessoa confirmou o cargo do site (Assistente de Desenvolvimento de Software, desde março de 2026) e aprovou o currículo novo. O PDF exportado pelo Figma sai com o texto interno fora de ordem; o do site foi ajustado para programas de seleção lerem certo. O README fica vazio a pedido dela.
