@@ -18,20 +18,7 @@ const irNaPassagem = (page: Page, tipo: string, fracao: number) =>
     window.scrollTo({ top: topo + curso * f, behavior: 'instant' })
   }, fracao)
 
-for (const [largura, altura] of [
-  [320, 568],
-  [375, 667],
-  [360, 740],
-  [390, 844],
-  [430, 932],
-  [844, 390],
-  [768, 1024],
-  [820, 1180],
-  [1024, 768],
-  [1024, 1366],
-  [1440, 900],
-  [1920, 1080],
-])
+const nadaPassa = (largura: number, altura: number) =>
   test(`em ${largura}x${altura}, nada passa da largura da tela`, async ({ page }) => {
     await abrir(page, largura, altura)
     const largas = await page
@@ -52,6 +39,27 @@ for (const [largura, altura] of [
     )
     expect(pequenos).toEqual([])
   })
+
+for (const [largura, altura] of [
+  [320, 568],
+  [375, 667],
+  [360, 740],
+  [390, 844],
+  [430, 932],
+  [844, 390],
+  [768, 1024],
+  [820, 1180],
+  [1024, 768],
+  [1024, 1366],
+])
+  nadaPassa(largura, altura)
+
+test.describe('monitor', () => {
+  // A densidade 3x do celular simulado daria uma tela de 5760 x 3240 pontos, que não existe.
+  test.use({ deviceScaleFactor: 1 })
+  nadaPassa(1440, 900)
+  nadaPassa(1920, 1080)
+})
 
 for (const [largura, altura] of [
   [844, 390],

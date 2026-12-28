@@ -63,9 +63,11 @@ void main() { float l = max(texture(tinta, uv).x, 0.);
 /** Tamanho do pincel, em fração da altura ao quadrado. */
 const RAIO = 0.003
 
-/** Quadros seguidos acima de LENTO, em milissegundos, para concluir que a máquina não dá conta. */
-const QUADROS_LENTOS = 12
+/** Só quadros seguidos acima de LENTO contam. Depois desse tempo, a máquina não dá conta da luz. */
 const LENTO = 100
+const PACIENCIA = 1200
+/** Um engasgo sozinho, por mais longo que seja, não apaga a luz. */
+const QUADROS_LENTOS = 4
 
 /** Distância entre as duas camadas do contorno, em fração do tamanho da fonte. */
 const ESPESSURA = 0.028
@@ -309,8 +311,10 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
 
   const desenhar = (agora: number) => {
     quadro = 0
-    lentos = agora - antes > LENTO ? lentos + 1 : 0
-    if (lentos >= QUADROS_LENTOS) {
+    const lento = agora - antes > LENTO
+    lentos = lento ? lentos + 1 : 0
+    espera = lento ? espera + agora - antes : 0
+    if (lentos >= QUADROS_LENTOS && espera >= PACIENCIA) {
       desistiu = true
       aoPerder()
       return
@@ -345,14 +349,23 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
     })
 
     // Sem luz na tela, para de desenhar e não gasta bateria. Atrás do carregamento, basta um quadro.
-    if (visivel && agora >= nasceu && (agora - ultimoToque < 5000 || agora - nasceu < 1500))
+    if (
+      visivel &&
+      !coberta() &&
+      agora >= nasceu &&
+      (agora - ultimoToque < 5000 || agora - nasceu < 1500)
+    )
       quadro = requestAnimationFrame(desenhar)
   }
   let visivel = true
   let lentos = 0
+  let espera = 0
   let desistiu = false
+  // Depois da chuva, a segunda tela tapa o nome, que continua preso atrás dela.
+  const segunda = document.querySelector('.trilho.inicio')
+  const coberta = () => !!segunda?.matches('.pronta')
   const acordar = () => {
-    if (quadro || desistiu || !visivel || !largura) return
+    if (quadro || desistiu || !visivel || coberta() || !largura) return
     antes = performance.now()
     quadro = requestAnimationFrame(desenhar)
   }
@@ -389,6 +402,8 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
     acordar()
   })
   naTela.observe(secao)
+  const cobertura = new MutationObserver(acordar)
+  if (segunda) cobertura.observe(segunda, { attributeFilter: ['class'] })
 
   const entrar = () => {
     revelada = true
@@ -399,6 +414,7 @@ export function ligarFluido(canvas: HTMLCanvasElement, titulo: HTMLElement, aoPe
     visivel = false
     tamanho.disconnect()
     naTela.disconnect()
+    cobertura.disconnect()
     secao.removeEventListener('pointermove', mover)
     secao.removeEventListener('pointerleave', sair)
     secao.removeEventListener('pointercancel', sair)

@@ -676,3 +676,29 @@ test('depois de recarregar, Voltar devolve a posição', async ({ page }) => {
   await page.goBack()
   await expect.poll(y).toBe(4000)
 })
+
+test('a luz da abertura para quando Sobre mim tapa o nome e volta com ele', async ({ page }) => {
+  await page.addInitScript(() => {
+    const desenhar = WebGL2RenderingContext.prototype.drawArrays
+    const w = window as unknown as { desenhos: number }
+    w.desenhos = 0
+    WebGL2RenderingContext.prototype.drawArrays = function (...a) {
+      w.desenhos++
+      return desenhar.apply(this, a)
+    }
+  })
+  await page.goto('/')
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  const desenhos = () => page.evaluate(() => (window as unknown as { desenhos: number }).desenhos)
+  // Logo depois da entrada a luz ainda estaria acesa por alguns segundos.
+  await irParaSegundaTela(page)
+  await expect(page.locator('.trilho.inicio')).toHaveClass(/pronta/)
+  await page.waitForTimeout(200)
+  const antes = await desenhos()
+  await page.waitForTimeout(500)
+  expect(await desenhos()).toBe(antes)
+  // Sem WebGL, ou em máquina lenta, o nome já está aceso e parado: não há luz para voltar.
+  if (!(await page.locator('.palco.com-luz').count())) return
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await expect.poll(desenhos).toBeGreaterThan(antes)
+})
