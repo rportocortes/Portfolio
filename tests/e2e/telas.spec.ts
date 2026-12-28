@@ -276,3 +276,38 @@ for (const barra of [0, 100])
       expect(cobertos).toEqual([])
     }
   })
+
+for (const [largura, altura] of [
+  [1278, 579],
+  [1440, 789],
+  [1440, 900],
+  [1920, 950],
+])
+  test(`em ${largura}x${altura}, o título de Sobre mim vai de margem a margem e cabe na primeira tela`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await abrir(page, largura, altura)
+    await page.evaluate(() => document.fonts.ready)
+    const m = await page.evaluate(() => {
+      const topo = document.querySelector('.campo')!.getBoundingClientRect().top
+      const h2 = document.querySelector('#sobre h2')!
+      const [a, b] = [...h2.querySelectorAll('span')].map((e) => e.getBoundingClientRect())
+      const h = h2.getBoundingClientRect()
+      return {
+        corpo: parseFloat(getComputedStyle(h2).fontSize) / window.innerWidth,
+        encaixe: a.right - b.left,
+        topo: h.top - topo,
+        fim: h.bottom - topo,
+      }
+    })
+    expect(m.corpo).toBeGreaterThan(0.22)
+    expect(m.encaixe).toBeGreaterThan(0)
+    expect(m.topo).toBeLessThan(70)
+    expect(m.fim).toBeLessThanOrEqual(altura)
+    // O que não coube continua ao rolar.
+    const baixar = page.locator('#sobre .acoes a').last()
+    await baixar.scrollIntoViewIfNeeded()
+    await expect(baixar).toBeInViewport({ ratio: 0.99 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(largura)
+  })

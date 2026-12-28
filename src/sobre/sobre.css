@@ -8,14 +8,16 @@
   overflow-x: clip;
 }
 .sobre {
-  --corpo: min(24.5vw, 36svh);
+  /* De margem a margem. O limite de altura mantém as duas linhas inteiras na primeira tela; em janelas
+     baixas, o texto continua ao rolar. */
+  --corpo: min(22.5vw, 50svh);
   display: grid;
   grid-template-rows: 1fr auto;
   grid-template-columns: minmax(0, 1fr);
 }
 /* As duas palavras em degrau, de uma margem à outra. */
 .sobre h2 {
-  align-self: end;
+  align-self: start;
   margin: 0;
   font-size: var(--corpo);
   font-weight: 500;
@@ -141,6 +143,7 @@
     padding-bottom: 12px;
   }
   .sobre h2 {
+    align-self: end;
     display: flex;
     justify-content: space-between;
   }
