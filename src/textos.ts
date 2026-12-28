@@ -125,10 +125,11 @@ const pt = {
     titulo: 'Sobre mim',
     cargo: 'Desenvolvedor Back-End',
     resumo:
-      'Crio APIs, integro sistemas e automatizo processos com software e IA. Programo com agentes de IA todos os dias, com testes e revisão.',
-    apoio: 'Trabalho na Engrenagem Digital e moro em Anápolis, Goiás.',
+      'Antes de programar, trabalhei com produção e logística. Comecei a faculdade em setembro de 2025 e, seis meses depois, já trabalhava com software. Hoje crio APIs, integrações e automações na Engrenagem Digital.',
+    apoio: 'Venci o Startup Weekend Anápolis com a equipe AutoCare: da ideia ao pitch em 72 horas.',
     projetos: 'Ver projetos',
     curriculo: 'Baixar currículo',
+    arquivo: '/Rafael-Porto-CV.pdf',
   },
   experiencia: {
     titulo: 'Experiência profissional',
@@ -195,7 +196,7 @@ const en: typeof pt = {
         problema:
           'Preventive vehicle maintenance. The team went out to hear from real people before deciding what to build.',
         parte: 'I took part in validating the idea, building the MVP and giving the final pitch.',
-        extra: ['Deadline', '72 hours, from idea to pitch'],
+        extra: ['Time frame', '72 hours, from idea to pitch'],
         link: 'See the LinkedIn post',
         legenda: 'The team’s path over the 72 hours',
         caminhos: [
@@ -215,7 +216,7 @@ const en: typeof pt = {
         nome: 'IvyAIDevelopment',
         resumo: 'Ivy Gabriel’s method for building software with AI agents',
         problema:
-          'Agents write code fast, but someone has to decide what can go into the product and what waits for a person.',
+          'Agents write code fast, but someone has to decide what can go into the product and what needs a person’s approval.',
         parte: 'I use the method every day and help build it.',
         extra: ['Technologies', 'Claude Code, Node.js, GitHub'],
         link: 'See the method repository',
@@ -283,10 +284,11 @@ const en: typeof pt = {
     titulo: 'About me',
     cargo: 'Back-End Developer',
     resumo:
-      'I build APIs, integrate systems and automate processes with software and AI. I code with AI agents every day, with tests and review.',
-    apoio: 'I work at Engrenagem Digital and live in Anápolis, Brazil.',
+      'Before coding, I worked in production and logistics. I started college in September 2025 and, six months later, I was already working in software. Today I build APIs, integrations and automations at Engrenagem Digital.',
+    apoio: 'I won Startup Weekend Anápolis with the AutoCare team: from idea to pitch in 72 hours.',
     projetos: 'View projects',
-    curriculo: 'Résumé (Portuguese)',
+    curriculo: 'Get résumé',
+    arquivo: '/Rafael-Porto-Resume.pdf',
   },
   experiencia: {
     titulo: 'Work experience',
@@ -323,7 +325,7 @@ const en: typeof pt = {
   },
   contato: {
     titulo: 'Let’s talk',
-    texto: 'Have a job or a project? Tell me what needs to work.',
+    texto: 'Have a role or a project in mind? Tell me what needs to work.',
     whatsapp: 'Message on WhatsApp',
     email: 'Email',
     topo: 'Back to top',

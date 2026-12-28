@@ -270,8 +270,16 @@ test('os canais de contato e o currículo têm destino', async ({ page, request 
     'https://www.linkedin.com/in/rafael-porto-543bba397',
   )
   await expect(destino('GitHub')).toHaveAttribute('href', 'https://github.com/rportocortes')
-  const curriculo = await request.get((await destino('Baixar currículo').getAttribute('href'))!)
-  expect(curriculo.headers()['content-type']).toContain('application/pdf')
+  // Cada idioma entrega o seu currículo.
+  for (const [botao, arquivo] of [
+    ['Baixar currículo', '/Rafael-Porto-CV.pdf'],
+    ['Get résumé', '/Rafael-Porto-Resume.pdf'],
+  ]) {
+    await expect(destino(botao)).toHaveAttribute('href', arquivo)
+    const curriculo = await request.get(arquivo)
+    expect(curriculo.headers()['content-type']).toContain('application/pdf')
+    if (botao === 'Baixar currículo') await page.locator('.menu button').dispatchEvent('click')
+  }
 })
 
 test('os quadradinhos da passagem se movem, e ficam parados com movimento reduzido', async ({

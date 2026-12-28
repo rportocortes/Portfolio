@@ -9,7 +9,7 @@ import { useLetras } from './useLetras'
  * Com a tela presa, as letras se enchem de quadrados antes de a página seguir.
  */
 export function Sobre() {
-  const { titulo, cargo, resumo, apoio, projetos, curriculo } = useTextos().sobre
+  const { titulo, cargo, resumo, apoio, projetos, curriculo, arquivo } = useTextos().sobre
   const raiz = useRef<HTMLElement>(null)
   useLetras(raiz)
   const [primeira, segunda] = titulo.split(' ')
@@ -40,7 +40,7 @@ export function Sobre() {
               <a className="botao cheio" href="#projetos">
                 {projetos}
               </a>
-              <a className="botao" href="/Rafael-Porto-CV.pdf" download>
+              <a className="botao" href={arquivo} download>
                 {curriculo}
               </a>
             </div>
