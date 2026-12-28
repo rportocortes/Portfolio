@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { semMovimento } from '../movimento'
 import { CHEGADA, CHUVA, ENTRADA } from './ordem'
-import { pintar, pintarMare, type Tipo } from './pixels'
+import { CRISTA, pintar, pintarMare, type Tipo } from './pixels'
 import './passagem.css'
 
 /** A maré sozinha é lenta: poucos quadros por segundo bastam. */
@@ -29,6 +29,7 @@ export function Palco({ id, tipo, children }: Props) {
     const ctx = tela?.getContext('2d')
     if (!t || !c || !tela || !ctx) return
     const titulo = tipo === 'inicio' ? c.querySelector('h2') : null
+    const texto = titulo && c.querySelector<HTMLElement>('.texto')
     if (parado && !titulo) return
     let quadro = 0
     let imagem: ImageData | null = null
@@ -48,12 +49,18 @@ export function Palco({ id, tipo, children }: Props) {
       const pes = titulo.getBoundingClientRect().bottom - c.getBoundingClientRect().top
       const corpo = parseFloat(getComputedStyle(titulo).fontSize)
       const emDegrau = titulo.clientHeight > corpo * 1.4 && window.innerWidth > window.innerHeight
+      const nivel = (pes - corpo * 0.16) / lado
+      // Em janelas baixas o texto fica ao lado da segunda palavra, e a maré sobe até cobrir o fundo dele.
+      const acima = texto ? titulo.offsetTop + titulo.offsetHeight - texto.offsetTop : 0
+      const aoLado = !!texto && acima > 0
+      const degrau = emDegrau ? (corpo * 0.5) / lado : 0
       mare ??= new Uint32Array(colunas * linhas)
       pintarMare(mare, {
         colunas,
         linhas,
-        nivel: (pes - corpo * 0.16) / lado,
-        subida: emDegrau ? (corpo * 0.5) / lado : 0,
+        nivel,
+        subida: aoLado ? nivel - (pes - acima) / lado + CRISTA + 1 : degrau,
+        patamar: aoLado ? (texto.offsetLeft + texto.offsetWidth) / c.clientWidth : undefined,
         segundos,
       })
     }
@@ -110,6 +117,7 @@ export function Palco({ id, tipo, children }: Props) {
     acordar()
     // A fonte e a troca de idioma mudam a altura do título, e a maré acompanha.
     if (titulo) tamanho.observe(titulo)
+    if (texto) tamanho.observe(texto)
     window.addEventListener('scroll', acordar, { passive: true })
     window.addEventListener('resize', redimensionar)
     return () => {
