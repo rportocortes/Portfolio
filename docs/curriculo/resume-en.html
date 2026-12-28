@@ -1,0 +1,151 @@
+<!doctype html>
+<!-- Currículo em inglês, com o conteúdo do português. Precisa da fonte Inter Tight instalada.
+     Para gerar o PDF: node docs/curriculo/gerar.mjs -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rafael Porto Cortes - Résumé</title>
+    <meta name="author" content="Rafael Porto Cortes" />
+    <style>
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        padding: 46pt 37pt 0;
+        font:
+          400 11pt/15pt 'Inter Tight',
+          sans-serif;
+        color: #000;
+      }
+      h1 {
+        font-size: 26pt;
+        font-weight: 600;
+        line-height: 29pt;
+        text-align: center;
+      }
+      .contact {
+        margin: 2pt 0 15pt;
+        font-size: 8.5pt;
+        font-weight: 600;
+        text-align: center;
+      }
+      .contact a {
+        color: inherit;
+      }
+      h2 {
+        display: flex;
+        gap: 6pt;
+        align-items: center;
+        margin: 14pt 0 7pt;
+        font-size: 15pt;
+        font-weight: 600;
+        line-height: 18pt;
+      }
+      h2::before,
+      h2::after {
+        flex: 1;
+        border-top: 1pt solid;
+        content: '';
+      }
+      h3 {
+        margin: 7pt 0 5pt;
+        font-size: 15pt;
+        font-weight: 500;
+        line-height: 18pt;
+      }
+      .role {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2pt;
+        font-size: 9pt;
+        font-weight: 500;
+      }
+      .role span span {
+        margin-right: 5pt;
+        font-weight: 300;
+        color: #595959;
+      }
+      p::before {
+        content: '• ';
+      }
+      a {
+        color: #0b57d0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Rafael Porto Cortes</h1>
+    <div class="contact">
+      <a href="https://www.linkedin.com/in/rafael-porto-543bba397"
+        >linkedin.com/in/rafael-porto-543bba397</a
+      >
+      | <a href="https://github.com/rportocortes">github.com/rportocortes</a> | +55 62 99458-6396 |
+      <a href="mailto:rafaelporto2217@gmail.com">rafaelporto2217@gmail.com</a>
+    </div>
+    <h2>Skills</h2>
+    <p>Back-End: TypeScript | JavaScript | Node.js | Python | REST APIs</p>
+    <p>Databases: PostgreSQL | MySQL | SQLite</p>
+    <p>Tools: Docker | Git | GitHub | n8n | Jira</p>
+    <p>AI: LLMs | AI Agents | MCP | Claude Code | Spec-Driven Development</p>
+    <p>Practices: SOLID | Scrum | Kanban</p>
+    <h2>Summary</h2>
+    <p>
+      Systems Analysis and Development student at SENAI Fatesg, focused on Back-End development with
+      TypeScript, Node.js and Python. I work at Engrenagem Digital with SaaS applications, APIs,
+      system integrations, automations and artificial intelligence solutions. I use LLMs and AI
+      agents in my daily development work. I want to sharpen my technical skills and help build
+      efficient, reliable and scalable solutions.
+    </p>
+    <h2>Work Experience</h2>
+    <div class="role">
+      <b>Software Development Assistant - Engrenagem Digital</b>
+      <span><span>Anápolis, Brazil</span> 03/2026 – Present</span>
+    </div>
+    <p>Develop and maintain SaaS applications.</p>
+    <p>Implement features and fix bugs.</p>
+    <p>Build APIs and system integrations.</p>
+    <p>Develop and maintain automations with n8n.</p>
+    <p>Work with artificial intelligence solutions, LLMs and AI agents.</p>
+    <p>Test and improve digital systems and processes.</p>
+    <h2>Projects</h2>
+    <h3>Task Manager</h3>
+    <p>
+      Command-line application in JavaScript and Node.js to create, list, update and delete tasks
+      from the terminal. It uses local file persistence, the Map data structure, asynchronous
+      programming and input validation, with modular code organization.
+    </p>
+    <p>
+      Repository: <a href="https://github.com/rportocortes/gerenciador-de-tarefas">Task Manager</a>
+    </p>
+    <h3>AutoCare</h3>
+    <p>
+      Preventive vehicle maintenance solution created at Startup Weekend Anápolis. I took part in
+      validating the idea, building the MVP and presenting the project, over 72 hours of immersion.
+    </p>
+    <p>
+      Post:
+      <a href="https://www.linkedin.com/feed/update/urn:li:activity:7457610548852035584/"
+        >See it on LinkedIn</a
+      >
+    </p>
+    <h2>Education</h2>
+    <div class="role">
+      <b>Higher Education Technology Degree (CST) - SENAI Fatesg</b>
+      <span><span>Anápolis, Brazil</span> 09/2025 – 12/2027</span>
+    </div>
+    <p>Systems Analysis and Development.</p>
+    <h2>Extracurricular Activities</h2>
+    <p>
+      1st place at Startup Weekend Anápolis with AutoCare, with a prize of R$ 6,000.
+      <a href="https://www.linkedin.com/feed/update/urn:li:activity:7457610548852035584/"
+        >See the post</a
+      >
+    </p>
+  </body>
+</html>
