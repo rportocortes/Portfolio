@@ -4,6 +4,7 @@ import { Carregamento } from './carregamento/Carregamento'
 import { Contato } from './contato/Contato'
 import { Formacao } from './formacao/Formacao'
 import { Experiencia } from './experiencia/Experiencia'
+import { manterLugarAoGirar } from './girar'
 import { guardarIdioma, IdiomaAtual, lerIdioma } from './idioma'
 import { semMovimento } from './movimento'
 import { Borda } from './passagem/Borda'
@@ -25,6 +26,7 @@ export function App() {
 
   useEffect(() => guardarIdioma(idioma), [idioma])
   useEffect(irParaSecaoDoEndereco, [])
+  useEffect(manterLugarAoGirar, [])
   // Só depois que a tela de carregamento sai da frente.
   useEffect(() => (revelada ? ligarRolagemSuave() : undefined), [revelada])
 
