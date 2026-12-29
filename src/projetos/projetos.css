@@ -22,9 +22,6 @@
 .projetos article:last-of-type {
   grid-template-columns: 5fr 8fr;
 }
-.projetos article:last-of-type .fluxo {
-  order: 1;
-}
 .projetos h3 {
   /* 10.9vw: "IvyAIDevelopment" cabe entre as margens na tela de 320 px. */
   font-size: clamp(min(36px, 10.9vw), 3.9vw, 76px);
@@ -221,9 +218,6 @@
   .projetos article:last-of-type {
     grid-template-columns: 1fr;
   }
-  .projetos article:last-of-type .fluxo {
-    order: 0;
-  }
 }
 @media (min-width: 701px) and (max-width: 1000px) {
   .ficha dl {
@@ -235,6 +229,10 @@
 }
 /* O destaque e os projetos em uma coluna: a ficha se abre em colunas embaixo do painel. */
 @media (min-width: 1001px) {
+  /* Em uma coluna, o texto vem antes do painel. Aqui o painel abre os dois primeiros. */
+  .projetos article:not(:last-of-type) .fluxo {
+    order: -1;
+  }
   .projetos article:first-of-type .ficha {
     display: grid;
     grid-template-columns: 5fr 8fr;

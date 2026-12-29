@@ -19,7 +19,7 @@ const PROJETOS = [
   },
 ]
 
-/** Cada projeto mostra um caminho real e, ao lado, o problema e o que o Rafael fez. */
+/** Cada projeto diz o que é e o que o Rafael fez, e mostra um caminho real no painel. */
 export function Projetos() {
   const { titulo, itens } = useTextos().projetos
   const grupo = useAparecer<HTMLHeadingElement>()
@@ -42,7 +42,6 @@ function Projeto({ i }: { i: number }) {
   const grupo = useAparecer<HTMLElement>()
   return (
     <article ref={grupo}>
-      <Fluxo legenda={p.legenda} caminhos={p.caminhos} {...painel} />
       <div className="ficha">
         <header>
           <h3 className="mascara">
@@ -76,6 +75,7 @@ function Projeto({ i }: { i: number }) {
           <span>{p.link}</span>
         </a>
       </div>
+      <Fluxo legenda={p.legenda} caminhos={p.caminhos} {...painel} />
     </article>
   )
 }

@@ -84,8 +84,6 @@
   letter-spacing: -0.035em;
 }
 .resumo {
-  display: grid;
-  gap: 0.6em;
   max-width: 34em;
   font-size: clamp(16px, 1.25vw, 24px);
   line-height: 1.45;
@@ -129,7 +127,6 @@
     font-size: clamp(26px, min(3.3vw, 6svh), 60px);
   }
   .resumo {
-    gap: 0.3em;
     max-width: 38em;
     font-size: clamp(16px, min(1.25vw, 2.6svh), 24px);
     line-height: 1.4;
@@ -183,7 +180,6 @@
     font-size: 24px;
   }
   .resumo {
-    gap: 0;
     font-size: 15px;
     line-height: 1.35;
   }

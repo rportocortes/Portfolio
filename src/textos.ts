@@ -14,7 +14,7 @@ type Projeto = {
 }
 
 const pt = {
-  titulo: 'Rafael Porto | Desenvolvedor Back-End',
+  titulo: 'Rafael Porto | Software Engineer',
   descricao:
     'Rafael Porto, desenvolvedor Back-End em Anápolis. APIs, integrações entre sistemas e automações com IA.',
   carregando: 'Carregando',
@@ -125,8 +125,7 @@ const pt = {
     titulo: 'Sobre mim',
     cargo: 'Desenvolvedor Back-End',
     resumo:
-      'Antes de programar, trabalhei com produção e logística. Comecei a faculdade em setembro de 2025 e, seis meses depois, já trabalhava com software. Hoje crio APIs, integrações e automações na Engrenagem Digital.',
-    apoio: 'Venci o Startup Weekend Anápolis com a equipe AutoCare: da ideia ao pitch em 72 horas.',
+      'Sou desenvolvedor Back-End e estudante de Análise e Desenvolvimento de Sistemas. Atualmente, trabalho na Engrenagem Digital com desenvolvimento de software, APIs e integrações.',
     projetos: 'Ver projetos',
     curriculo: 'Baixar currículo',
     arquivo: '/Rafael-Porto-CV.pdf',
@@ -142,7 +141,6 @@ const pt = {
         ['Automações e IA', 'Crio, testo e mantenho fluxos no n8n e soluções com IA.'],
       ],
     },
-    anterior: { quando: 'Dez 2024 – jun 2025', papel: 'Auxiliar de Produção e Logística' },
   },
   formacao: {
     titulo: 'Formação',
@@ -174,7 +172,7 @@ const pt = {
 }
 
 const en: typeof pt = {
-  titulo: 'Rafael Porto | Back-End Developer',
+  titulo: 'Rafael Porto | Software Engineer',
   descricao:
     'Rafael Porto, Back-End developer in Anápolis, Brazil. APIs, system integrations and AI automations.',
   carregando: 'Loading',
@@ -284,8 +282,7 @@ const en: typeof pt = {
     titulo: 'About me',
     cargo: 'Back-End Developer',
     resumo:
-      'Before coding, I worked in production and logistics. I started college in September 2025 and, six months later, I was already working in software. Today I build APIs, integrations and automations at Engrenagem Digital.',
-    apoio: 'I won Startup Weekend Anápolis with the AutoCare team: from idea to pitch in 72 hours.',
+      'I’m a Back-End developer and a Systems Analysis and Development student. I currently work at Engrenagem Digital with software development, APIs and integrations.',
     projetos: 'View projects',
     curriculo: 'Get résumé',
     arquivo: '/Rafael-Porto-Resume.pdf',
@@ -301,7 +298,6 @@ const en: typeof pt = {
         ['Automation and AI', 'I create, test and maintain n8n workflows and AI solutions.'],
       ],
     },
-    anterior: { quando: 'Dec 2024 – Jun 2025', papel: 'Production and Logistics Assistant' },
   },
   formacao: {
     titulo: 'Education',

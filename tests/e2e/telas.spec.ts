@@ -300,7 +300,7 @@ for (const idioma of ['pt', 'en'])
           const campo = document.querySelector('.campo')!.getBoundingClientRect()
           const h2 = document.querySelector('#sobre h2')!
           const segunda = h2.querySelectorAll('span')[1].getBoundingClientRect()
-          const partes = [...document.querySelectorAll('#sobre :is(.cargo, .resumo p, .acoes a)')]
+          const partes = [...document.querySelectorAll('#sobre :is(.cargo, .resumo, .acoes a)')]
           const tela = document.querySelector<HTMLCanvasElement>('#sobre .cena > canvas')!
           const lado = tela.clientWidth / tela.width
           const ctx = tela.getContext('2d')!
@@ -330,3 +330,24 @@ for (const idioma of ['pt', 'en'])
       expect(m.batidas).toBe(0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(largura)
     })
+
+for (const [largura, altura, textoAntes] of [
+  [390, 844, true],
+  [768, 1024, true],
+  [1440, 900, false],
+] as const)
+  test(`em ${largura}x${altura}, ${textoAntes ? 'o texto de cada projeto vem antes do painel' : 'o painel do destaque vem antes do texto'}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await abrir(page, largura, altura)
+    const ordens = await page.locator('#projetos article').evaluateAll((artigos) =>
+      artigos.map((a) => {
+        const ficha = a.querySelector('.ficha')!.getBoundingClientRect()
+        const painel = a.querySelector('.fluxo')!.getBoundingClientRect()
+        return ficha.bottom <= painel.top
+      }),
+    )
+    if (textoAntes) expect(ordens).toEqual([true, true, true])
+    else expect(ordens[0]).toBe(false)
+  })
