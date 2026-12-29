@@ -2,7 +2,7 @@ import { useAparecer } from '../aparecer'
 import { useTextos } from '../idioma'
 import './experiencia.css'
 
-/** Só trabalho com software: o quadrado cheio marca o que está em andamento. */
+/** Só trabalho com software. */
 export function Experiencia() {
   const { titulo, atual } = useTextos().experiencia
   const grupo = useAparecer<HTMLOListElement>()

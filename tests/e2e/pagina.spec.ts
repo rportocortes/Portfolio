@@ -127,6 +127,10 @@ test('Sobre mim diz o que o Rafael faz, e "Ver projetos" leva aos projetos', asy
   await page.goto('/')
   await irParaSegundaTela(page)
   await expect(page.getByText('Desenvolvedor Back-End', { exact: true })).toBeInViewport()
+  await expect(page.locator('.resumo')).toHaveText(
+    'Sou desenvolvedor Back-End e estudante de Análise e Desenvolvimento de Sistemas. Atualmente, trabalho na Engrenagem Digital com desenvolvimento de software, APIs e integrações.',
+  )
+  await expect(page).toHaveTitle('Rafael Porto | Software Engineer')
   await page.getByRole('link', { name: 'Ver projetos' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Projetos' })).toBeInViewport()
 })
@@ -190,6 +194,10 @@ test('troca para inglês, lembra da escolha e volta para português', async ({ p
   await expect(botao).toHaveText('EN')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page).toHaveTitle('Rafael Porto | Software Engineer')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /developer/)
+  await expect(page.locator('.resumo')).toHaveText(
+    'I’m a Back-End developer and a Systems Analysis and Development student. I currently work at Engrenagem Digital, developing software, APIs and integrations.',
+  )
   await expect(page.getByRole('heading', { level: 2 })).toHaveText([
     'About me',
     'Projects',

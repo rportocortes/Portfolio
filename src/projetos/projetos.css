@@ -229,10 +229,6 @@
 }
 /* O destaque e os projetos em uma coluna: a ficha se abre em colunas embaixo do painel. */
 @media (min-width: 1001px) {
-  /* Em uma coluna, o texto vem antes do painel. Aqui o painel abre os dois primeiros. */
-  .projetos article:not(:last-of-type) .fluxo {
-    order: -1;
-  }
   .projetos article:first-of-type .ficha {
     display: grid;
     grid-template-columns: 5fr 8fr;

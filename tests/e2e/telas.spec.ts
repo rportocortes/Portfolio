@@ -331,23 +331,43 @@ for (const idioma of ['pt', 'en'])
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(largura)
     })
 
-for (const [largura, altura, textoAntes] of [
-  [390, 844, true],
-  [768, 1024, true],
-  [1440, 900, false],
+for (const [largura, altura, esperado] of [
+  [390, 844, ['acima', 'acima', 'acima']],
+  [1000, 800, ['acima', 'acima', 'acima']],
+  [1001, 800, ['abaixo', 'à direita', 'à esquerda']],
+  [1440, 900, ['abaixo', 'à direita', 'à esquerda']],
 ] as const)
-  test(`em ${largura}x${altura}, ${textoAntes ? 'o texto de cada projeto vem antes do painel' : 'o painel do destaque vem antes do texto'}`, async ({
+  test(`em ${largura}x${altura}, o texto dos projetos fica ${esperado.join(', ')} do painel, e a leitura segue a tela`, async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await abrir(page, largura, altura)
-    const ordens = await page.locator('#projetos article').evaluateAll((artigos) =>
-      artigos.map((a) => {
-        const ficha = a.querySelector('.ficha')!.getBoundingClientRect()
-        const painel = a.querySelector('.fluxo')!.getBoundingClientRect()
-        return ficha.bottom <= painel.top
-      }),
+    // Abre na outra largura: a ordem também precisa mudar com a página aberta.
+    await abrir(page, largura > 1000 ? 390 : 1440, altura)
+    await page.setViewportSize({ width: largura, height: altura })
+    const medir = () =>
+      page.locator('#projetos article').evaluateAll((artigos) =>
+        artigos.map((a) => {
+          const [ficha, painel] = [a.querySelector('.ficha')!, a.querySelector('.fluxo')!]
+          const [f, p] = [ficha.getBoundingClientRect(), painel.getBoundingClientRect()]
+          const lugar =
+            f.bottom <= p.top
+              ? 'acima'
+              : f.top >= p.bottom
+                ? 'abaixo'
+                : f.right <= p.left
+                  ? 'à esquerda'
+                  : 'à direita'
+          const leitura =
+            ficha.compareDocumentPosition(painel) & Node.DOCUMENT_POSITION_FOLLOWING
+              ? 'texto'
+              : 'painel'
+          return { lugar, leitura }
+        }),
+      )
+    await expect.poll(medir).toEqual(
+      esperado.map((lugar) => ({
+        lugar,
+        leitura: lugar === 'acima' || lugar === 'à esquerda' ? 'texto' : 'painel',
+      })),
     )
-    if (textoAntes) expect(ordens).toEqual([true, true, true])
-    else expect(ordens[0]).toBe(false)
   })

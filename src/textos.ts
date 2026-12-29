@@ -282,7 +282,7 @@ const en: typeof pt = {
     titulo: 'About me',
     cargo: 'Back-End Developer',
     resumo:
-      'I’m a Back-End developer and a Systems Analysis and Development student. I currently work at Engrenagem Digital with software development, APIs and integrations.',
+      'I’m a Back-End developer and a Systems Analysis and Development student. I currently work at Engrenagem Digital, developing software, APIs and integrations.',
     projetos: 'View projects',
     curriculo: 'Get résumé',
     arquivo: '/Rafael-Porto-Resume.pdf',

@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { ordem, useAparecer } from '../aparecer'
 import { useTextos } from '../idioma'
 import { CARRO, LISTA, LISTA_FEITA, ROBO, ROBO_PISCA } from './desenhos'
@@ -18,6 +19,14 @@ const PROJETOS = [
     painel: { arte: LISTA, arteNoFim: LISTA_FEITA, cor: 'claro' },
   },
 ]
+
+/** A largura em que o painel e o texto ficam lado a lado, a mesma de projetos.css. */
+const LARGA = '(min-width: 1001px)'
+const ouvir = (mudou: () => void) => {
+  const tela = window.matchMedia(LARGA)
+  tela.addEventListener('change', mudou)
+  return () => tela.removeEventListener('change', mudou)
+}
 
 /** Cada projeto diz o que é e o que o Rafael fez, e mostra um caminho real no painel. */
 export function Projetos() {
@@ -40,9 +49,15 @@ function Projeto({ i }: { i: number }) {
   const p = itens[i]
   const { href, painel } = PROJETOS[i]
   const grupo = useAparecer<HTMLElement>()
+  // Em tela larga o painel abre os dois primeiros. Nas outras, o texto vem antes. O teclado e o
+  // leitor de tela seguem a mesma ordem.
+  const larga = useSyncExternalStore(ouvir, () => window.matchMedia(LARGA).matches)
+  const painelAntes = larga && i < 2
+  const fluxo = <Fluxo key="painel" legenda={p.legenda} caminhos={p.caminhos} {...painel} />
   return (
     <article ref={grupo}>
-      <div className="ficha">
+      {painelAntes && fluxo}
+      <div className="ficha" key="ficha">
         <header>
           <h3 className="mascara">
             <span>{p.nome}</span>
@@ -75,7 +90,7 @@ function Projeto({ i }: { i: number }) {
           <span>{p.link}</span>
         </a>
       </div>
-      <Fluxo legenda={p.legenda} caminhos={p.caminhos} {...painel} />
+      {!painelAntes && fluxo}
     </article>
   )
 }
