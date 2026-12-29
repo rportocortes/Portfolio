@@ -66,6 +66,8 @@ Sobre mim: a pessoa viu os quadros e escolheu o desenho da abertura do redesenho
 
 2026-12-28: a pessoa escolheu para Sobre mim o texto "Minha história": produção e logística, faculdade, trabalho com software e o Startup Weekend (#42). O currículo em inglês nasce de `docs/curriculo/resume-en.html`; mudou o português, muda ele também.
 
+2026-12-28, mais tarde: a pessoa trocou o texto de Sobre mim por um mais direto, que ela mesma escreveu, tirou a Distral da Experiência, pediu a aba com "Software Engineer" e o texto dos projetos antes do painel no celular (#47).
+
 Pendências:
 - Captura ou vídeo do MVP do AutoCare, e as tecnologias usadas nele: o painel mostra só o caminho da equipe.
 - Requisitos, referências visuais e telas do portfolio novo.

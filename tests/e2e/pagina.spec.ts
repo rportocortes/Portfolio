@@ -126,7 +126,11 @@ test('a segunda tela não tem violação de acessibilidade WCAG AA', async ({ pa
 test('Sobre mim diz o que o Rafael faz, e "Ver projetos" leva aos projetos', async ({ page }) => {
   await page.goto('/')
   await irParaSegundaTela(page)
-  await expect(page.getByText('Desenvolvedor Back-End')).toBeInViewport()
+  await expect(page.getByText('Desenvolvedor Back-End', { exact: true })).toBeInViewport()
+  await expect(page.locator('.resumo')).toHaveText(
+    'Sou desenvolvedor Back-End e estudante de Análise e Desenvolvimento de Sistemas. Atualmente, trabalho na Engrenagem Digital com desenvolvimento de software, APIs e integrações.',
+  )
+  await expect(page).toHaveTitle('Rafael Porto | Software Engineer')
   await page.getByRole('link', { name: 'Ver projetos' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Projetos' })).toBeInViewport()
 })
@@ -189,7 +193,11 @@ test('troca para inglês, lembra da escolha e volta para português', async ({ p
   await page.getByRole('button', { name: 'PT, mudar para inglês' }).click()
   await expect(botao).toHaveText('EN')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(page).toHaveTitle('Rafael Porto | Back-End Developer')
+  await expect(page).toHaveTitle('Rafael Porto | Software Engineer')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /developer/)
+  await expect(page.locator('.resumo')).toHaveText(
+    'I’m a Back-End developer and a Systems Analysis and Development student. I currently work at Engrenagem Digital, developing software, APIs and integrations.',
+  )
   await expect(page.getByRole('heading', { level: 2 })).toHaveText([
     'About me',
     'Projects',
@@ -406,7 +414,6 @@ test('a experiência tem só trabalho, e a formação tem faculdade e certificad
   await page.goto('/')
   await expect(page.locator('#experiencia').getByRole('heading', { level: 3 })).toHaveText([
     'Engrenagem Digital',
-    'Distral Sorvetes',
   ])
   await expect(page.locator('#formacao').getByRole('heading', { level: 3 })).toHaveText([
     'SENAI Fatesg',
@@ -518,7 +525,10 @@ test('as letras de Sobre mim se enchem no lugar exato, antes de a página seguir
 
   await em(0.96)
   await expect(page.locator('.sobre .letras.cheia')).toHaveCount(3)
-  await expect(page.getByText('Desenvolvedor Back-End')).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await expect(page.getByText('Desenvolvedor Back-End', { exact: true })).toHaveCSS(
+    'color',
+    'rgb(255, 255, 255)',
+  )
 })
 
 test('com movimento reduzido, as letras já vêm cheias', async ({ page }) => {

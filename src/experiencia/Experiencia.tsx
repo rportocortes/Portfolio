@@ -1,10 +1,10 @@
-import { ordem, useAparecer } from '../aparecer'
+import { useAparecer } from '../aparecer'
 import { useTextos } from '../idioma'
 import './experiencia.css'
 
-/** Linha do tempo em pixels, só de trabalho: o quadrado cheio marca o que está em andamento. */
+/** Só trabalho com software. */
 export function Experiencia() {
-  const { titulo, atual, anterior } = useTextos().experiencia
+  const { titulo, atual } = useTextos().experiencia
   const grupo = useAparecer<HTMLOListElement>()
   return (
     <section className="secao experiencia" id="experiencia" aria-labelledby="titulo-experiencia">
@@ -22,11 +22,6 @@ export function Experiencia() {
               </div>
             ))}
           </dl>
-        </li>
-        <li className="surge" style={ordem(1)}>
-          <span className="quando">{anterior.quando}</span>
-          <h3>Distral Sorvetes</h3>
-          <strong>{anterior.papel}</strong>
         </li>
       </ol>
     </section>

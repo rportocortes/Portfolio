@@ -17,34 +17,17 @@
 }
 .experiencia li {
   position: relative;
-  padding: 0 0 clamp(48px, 5vw, 88px) 56px;
+  padding-left: 56px;
   font-size: 18px;
 }
-/* O fio pontilhado liga um quadrado ao outro. */
 .experiencia li::before {
   position: absolute;
   top: 6px;
   left: 0;
   width: 16px;
   height: 16px;
-  border: 4px solid var(--azul);
-  background: var(--branco);
-  content: '';
-}
-.experiencia li.atual::before {
   background: var(--azul);
-}
-.experiencia li:not(:last-child)::after {
-  position: absolute;
-  top: 30px;
-  bottom: 2px;
-  left: 6px;
-  width: 4px;
-  background: repeating-linear-gradient(var(--azul-claro) 0 4px, transparent 4px 12px);
   content: '';
-}
-.experiencia li:last-child {
-  padding-bottom: 0;
 }
 .quando {
   display: block;

@@ -9,7 +9,7 @@ import { useLetras } from './useLetras'
  * Com a tela presa, as letras se enchem de quadrados antes de a página seguir.
  */
 export function Sobre() {
-  const { titulo, cargo, resumo, apoio, projetos, curriculo, arquivo } = useTextos().sobre
+  const { titulo, cargo, resumo, projetos, curriculo, arquivo } = useTextos().sobre
   const raiz = useRef<HTMLElement>(null)
   useLetras(raiz)
   const [primeira, segunda] = titulo.split(' ')
@@ -32,10 +32,7 @@ export function Sobre() {
               {cargo}
               <canvas aria-hidden="true" />
             </p>
-            <div className="resumo">
-              <p>{resumo}</p>
-              <p>{apoio}</p>
-            </div>
+            <p className="resumo">{resumo}</p>
             <div className="acoes">
               <a className="botao cheio" href="#projetos">
                 {projetos}

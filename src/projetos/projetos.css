@@ -22,9 +22,6 @@
 .projetos article:last-of-type {
   grid-template-columns: 5fr 8fr;
 }
-.projetos article:last-of-type .fluxo {
-  order: 1;
-}
 .projetos h3 {
   /* 10.9vw: "IvyAIDevelopment" cabe entre as margens na tela de 320 px. */
   font-size: clamp(min(36px, 10.9vw), 3.9vw, 76px);
@@ -220,9 +217,6 @@
   .projetos article,
   .projetos article:last-of-type {
     grid-template-columns: 1fr;
-  }
-  .projetos article:last-of-type .fluxo {
-    order: 0;
   }
 }
 @media (min-width: 701px) and (max-width: 1000px) {
